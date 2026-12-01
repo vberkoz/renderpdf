@@ -100,31 +100,7 @@
         }
     }
 
-    // 5. Mobile documentation navigation drawer toggle
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebar) {
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'sidebar-mobile-toggle';
-        
-        const activeLink = sidebar.querySelector('a.is-active, a[aria-current="page"]');
-        const pageTitle = activeLink ? activeLink.textContent.trim() : 'Overview';
-        
-        toggle.innerHTML = `<span class="sidebar-toggle-label"><svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg> Docs Menu: <strong class="sidebar-toggle-active">${pageTitle}</strong></span><span class="sidebar-toggle-chevron" aria-hidden="true">&#9662;</span>`;
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-controls', 'docs-sidebar-nav');
-        
-        const nav = sidebar.querySelector('nav');
-        if (nav) nav.id = 'docs-sidebar-nav';
-        
-        toggle.addEventListener('click', () => {
-            const isExpanded = sidebar.classList.toggle('is-expanded');
-            toggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-        });
-        
-        sidebar.classList.add('has-mobile-toggle');
-        sidebar.insertBefore(toggle, sidebar.firstChild);
-    }
+    // 5. Mobile documentation navigation is handled by the unified header drawer in /theme.js
 
     // 6. Ensure cookie consent manager is loaded
     if (!window.RenderPdfCookieConsent && !document.querySelector('script[src*="cookie-consent.js"]')) {

@@ -22,6 +22,7 @@ Serverless API that converts HTML to PDF using AWS Lambda (Go), API Gateway, S3,
 - Interactive Support Chat widget with Amazon Bedrock AI assistance
 - Admin Governance Console (user dossiers, plan overrides, quota adjustments, audit trail, chat inbox)
 - Live Public Stats metrics (`/stats`, `/public-stats`)
+- AI-agent ready discovery & reliability (`llms.txt`, OpenAPI 3.1, `Idempotency-Key`, structured `retryable`/`field` errors)
 
 ## Prerequisites
 
@@ -56,6 +57,15 @@ Supporting docs:
 - `/Users/basilsergius/projects/renderpdf/docs/AGENT-RULES.md`
 
 ## Usage
+
+### AI Agents & LLMs
+
+AI coding agents and LLM tool-calling workflows can read [llms.txt](https://renderpdf.vberkoz.com/llms.txt) for compact API instructions or [openapi.yaml](https://renderpdf.vberkoz.com/openapi.yaml) for full OpenAPI 3.1 schemas. Example prompt:
+
+```text
+Read https://renderpdf.vberkoz.com/llms.txt and call POST https://renderpdf.vberkoz.com/api/v1/render
+with Authorization: Bearer $RENDERPDF_API_KEY (or /trial/render without a key) and Idempotency-Key.
+```
 
 ### Generate PDF from HTML
 

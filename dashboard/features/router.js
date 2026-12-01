@@ -118,6 +118,7 @@
       window.history[history === 'replace' ? 'replaceState' : 'pushState']({}, '', url);
     }
     if (focus && typeof window !== 'undefined') {
+      if (document.documentElement) delete document.documentElement.dataset.mobilePanel;
       document.querySelector('.dashboard-mobile-navigation')?.removeAttribute('open');
       document.getElementById('main-content')?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'smooth' });

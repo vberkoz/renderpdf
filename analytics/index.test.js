@@ -217,17 +217,16 @@ test('saveAnalytics does not trigger rollup update for untracked event names', a
   }
 });
 
-test('handler returns 404/405 for retired chat and admin routes while preserving dashboard, billing, public-stats, and analytics', async () => {
+test('handler returns 404/405 for retired admin routes while preserving chat, dashboard, billing, public-stats, and analytics', async () => {
   const origDdbSend = analytics.ddb.send;
   analytics.ddb.send = async () => ({ Items: [], Item: null });
 
   try {
-    const retiredChat = await analytics.handler({
+    const chatGet = await analytics.handler({
       resource: '/api/v1/chat',
-      httpMethod: 'POST',
-      body: JSON.stringify({ message: 'hi' }),
+      httpMethod: 'GET',
     });
-    assert.strictEqual(retiredChat.statusCode, 404);
+    assert.strictEqual(chatGet.statusCode, 405);
 
     const retiredAdminAnalytics = await analytics.handler({
       resource: '/api/v1/admin/analytics',

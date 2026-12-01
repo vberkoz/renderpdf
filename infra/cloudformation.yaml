@@ -26,6 +26,16 @@ Parameters:
     Type: String
     Default: vberkoz@gmail.com
     Description: Cognito email address permitted to view private statistics
+  StatsAuthUsername:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Username for login/password-protected private stats page
+  StatsAuthPassword:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Password for login/password-protected private stats page
   OperationsAlertEmail:
     Type: String
     Default: vberkoz@gmail.com
@@ -916,6 +926,11 @@ Resources:
                 Resource:
                   - !Sub 'arn:aws:apigateway:${AWS::Region}::/apikeys*'
                   - !Sub 'arn:aws:apigateway:${AWS::Region}::/usageplans*'
+              - Effect: Allow
+                Action:
+                  - 'bedrock:InvokeModel'
+                Resource:
+                  - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
 
   TrialLambdaExecutionRole:
     Type: AWS::IAM::Role
@@ -1244,6 +1259,8 @@ Resources:
           STARTER_USAGE_PLAN_ID: !Ref StarterUsagePlan
           PRO_USAGE_PLAN_ID: !Ref ProUsagePlan
           STATS_ALLOWED_EMAIL: !Ref StatsAllowedEmail
+          STATS_AUTH_USER: !Ref StatsAuthUsername
+          STATS_AUTH_PASSWORD: !Ref StatsAuthPassword
           PADDLE_API_KEY: !Ref PaddleApiKey
           PADDLE_API_BASE: !Ref PaddleApiBase
           PADDLE_CLIENT_TOKEN: !Ref PaddleClientToken
@@ -1265,6 +1282,7 @@ Resources:
           OPERATIONS_ALERT_EMAIL: !Ref OperationsAlertEmail
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
           TELEGRAM_CHAT_ID: !Ref TelegramChatId
+          BEDROCK_MODEL_ID: amazon.nova-micro-v1:0
 
   RestApi:
     Type: AWS::ApiGateway::RestApi
@@ -1406,12 +1424,47 @@ Resources:
       ParentId: !Ref ApiV1Resource
       PathPart: analytics
 
+  ChatResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref ApiV1Resource
+      PathPart: chat
+
   PublicStatsResource:
     Type: AWS::ApiGateway::Resource
     Properties:
       RestApiId: !Ref RestApi
       ParentId: !Ref ApiV1Resource
       PathPart: public-stats
+
+  PrivateStatsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref ApiV1Resource
+      PathPart: private-stats
+
+  PrivateStatsLoginResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref PrivateStatsResource
+      PathPart: login
+
+  PrivateStatsChatsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref PrivateStatsResource
+      PathPart: chats
+
+  PrivateStatsChatsProxyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref PrivateStatsChatsResource
+      PathPart: '{proxy+}'
 
   DashboardResource:
     Type: AWS::ApiGateway::Resource
@@ -2245,6 +2298,196 @@ Resources:
         IntegrationHttpMethod: POST
         Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
 
+  PrivateStatsOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
+  PrivateStatsLoginOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsLoginResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsLoginPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsLoginResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
+  ChatOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref ChatResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  ChatPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref ChatResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
+  PrivateStatsChatsOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsChatsResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,PATCH,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsChatsAnyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsChatsResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
+  PrivateStatsChatsProxyOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsChatsProxyResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,PATCH,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsChatsProxyAnyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsChatsProxyResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
   DashboardGetMethod:
     Type: AWS::ApiGateway::Method
     Properties:
@@ -2494,7 +2737,7 @@ Resources:
 
   # API Gateway deployments are immutable snapshots. Bump this logical ID when
   # routes or methods change so CloudFormation publishes them to the prod stage.
-  ApiDeploymentV39:
+  ApiDeploymentV40:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - ApiRootGetMethod
@@ -2544,9 +2787,24 @@ Resources:
       - AnalyticsOptionsMethod
       - AnalyticsGetMethod
       - AnalyticsPostMethod
+      - ChatResource
+      - ChatOptionsMethod
+      - ChatPostMethod
       - PublicStatsResource
       - PublicStatsOptionsMethod
       - PublicStatsGetMethod
+      - PrivateStatsResource
+      - PrivateStatsLoginResource
+      - PrivateStatsChatsResource
+      - PrivateStatsChatsProxyResource
+      - PrivateStatsOptionsMethod
+      - PrivateStatsGetMethod
+      - PrivateStatsLoginOptionsMethod
+      - PrivateStatsLoginPostMethod
+      - PrivateStatsChatsOptionsMethod
+      - PrivateStatsChatsAnyMethod
+      - PrivateStatsChatsProxyOptionsMethod
+      - PrivateStatsChatsProxyAnyMethod
       - DashboardGetMethod
       - DashboardTemplatesGetMethod
       - DashboardSourcesGetMethod

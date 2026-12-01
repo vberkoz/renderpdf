@@ -48,8 +48,10 @@ module.exports = {
 
   // Telegram functions
   sendTelegramMessage: telegram.sendTelegramMessage,
+  sendTelegramChatEscalation: telegram.sendTelegramChatEscalation,
   sendTelegramErrorAlert: telegram.sendTelegramErrorAlert,
   sendTelegramBillingAlert: telegram.sendTelegramBillingAlert,
+  formatChatEscalationTelegramMessage: telegram.formatChatEscalationTelegramMessage,
   formatErrorTelegramMessage: telegram.formatErrorTelegramMessage,
   formatBillingAlertTelegramMessage: telegram.formatBillingAlertTelegramMessage,
   setTelegramFetch: telegram.setTelegramFetch,

@@ -131,14 +131,12 @@ test('JSON-LD structured data parses cleanly and matches visible FAQ and pricing
   assert.ok(visibleCssText.includes('CSP'));
 });
 
-test('retired chat, waitlist, stats, debug, and admin surfaces are removed and redirected', () => {
+test('retired waitlist, stats, debug, and admin surfaces are removed and redirected', () => {
   const repoRoot = path.resolve(__dirname, '..');
   const dashboardHtml = fs.readFileSync(path.join(repoRoot, 'dashboard', 'index.html'), 'utf8');
   const cfnYaml = fs.readFileSync(path.join(repoRoot, 'infra', 'cloudformation.yaml'), 'utf8');
 
   for (const html of [indexHtml, dashboardHtml]) {
-    assert.ok(!html.includes('chat-widget.js'), 'HTML must not load chat-widget.js');
-    assert.ok(!html.includes('chat-widget.css'), 'HTML must not load chat-widget.css');
     assert.ok(!html.includes('/waitlist/'), 'HTML must not link to /waitlist/');
     assert.ok(!html.includes('<a href="/stats/">'), 'HTML must not link to /stats/');
   }
@@ -146,8 +144,6 @@ test('retired chat, waitlist, stats, debug, and admin surfaces are removed and r
   assert.ok(cfnYaml.includes("uri === '/waitlist' || uri === '/waitlist/' || uri === '/waitlist/index.html'"));
   assert.ok(cfnYaml.includes('statusCode: 301'));
   assert.ok(cfnYaml.includes("location: { value: '/app/' + querySuffix(request.querystring) }"));
-  assert.ok(!cfnYaml.includes('bedrock:InvokeModel'));
-  assert.ok(!cfnYaml.includes('ChatResource'));
   assert.ok(!cfnYaml.includes('AdminResource'));
 
   const deployUiSh = fs.readFileSync(path.join(repoRoot, 'scripts', 'deploy_ui.sh'), 'utf8');
@@ -155,7 +151,7 @@ test('retired chat, waitlist, stats, debug, and admin surfaces are removed and r
   const opsMd = fs.readFileSync(path.join(repoRoot, 'docs', 'operations.md'), 'utf8');
 
   for (const script of [deployUiSh, deploySh]) {
-    for (const target of ['"waitlist/"', '"stats/"', '"app/admin/"', '"app/stats/"', '"app/debug.html"', '"chat-widget.js"']) {
+    for (const target of ['"waitlist/"', '"app/admin/"', '"app/stats/"', '"app/debug.html"']) {
       assert.ok(script.includes(target), `deploy script must clean up retired S3 target ${target}`);
     }
   }
@@ -198,4 +194,27 @@ test('public discovery artifacts (llms.txt and openapi.yaml) exist, stay synced,
   assert.ok(docsApiIndexHtml.includes('/llms.txt'), 'landing/docs/api/index.html must link to /llms.txt');
   assert.ok(sitemapXml.includes('https://renderpdf.vberkoz.com/llms.txt'));
   assert.ok(sitemapXml.includes('https://renderpdf.vberkoz.com/openapi.yaml'));
+});
+
+test('AI-agent discovery and usage copy appears across landing page, JSON-LD, and API docs', () => {
+  const docsApiIndexHtml = fs.readFileSync(path.join(__dirname, 'docs', 'api', 'index.html'), 'utf8');
+
+  assert.ok(indexHtml.includes('<h3>Built for AI Agents</h3>'));
+  assert.ok(indexHtml.includes('href="/docs/api/#ai-agents"'));
+  assert.ok(indexHtml.includes('id="tab-ai"'));
+  assert.ok(indexHtml.includes('id="panel-ai"'));
+  assert.ok(indexHtml.includes('Can AI agents and LLMs use RenderPDF?'));
+
+  const ldJsonMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldJsonMatch, 'Schema.org JSON-LD block should exist');
+  const ldJson = JSON.parse(ldJsonMatch[1]);
+  const faqGraph = ldJson['@graph'].find((node) => node['@type'] === 'FAQPage');
+  assert.ok(faqGraph, 'FAQPage schema should exist');
+  assert.ok(
+    faqGraph.mainEntity.some((item) => item.name === 'Can AI agents and LLMs use RenderPDF?'),
+    'FAQPage schema should include AI agents FAQ'
+  );
+
+  assert.ok(docsApiIndexHtml.includes('id="ai-agents"'));
+  assert.ok(docsApiIndexHtml.includes('id="ai-agent-prompt-code"'));
 });

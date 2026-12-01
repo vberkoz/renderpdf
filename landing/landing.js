@@ -423,7 +423,8 @@
             const panels = {
                 'tab-curl': { panel: document.getElementById('panel-curl'), label: 'cURL / bash' },
                 'tab-node': { panel: document.getElementById('panel-node'), label: 'Node.js 18+ (Fetch)' },
-                'tab-python': { panel: document.getElementById('panel-python'), label: 'Python 3 (Requests)' }
+                'tab-python': { panel: document.getElementById('panel-python'), label: 'Python 3 (Requests)' },
+                'tab-ai': { panel: document.getElementById('panel-ai'), label: 'AI Agent Prompt' }
             };
             const labelEl = document.getElementById('codeLangLabel');
             const copyBtn = document.getElementById('codeCopyBtn');

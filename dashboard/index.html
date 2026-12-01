@@ -722,6 +722,7 @@
                     <button id="quickstartTabNode" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelNode" tabindex="-1">Node.js</button>
                     <button id="quickstartTabPython" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelPython" tabindex="-1">Python</button>
                     <button id="quickstartTabGo" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelGo" tabindex="-1">Go</button>
+                    <button id="quickstartTabAi" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelAi" tabindex="-1">AI Agent</button>
                 </div>
 
                 <div id="quickstartPanelCurl" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabCurl" tabindex="0">
@@ -755,6 +756,14 @@
                     </div>
                     <pre class="quickstart-pre"><code id="quickstartCodeGo" class="quickstart-code"></code></pre>
                 </div>
+
+                <div id="quickstartPanelAi" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabAi" tabindex="0" hidden>
+                    <div class="quickstart-code-header">
+                        <span class="quickstart-lang-badge">AI Agent Prompt</span>
+                        <button id="quickstartCopyAiBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
+                    </div>
+                    <pre class="quickstart-pre"><code id="quickstartCodeAi" class="quickstart-code"></code></pre>
+                </div>
             </div>
 
             <div class="quickstart-dialog-footer">
@@ -782,5 +791,7 @@
     <script src="features/assets.js" defer></script>
     <script src="features/merge.js" defer></script>
     <script src="app.js" defer></script>
+    <link rel="stylesheet" href="chat-widget.css?v=5">
+    <script src="chat-widget.js?v=5" defer></script>
 </body>
 </html>

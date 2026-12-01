@@ -43,6 +43,10 @@ const {
   EVENT_ROLLUP_TARGETS,
 } = require('./public-stats');
 const {
+  handlePrivateStatsLogin,
+  readPrivateStats,
+} = require('./private-stats');
+const {
   receivePaddleWebhook,
   receiveOverageWebhook,
   receivePaymentFailedWebhook,
@@ -231,6 +235,8 @@ exports.unwrap = unwrap;
 exports.recordPublicEvent = recordPublicEvent;
 exports.readPublicStats = readPublicStats;
 exports.publicStatsResponse = publicStatsResponse;
+exports.handlePrivateStatsLogin = handlePrivateStatsLogin;
+exports.readPrivateStats = readPrivateStats;
 exports.queryDay = queryDay;
 exports.dateKey = dateKey;
 exports.getBilling = getBilling;

@@ -59,6 +59,33 @@ async function sendTelegramMessage(text, options = {}) {
   }
 }
 
+function formatChatEscalationTelegramMessage({ session, recentMessages }) {
+  const visitor = session?.visitorEmail || session?.sourceIp || 'Anonymous Visitor';
+  const reason = (session?.escalationReason || 'human assistance').replace(/_/g, ' ');
+  const plan = session?.plan || 'anonymous';
+  const sessionId = session?.sessionId || '';
+  const dashboardChatUrl = `https://renderpdf.vberkoz.com/stats/#chats?id=${encodeURIComponent(sessionId)}`;
+
+  const lastUserMsg =
+    (recentMessages || []).filter((m) => m.role === 'user' || m.sender === 'visitor').pop()
+      ?.content || '(No message content)';
+
+  return (
+    `🚨 <b>[RenderPDF Chat Escalated]</b>\n\n` +
+    `👤 <b>Visitor:</b> <code>${escapeHtml(visitor)}</code>\n` +
+    `💼 <b>Plan:</b> ${escapeHtml(plan)}\n` +
+    `🎯 <b>Reason:</b> <code>${escapeHtml(reason)}</code>\n` +
+    `🆔 <b>Session:</b> <code>${escapeHtml(sessionId)}</code>\n\n` +
+    `💬 <b>Last Message:</b>\n<i>"${escapeHtml(lastUserMsg)}"</i>\n\n` +
+    `👉 <a href="${dashboardChatUrl}">Open in Project Dashboard</a>`
+  );
+}
+
+async function sendTelegramChatEscalation({ session, recentMessages }) {
+  const text = formatChatEscalationTelegramMessage({ session, recentMessages });
+  return sendTelegramMessage(text);
+}
+
 function formatErrorTelegramMessage({ context, error, details }) {
   const errMessage = error?.message || String(error || 'Unknown error');
   const contextName = context || 'System';
@@ -101,6 +128,8 @@ async function sendTelegramBillingAlert({ userId, customerEmail, eventType, reas
 module.exports = {
   escapeHtml,
   sendTelegramMessage,
+  formatChatEscalationTelegramMessage,
+  sendTelegramChatEscalation,
   formatErrorTelegramMessage,
   sendTelegramErrorAlert,
   formatBillingAlertTelegramMessage,

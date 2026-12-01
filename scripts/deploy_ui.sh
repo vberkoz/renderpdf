@@ -70,10 +70,10 @@ aws s3 sync "${ROOT_DIR}/dashboard/" "s3://${WEBSITE_BUCKET}/app/" \
 
 echo ""
 echo "[2b/4] Removing retired static UI objects from S3..."
-for retired_prefix in "waitlist/" "stats/" "app/admin/" "app/stats/"; do
+for retired_prefix in "waitlist/" "app/admin/" "app/stats/"; do
   aws s3 rm "s3://${WEBSITE_BUCKET}/${retired_prefix}" --recursive --profile ${PROFILE} >/dev/null 2>&1 || true
 done
-for retired_key in "chat-widget.js" "chat-widget.css" "styles/waitlist.css" "styles/stats.css" "app/debug.html" "app/chat-widget.js" "app/chat-widget.css"; do
+for retired_key in "styles/waitlist.css" "styles/stats.css" "app/debug.html"; do
   aws s3 rm "s3://${WEBSITE_BUCKET}/${retired_key}" --profile ${PROFILE} >/dev/null 2>&1 || true
 done
 
@@ -83,6 +83,7 @@ aws s3 ls "s3://${WEBSITE_BUCKET}/index.html" --profile ${PROFILE} >/dev/null &&
 aws s3 ls "s3://${WEBSITE_BUCKET}/llms.txt" --profile ${PROFILE} >/dev/null && echo "  ✔ AI agent guide (/llms.txt)"
 aws s3 ls "s3://${WEBSITE_BUCKET}/openapi.yaml" --profile ${PROFILE} >/dev/null && echo "  ✔ OpenAPI 3.1 spec (/openapi.yaml)"
 aws s3 ls "s3://${WEBSITE_BUCKET}/docs/api/index.html" --profile ${PROFILE} >/dev/null && echo "  ✔ API Documentation (/docs/api/)"
+aws s3 ls "s3://${WEBSITE_BUCKET}/stats/index.html" --profile ${PROFILE} >/dev/null && echo "  ✔ Private Stats (/stats/)"
 aws s3 ls "s3://${WEBSITE_BUCKET}/app/login.html" --profile ${PROFILE} >/dev/null && echo "  ✔ Auth Login (/app/login)"
 aws s3 ls "s3://${WEBSITE_BUCKET}/app/callback.html" --profile ${PROFILE} >/dev/null && echo "  ✔ Auth Callback (/app/callback)"
 aws s3 ls "s3://${WEBSITE_BUCKET}/app/index.html" --profile ${PROFILE} >/dev/null && echo "  ✔ Client Developer Dashboard (/app/)"

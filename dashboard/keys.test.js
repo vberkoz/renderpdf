@@ -8,6 +8,9 @@ test('generateQuickstartSnippets generates snippets with custom API key', () => 
   assert.ok(snippets.node.includes('Bearer test_api_key_123'));
   assert.ok(snippets.python.includes('Bearer test_api_key_123'));
   assert.ok(snippets.go.includes('Bearer test_api_key_123'));
+  assert.ok(snippets.ai.includes('Bearer test_api_key_123'));
+  assert.ok(snippets.ai.includes('https://renderpdf.vberkoz.com/llms.txt'));
+  assert.ok(snippets.ai.includes('https://renderpdf.vberkoz.com/openapi.yaml'));
   assert.ok(snippets.curl.includes('https://renderpdf.vberkoz.com/api/v1/render'));
 });
 
@@ -181,6 +184,7 @@ test('updateQuickstartCode preserves raw textContent and sets highlighted innerH
     quickstartCodeNode: { textContent: '', innerHTML: '' },
     quickstartCodePython: { textContent: '', innerHTML: '' },
     quickstartCodeGo: { textContent: '', innerHTML: '' },
+    quickstartCodeAi: { textContent: '', innerHTML: '' },
   };
   global.document = {
     getElementById(id) {

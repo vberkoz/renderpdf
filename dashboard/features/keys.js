@@ -93,6 +93,14 @@
       codeId: 'quickstartCodeGo',
       copyBtnId: 'quickstartCopyGoBtn',
     },
+    {
+      id: 'ai',
+      label: 'AI Agent',
+      tabId: 'quickstartTabAi',
+      panelId: 'quickstartPanelAi',
+      codeId: 'quickstartCodeAi',
+      copyBtnId: 'quickstartCopyAiBtn',
+    },
   ];
 
   function generateQuickstartSnippets(apiKey) {
@@ -197,7 +205,15 @@ func main() {
 	fmt.Println("Response:", string(respBody))
 }`;
 
-    return { curl, node, python, go };
+    const ai = `Read https://renderpdf.vberkoz.com/llms.txt (and https://renderpdf.vberkoz.com/openapi.yaml for full schemas).
+Generate PDFs by calling POST ${endpoint}
+with headers:
+  Authorization: Bearer ${key}
+  Content-Type: application/json
+  Idempotency-Key: <unique-request-id>
+Use options.zeroRetention: true for inline PDFs with zero storage writes, and respect retryable + Retry-After on errors.`;
+
+    return { curl, node, python, go, ai };
   }
 
   function escapeQuickstartHtml(value) {
@@ -241,6 +257,11 @@ func main() {
       { className: 'hljs-built_in', pattern: /\b(?:panic|main|http|json|fmt|io|bytes)\b/ },
       { className: 'hljs-title', pattern: /\b[A-Za-z_]\w*(?=\s*\()/ },
       { className: 'hljs-number', pattern: /\b\d+(?:\.\d+)?\b/ },
+    ],
+    ai: [
+      { className: 'hljs-number', pattern: /https?:\/\/[^\s)]+/ },
+      { className: 'hljs-keyword', pattern: /\b(?:POST|GET|PUT|PATCH|DELETE|Authorization|Content-Type|Idempotency-Key|Bearer)\b/ },
+      { className: 'hljs-attr', pattern: /\b(?:options\.zeroRetention|retryable|Retry-After)\b/ },
     ],
   };
 

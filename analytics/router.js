@@ -13,6 +13,20 @@ const {
   publicStatsResponse,
 } = require('./public-stats');
 
+const {
+  handlePrivateStatsLogin,
+  readPrivateStats,
+} = require('./private-stats');
+
+const {
+  handleChatMessage,
+  listAdminChats,
+  getAdminChatTranscript,
+  postAdminChatReply,
+  updateAdminChatStatus,
+  chatResponse,
+} = require('./chat');
+
 function response(statusCode, payload) {
   return {
     statusCode,
@@ -60,14 +74,70 @@ async function routeRequest(event, saveAnalyticsFn) {
     return readPublicStats(event);
   }
   if (
-    effectivePath.endsWith('/chat') ||
-    effectivePath === '/api/v1/chat' ||
+    path.endsWith('/private-stats/login') ||
+    effectivePath.endsWith('/private-stats/login')
+  ) {
+    return handlePrivateStatsLogin(event);
+  }
+  const rawEventPath = event.path || '';
+  if (
+    path.includes('/private-stats/chats') ||
+    effectivePath.includes('/private-stats/chats') ||
+    rawEventPath.includes('/private-stats/chats')
+  ) {
+    if (event.httpMethod === 'OPTIONS') return chatResponse(204, null, 'admin');
+
+    const chatPath = routeOverride ? effectivePath : rawEventPath || path;
+    const replyMatch = chatPath.match(/\/private-stats\/chats\/([^/?#]+)\/reply$/);
+    if (replyMatch) {
+      if (event.httpMethod === 'POST') {
+        return postAdminChatReply(event, decodeURIComponent(replyMatch[1]));
+      }
+      return chatResponse(405, { error: 'Method not allowed' }, 'admin');
+    }
+
+    const statusMatch = chatPath.match(/\/private-stats\/chats\/([^/?#]+)\/status$/);
+    if (statusMatch) {
+      if (event.httpMethod === 'PATCH' || event.httpMethod === 'POST') {
+        return updateAdminChatStatus(event, decodeURIComponent(statusMatch[1]));
+      }
+      return chatResponse(405, { error: 'Method not allowed' }, 'admin');
+    }
+
+    const sessionMatch = chatPath.match(/\/private-stats\/chats\/([^/?#]+)$/);
+    const sessionId =
+      sessionMatch && sessionMatch[1] !== '{proxy+}' && sessionMatch[1] !== 'chats'
+        ? decodeURIComponent(sessionMatch[1])
+        : null;
+    if (sessionId) {
+      if (event.httpMethod === 'GET') {
+        return getAdminChatTranscript(event, sessionId);
+      }
+      return chatResponse(405, { error: 'Method not allowed' }, 'admin');
+    }
+
+    if (event.httpMethod === 'GET') {
+      return listAdminChats(event);
+    }
+    return chatResponse(405, { error: 'Method not allowed' }, 'admin');
+  }
+  if (
+    path.endsWith('/private-stats') ||
+    effectivePath.endsWith('/private-stats')
+  ) {
+    return readPrivateStats(event);
+  }
+  if (effectivePath.endsWith('/chat') || effectivePath === '/api/v1/chat') {
+    if (event.httpMethod === 'OPTIONS' || event.httpMethod === 'POST') {
+      return handleChatMessage(event);
+    }
+    return response(405, { error: 'Method not allowed' });
+  }
+  if (
     effectivePath.includes('/admin/') ||
     effectivePath.startsWith('/users') ||
     effectivePath.includes('/api/v1/users') ||
-    effectivePath.endsWith('/audit-logs') ||
-    effectivePath.startsWith('/chats') ||
-    effectivePath.endsWith('/chats')
+    effectivePath.endsWith('/audit-logs')
   ) {
     return response(404, { error: 'Not found' });
   }

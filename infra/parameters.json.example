@@ -12,6 +12,14 @@
     "ParameterValue": "vberkoz@gmail.com"
   },
   {
+    "ParameterKey": "StatsAuthUsername",
+    "ParameterValue": "YOUR_STATS_AUTH_USERNAME"
+  },
+  {
+    "ParameterKey": "StatsAuthPassword",
+    "ParameterValue": "YOUR_STATS_AUTH_PASSWORD"
+  },
+  {
     "ParameterKey": "OperationsAlertEmail",
     "ParameterValue": "ops@example.com"
   },

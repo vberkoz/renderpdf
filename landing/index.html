@@ -79,13 +79,22 @@
             "AES-256 PDF Password Protection and Permissions",
             "Native Multi-Document PDF Merging",
             "Asynchronous Bulk Batch Generation with SQS and DynamoDB",
-            "Event-driven Webhook Delivery with HMAC verification"
+            "Event-driven Webhook Delivery with HMAC verification",
+            "AI-Agent Ready: llms.txt, OpenAPI 3.1, Idempotency-Key, and structured retryable errors"
           ]
         },
         {
           "@type": "FAQPage",
           "@id": "https://renderpdf.vberkoz.com/#faq",
           "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can AI agents and LLMs use RenderPDF?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. RenderPDF publishes a compact llms.txt guide at https://renderpdf.vberkoz.com/llms.txt and an OpenAPI 3.1 specification at https://renderpdf.vberkoz.com/openapi.yaml for tool calling. Agents can test without an API key via POST /api/v1/trial/render, send Idempotency-Key headers for safe 24-hour retries, inspect structured error JSON (code, field, retryable, Retry-After), and set options.zeroRetention: true for inline PDFs with zero storage writes."
+              }
+            },
             {
               "@type": "Question",
               "name": "How does RenderPDF handle custom CSS and web fonts?",
@@ -318,6 +327,15 @@
                         <p>Upload self-contained ZIP packages containing HTML, web fonts, CSS, and high-res imagery, or render GitHub-flavored Markdown strings with zero setup.</p>
                         <a class="feature-link" href="/docs/api/render-upload/">Asset packages <svg class="lucide lucide-arrow-up-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
                     </article>
+
+                    <article class="feature-card">
+                        <div class="capability-icon-wrap" aria-hidden="true">
+                            <svg class="lucide lucide-bot" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                        </div>
+                        <h3>Built for AI Agents</h3>
+                        <p>Give coding agents and LLMs instant context with <code>llms.txt</code> and OpenAPI 3.1. Supports <code>Idempotency-Key</code> retries and structured <code>retryable</code> and <code>field</code> errors.</p>
+                        <a class="feature-link" href="/docs/api/#ai-agents">AI agent guide <svg class="lucide lucide-arrow-up-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+                    </article>
                 </div>
             </section>
 
@@ -336,6 +354,7 @@
                             <button type="button" class="code-tab is-active" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">cURL</button>
                             <button type="button" class="code-tab" role="tab" id="tab-node" aria-controls="panel-node" aria-selected="false" tabindex="-1">Node.js</button>
                             <button type="button" class="code-tab" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1">Python</button>
+                            <button type="button" class="code-tab" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">AI Agent</button>
                         </div>
                         <div class="code-tab-actions">
                             <span class="code-tab-lang-label" id="codeLangLabel">cURL / bash</span>
@@ -425,6 +444,17 @@ print(f<span class="code-string">"Generated PDF: {download_url}"</span>)</code><
                         <div class="code-panel-footer">
                             <span>Complete tutorial with async webhook support and bulk batching.</span>
                             <a href="/guides/html-to-pdf-python/" class="code-guide-link">Read Python guide <svg class="lucide lucide-arrow-up-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+                        </div>
+                    </div>
+
+                    <div id="panel-ai" class="code-panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
+                        <pre aria-label="AI Agent prompt example"><code>Read https://renderpdf.vberkoz.com/llms.txt (and https://renderpdf.vberkoz.com/openapi.yaml if you need full schemas).
+Use POST https://renderpdf.vberkoz.com/api/v1/render with Authorization: Bearer $RENDERPDF_API_KEY
+(or POST https://renderpdf.vberkoz.com/api/v1/trial/render for unauthenticated testing).
+Send an Idempotency-Key header on billable requests and respect retryable + Retry-After on errors.</code></pre>
+                        <div class="code-panel-footer">
+                            <span>Paste into Claude, Cursor, Codex, or any LLM tool-use prompt.</span>
+                            <a href="/llms.txt" class="code-guide-link">Read llms.txt <svg class="lucide lucide-arrow-up-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -545,6 +575,17 @@ print(f<span class="code-string">"Generated PDF: {download_url}"</span>)</code><
 
                     <details class="faq-item" name="faq">
                         <summary class="faq-question">
+                            <h3>Can AI agents and LLMs use RenderPDF?</h3>
+                            <span class="faq-toggle-icon" aria-hidden="true"></span>
+                        </summary>
+                        <div class="faq-answer">
+                            <p><strong>Yes.</strong> RenderPDF publishes a compact <a href="/llms.txt"><code>llms.txt</code></a> guide and an <a href="/openapi.yaml">OpenAPI 3.1 specification</a> for function calling and coding agents.</p>
+                            <p>Agents can test HTML rendering without a key via <code>POST /api/v1/trial/render</code>, send <code>Idempotency-Key</code> headers for safe 24-hour retries, inspect structured error JSON (<code>code</code>, <code>field</code>, <code>retryable</code>, <code>Retry-After</code>), and set <code>options.zeroRetention: true</code> to return PDFs inline with zero storage writes.</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item" name="faq">
+                        <summary class="faq-question">
                             <h3>Can I cancel anytime?</h3>
                             <span class="faq-toggle-icon" aria-hidden="true"></span>
                         </summary>
@@ -634,5 +675,7 @@ print(f<span class="code-string">"Generated PDF: {download_url}"</span>)</code><
     <script src="/playground-templates.js" defer></script>
     <script src="/cookie-consent.js" defer></script>
     <script src="/landing.js" defer></script>
+    <link rel="stylesheet" href="/chat-widget.css?v=5">
+    <script src="/chat-widget.js?v=5" defer></script>
 </body>
 </html>

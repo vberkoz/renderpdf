@@ -146,6 +146,25 @@ else
     --profile ${PROFILE}
 fi
 
+echo "Deploying API Gateway prod stage..."
+REST_API_ID=$(aws cloudformation describe-stack-resources \
+  --stack-name ${STACK_NAME} \
+  --logical-resource-id RestApi \
+  --region ${REGION} \
+  --profile ${PROFILE} \
+  --query 'StackResources[0].PhysicalResourceId' \
+  --output text)
+if [ -n "${REST_API_ID}" ] && [ "${REST_API_ID}" != "None" ]; then
+  aws apigateway create-deployment \
+    --rest-api-id "${REST_API_ID}" \
+    --stage-name prod \
+    --description "Automated deployment from scripts/deploy.sh" \
+    --region ${REGION} \
+    --profile ${PROFILE} \
+    --query 'id' \
+    --output text
+fi
+
 echo "Updating Lambda function with new image..."
 aws lambda update-function-code \
   --function-name ${STACK_NAME}-generate \
@@ -268,10 +287,10 @@ if [ -n "$WEBSITE_BUCKET" ]; then
   echo "Deploying dashboard app to main site..."
   aws s3 sync "${ROOT_DIR}/dashboard/" s3://${WEBSITE_BUCKET}/app/ --profile ${PROFILE} --cache-control "no-cache" --follow-symlinks
   echo "Removing retired static UI objects from S3..."
-  for retired_prefix in "waitlist/" "stats/" "app/admin/" "app/stats/"; do
+  for retired_prefix in "waitlist/" "app/admin/" "app/stats/"; do
     aws s3 rm "s3://${WEBSITE_BUCKET}/${retired_prefix}" --recursive --profile ${PROFILE} >/dev/null 2>&1 || true
   done
-  for retired_key in "chat-widget.js" "chat-widget.css" "styles/waitlist.css" "styles/stats.css" "app/debug.html" "app/chat-widget.js" "app/chat-widget.css"; do
+  for retired_key in "styles/waitlist.css" "styles/stats.css" "app/debug.html"; do
     aws s3 rm "s3://${WEBSITE_BUCKET}/${retired_key}" --profile ${PROFILE} >/dev/null 2>&1 || true
   done
 fi
