@@ -29,8 +29,9 @@
     confirmButton.textContent = confirmLabel;
     if (field) field.hidden = !requiresText;
     input.required = requiresText;
-    confirmButton.classList.toggle('dashboard-button-danger', destructive);
-    confirmButton.classList.toggle('dashboard-button-primary', !destructive);
+    confirmButton.classList.toggle('btn-dng', destructive);
+    confirmButton.classList.toggle('btn-solid', destructive);
+    confirmButton.classList.toggle('btn-pri', !destructive);
     input.value = value;
     input.setCustomValidity('');
 
@@ -68,7 +69,11 @@
       cancelButton?.addEventListener('click', onCancel);
       dialog.addEventListener('cancel', onCancel);
       dialog.addEventListener('close', onClose);
-      dialog.showModal();
+      if (typeof window !== 'undefined' && window.DS?.openDialog) {
+        window.DS.openDialog(dialog);
+      } else {
+        dialog.showModal();
+      }
       if (typeof window !== 'undefined' && window.requestAnimationFrame) {
         window.requestAnimationFrame(() => {
           if (requiresText) {

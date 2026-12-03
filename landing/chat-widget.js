@@ -140,84 +140,63 @@
     // 1. Floating Trigger Button
     const trigger = document.createElement('button');
     trigger.id = 'rpdf-chat-trigger';
+    trigger.className = 'btn rpdf-chat-trigger';
     trigger.type = 'button';
     trigger.setAttribute('aria-label', 'Open support chat');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.innerHTML = `
-      <span class="rpdf-pulse-dot" aria-hidden="true"></span>
-      <span class="rpdf-trigger-tooltip">Chat with AI Support</span>
-      <span class="rpdf-trigger-icon rpdf-icon-chat" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-      </span>
-      <span class="rpdf-trigger-icon rpdf-icon-close" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </span>
+      <span class="dot ok pulse rpdf-pulse-dot" aria-hidden="true"></span>
+      <span class="rpdf-icon-chat" aria-hidden="true"><i data-lucide="message-square"></i></span>
+      <span class="rpdf-label-open">AI Support</span>
+      <span class="rpdf-icon-close" aria-hidden="true"><i data-lucide="x"></i></span>
+      <span class="rpdf-label-close">Close</span>
     `;
 
     // 2. Chat Window Container
     const win = document.createElement('div');
     win.id = 'rpdf-chat-window';
+    win.className = 'panel rpdf-chat-window';
     win.setAttribute('role', 'dialog');
     win.setAttribute('aria-label', 'Support Chat');
     win.innerHTML = `
-      <header class="rpdf-chat-header">
-        <div class="rpdf-header-info">
-          <div class="rpdf-header-avatar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-              <path d="M7 8h10M7 12h10M7 16h6"></path>
-            </svg>
-            <span class="rpdf-avatar-status" aria-hidden="true"></span>
-          </div>
-          <div class="rpdf-header-text">
-            <span class="rpdf-header-title">RenderPDF Support</span>
-            <span id="rpdf-header-status-text" class="rpdf-header-status">AI Support &middot; Usually replies in 1s</span>
-          </div>
+      <header class="panel-h rpdf-chat-header">
+        <span class="dot ok pulse" aria-hidden="true"></span>
+        <div class="ds-stack" style="gap:1px">
+          <span class="panel-t">RenderPDF Support</span>
+          <span id="rpdf-header-status-text" class="t-meta">AI Support &middot; Usually replies in 1s</span>
         </div>
-        <button id="rpdf-chat-close" class="rpdf-chat-close-btn" type="button" aria-label="Close support chat">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+        <div class="spacer"></div>
+        <button id="rpdf-chat-close" class="btn btn-ghost btn-ic btn-sm" type="button" aria-label="Close support chat">
+          <i data-lucide="x"></i>
         </button>
       </header>
 
-      <div id="rpdf-chat-messages" class="rpdf-chat-messages" aria-live="polite"></div>
+      <div id="rpdf-chat-messages" class="panel-b rpdf-chat-messages" aria-live="polite"></div>
 
-      <div id="rpdf-email-banner" class="rpdf-email-banner" style="display: none;">
-        <span class="rpdf-email-banner-text">Leave your email so our engineering team can follow up with you:</span>
-        <form id="rpdf-email-form" class="rpdf-email-form">
-          <input id="rpdf-email-input" class="rpdf-email-input" type="email" placeholder="you@company.com" required>
-          <button class="rpdf-email-submit" type="submit">Submit</button>
+      <div id="rpdf-email-banner" class="panel-b rpdf-email-banner" style="display: none;">
+        <span class="t-meta">Leave your email so our engineering team can follow up with you:</span>
+        <form id="rpdf-email-form" class="ds-row">
+          <input id="rpdf-email-input" class="inp inp-sm" style="flex:1 1 auto" type="email" placeholder="you@company.com" required>
+          <button class="btn btn-pri btn-sm" type="submit">Submit</button>
         </form>
       </div>
 
-      <div class="rpdf-suggestions" aria-label="Suggested quick questions">
-        <button class="rpdf-chip" type="button" data-question="What are your starter plan limits and pricing?">Pricing</button>
-        <button class="rpdf-chip" type="button" data-question="How do I authenticate with the API?">API Docs</button>
-        <button class="rpdf-chip" type="button" data-question="Can you give me a curl code example to render a PDF?">Code Example</button>
-        <button class="rpdf-chip" type="button" data-question="How do I configure page headers, footers, and margins?">Custom Margins</button>
+      <div class="rpdf-suggestions ds-row" aria-label="Suggested quick questions">
+        <button class="btn btn-xs rpdf-chip" type="button" data-question="What are your starter plan limits and pricing?">Pricing</button>
+        <button class="btn btn-xs rpdf-chip" type="button" data-question="How do I authenticate with the API?">API Docs</button>
+        <button class="btn btn-xs rpdf-chip" type="button" data-question="Can you give me a curl code example to render a PDF?">Code Example</button>
+        <button class="btn btn-xs rpdf-chip" type="button" data-question="How do I configure page headers, footers, and margins?">Custom Margins</button>
       </div>
 
-      <footer class="rpdf-chat-composer">
-        <div class="rpdf-composer-row">
-          <textarea id="rpdf-chat-input" class="rpdf-composer-input" rows="1" placeholder="Ask about API, pricing, formats..." aria-label="Your message"></textarea>
-          <button id="rpdf-chat-send" class="rpdf-send-btn" type="button" aria-label="Send message" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
+      <footer class="panel-f rpdf-chat-composer">
+        <div class="ds-row" style="width:100%">
+          <textarea id="rpdf-chat-input" class="inp rpdf-composer-input" rows="1" placeholder="Ask about API, pricing, formats..." aria-label="Your message"></textarea>
+          <button id="rpdf-chat-send" class="btn btn-pri btn-ic" type="button" aria-label="Send message" disabled>
+            <i data-lucide="send"></i>
           </button>
         </div>
-        <div class="rpdf-composer-footer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-          </svg>
+        <div class="t-meta ds-row">
+          <i data-lucide="sparkles"></i>
           <span>Powered by AWS Bedrock AI</span>
         </div>
       </footer>
@@ -225,6 +204,10 @@
 
     document.body.appendChild(trigger);
     document.body.appendChild(win);
+    if (window.DS?.icons) {
+      window.DS.icons(trigger);
+      window.DS.icons(win);
+    }
 
     return { trigger, win };
   }

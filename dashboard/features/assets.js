@@ -67,8 +67,8 @@
     savedSources = new Map((sources || []).map((source) => [source.id, source]));
     const options = (sources || []).map((source) => ({ value: source.id, label: source.name }));
     const selected = savedSources.has(selectedValue) ? selectedValue : '';
-    if (typeof window !== 'undefined') {
-      window.customSelect?.replaceOptions(
+    if (typeof window !== 'undefined' && window.setSelectOptions) {
+      window.setSelectOptions(
         'storedSourcePickerInput',
         [
           {
@@ -125,7 +125,7 @@
     empty.append(heading, detail);
     if (action) {
       const link = document.createElement('a');
-      link.className = 'dashboard-button dashboard-button-secondary';
+      link.className = 'btn btn-sm';
       link.href = action.href;
       link.textContent = action.label;
       empty.append(link);
@@ -149,7 +149,7 @@
     empty.append(heading, detail);
     if (typeof onRetry === 'function') {
       const retry = document.createElement('button');
-      retry.className = 'dashboard-button dashboard-button-secondary';
+      retry.className = 'btn btn-sm';
       retry.type = 'button';
       retry.textContent = 'Retry';
       retry.onclick = () => onRetry();
@@ -366,8 +366,8 @@
       }
 
       const currentBatchSource = document.getElementById('batchSourceSelect')?.value;
-      if (typeof window !== 'undefined') {
-        window.customSelect?.replaceOptions(
+      if (typeof window !== 'undefined' && window.setSelectOptions) {
+        window.setSelectOptions(
           'batchSourceSelect',
           [
             {

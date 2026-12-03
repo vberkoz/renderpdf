@@ -11,6 +11,7 @@
     'files',
     'batches',
     'logs',
+    'settings',
   ]);
 
   const requestedDashboardView =
@@ -70,6 +71,11 @@
       title: 'Plan and billing',
       description: 'Review your current PDF capacity and manage your subscription.',
     },
+    settings: {
+      kicker: 'Preferences',
+      title: 'Settings',
+      description: 'Configure color scheme and visual preset.',
+    },
   };
 
   function setDashboardPageContext(view) {
@@ -118,23 +124,15 @@
       window.history[history === 'replace' ? 'replaceState' : 'pushState']({}, '', url);
     }
     if (focus && typeof window !== 'undefined') {
-      if (document.documentElement) delete document.documentElement.dataset.mobilePanel;
-      document.querySelector('.dashboard-mobile-navigation')?.removeAttribute('open');
-      document.getElementById('main-content')?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (document.documentElement) delete document.documentElement.dataset.mnav;
+      const mainContent = document.getElementById('main-content');
+      mainContent?.focus({ preventScroll: true });
+      if (mainContent) mainContent.scrollTop = 0;
     }
   }
 
   function initializeDashboardNavigation() {
     setDashboardView(activeDashboardView);
-    document.querySelectorAll('.dashboard-mobile-navigation > summary').forEach((summary) => {
-      summary.addEventListener('keydown', (event) => {
-        if (!['Enter', ' '].includes(event.key)) return;
-        event.preventDefault();
-        const navigation = summary.parentElement;
-        if (navigation instanceof HTMLDetailsElement) navigation.open = !navigation.open;
-      });
-    });
     document.querySelectorAll('[data-dashboard-nav], [data-dashboard-view-link]').forEach((item) => {
       item.addEventListener('click', (event) => {
         if (

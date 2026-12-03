@@ -1,88 +1,93 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ds-doc" data-preset="violet">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ds-scheme')||'dark';}catch(e){}</script>
+    <script>(function(){try{var s=localStorage.getItem('ds-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}var p=localStorage.getItem('ds-preset');if(p)document.documentElement.dataset.preset=p;}catch(e){}})();</script>
     <meta name="description" content="Completing your secure RenderPDF sign-in.">
     <title>RenderPDF | Completing sign-in</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="/styles/base.css" rel="stylesheet">
-    <link href="/styles/auth.css" rel="stylesheet">
-    <script src="/theme.js" defer></script>
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="/styles/app-overrides.css">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
-<body class="auth-page callback-page">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="auth-shell">
-        <div><header class="auth-topbar">
-            <a class="auth-brand" href="/" aria-label="RenderPDF home">
-                <span class="auth-brand-mark" aria-hidden="true"></span>
-                <span>RenderPDF</span>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="RenderPDF home">
+                <span class="rail-logo" aria-hidden="true">RP</span>
+                <span class="brand-t">RENDER<span>PDF</span></span>
             </a>
-            <nav id="callback-primary-navigation" class="auth-nav" data-carbon-header-nav aria-label="Primary navigation">
-                <a href="/">Home</a>
-                <a href="/#pricing">Pricing</a>
-                <a href="/docs/api/">API docs</a>
-                <a href="/app/">Dashboard</a>
-                <a href="https://github.com/vberkoz/renderpdf">GitHub</a>
+            <div class="spacer"></div>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                    <i data-lucide="menu"></i>
+                    <span>Menu</span>
+                </button>
+                <ul class="site-menu">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/docs/api/">API docs</a></li>
+                    <li><a href="/app/">Dashboard</a></li>
+                    <li><a href="https://github.com/vberkoz/renderpdf">GitHub</a></li>
+                </ul>
             </nav>
-            <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme"><svg class="lucide when-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="lucide when-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-        </header></div>
+            <button type="button" class="btn btn-ghost btn-ic" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                <i data-lucide="sun" class="when-dark"></i>
+                <i data-lucide="moon" class="when-light"></i>
+            </button>
+        </div>
+    </header>
 
-        <main id="main-content" class="callback-main" tabindex="-1">
-            <section id="callbackCard" class="handoff-card" data-state="pending" aria-labelledby="statusTitle" aria-describedby="statusMessage" aria-live="polite">
-                <div id="callbackIcon" class="callback-icon" aria-hidden="true">
-                    <svg class="lucide lucide-loader-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-                </div>
-                <h1 id="statusTitle">Completing sign-in</h1>
+    <main id="main-content" class="wrap site-main" tabindex="-1">
+        <section id="callbackCard" class="panel" data-state="pending" aria-labelledby="statusTitle" aria-describedby="statusMessage" aria-live="polite">
+            <div class="panel-h">
+                <div id="callbackIcon" aria-hidden="true"><progress class="spin" aria-label="Signing in"></progress></div>
+                <h1 id="statusTitle" class="panel-t">Completing sign-in</h1>
+            </div>
+            <div class="panel-b ds-stack">
                 <p id="statusMessage">Please wait while we verify your account response.</p>
-                <div class="progress" role="progressbar" aria-label="Sign-in progress" aria-valuetext="Completing sign-in" aria-busy="true"></div>
-                <a id="retryLink" class="recovery-action callback-action" href="/app/login" hidden><svg class="lucide lucide-arrow-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Return to sign in</a>
-                <p class="callback-fineprint">Authentication tokens stay in this browser and are used only to access your RenderPDF workspace.</p>
-            </section>
-        </main>
+                <progress class="prog" aria-label="Sign-in progress" aria-valuetext="Completing sign-in" aria-busy="true"></progress>
+                <div class="ds-row">
+                    <a id="retryLink" class="btn" href="/app/login" hidden><i data-lucide="arrow-left"></i> Return to sign in</a>
+                </div>
+                <p class="t-meta">Authentication tokens stay in this browser and are used only to access your RenderPDF workspace.</p>
+            </div>
+        </section>
+    </main>
 
-        <footer class="auth-footer">
-            <div class="footer-top">
-                <div class="footer-brand-section">
-                    <div class="footer-brand">
-                        <span class="brand-mark" aria-hidden="true"></span>
-                        <span>RenderPDF</span>
-                    </div>
-                    <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</p>
-                    <p class="footer-address">Chernivtsi, Ukraine</p>
-                    <p class="footer-contact">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
-                </div>
-                <div class="footer-links-grid">
-                    <div class="footer-col">
-                        <span class="footer-col-title">Navigation</span>
-                        <nav aria-label="Footer navigation">
-                            <a href="/">Home</a>
-                            <a href="/#pricing">Pricing</a>
-                            <a href="/docs/api/">API docs</a>
-                            <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
-                        </nav>
-                    </div>
-                    <div class="footer-col">
-                        <span class="footer-col-title">Legal &amp; Compliance</span>
-                        <nav aria-label="Legal navigation">
-                            <a href="/terms/">Terms of Service</a>
-                            <a href="/privacy/">Privacy Policy</a>
-                            <a href="/refund/">Refund Policy</a>
-                            <a href="/cancellation/">Cancellation</a>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</p>
-            </div>
-        </footer>
-    </div>
+    <footer class="ds-public-foot">
+        <div>
+            <strong>RenderPDF</strong> · Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.), Chernivtsi, Ukraine · <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a>
+        </div>
+        <nav aria-label="Legal navigation">
+            <a href="/terms/">Terms</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/refund/">Refund</a>
+            <a href="/cancellation/">Cancellation</a>
+        </nav>
+    </footer>
+
+    <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
+        <div class="dlg-h">
+            <span class="dlg-t">RENDERPDF</span>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close navigation"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b">
+            <nav class="mob-nav" aria-label="Mobile navigation">
+                <a class="nav-i" href="/" data-close><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/#pricing" data-close><i data-lucide="credit-card"></i><span class="nav-t">Pricing</span></a>
+                <a class="nav-i" href="/docs/api/" data-close><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+                <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+            </nav>
+        </div>
+    </dialog>
 
     <script>
         const COGNITO_DOMAIN = 'https://renderpdf-auth-653268860643.auth.us-east-1.amazoncognito.com';
@@ -103,7 +108,7 @@
         const callbackIcon = document.getElementById('callbackIcon');
         const statusTitle = document.getElementById('statusTitle');
         const statusMessage = document.getElementById('statusMessage');
-        const progress = document.querySelector('.progress');
+        const progress = document.querySelector('.prog');
         const retryLink = document.getElementById('retryLink');
 
         retryLink.addEventListener('click', () => {
@@ -113,11 +118,13 @@
 
         const showFailure = (title, message) => {
             callbackCard.dataset.state = 'error';
-            callbackIcon.innerHTML = '<svg class="lucide lucide-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
+            callbackIcon.innerHTML = '<i data-lucide="alert-circle" class="c-er"></i>';
+            if (window.DS?.icons) window.DS.icons(callbackIcon);
             statusTitle.textContent = title;
             statusMessage.textContent = message;
             progress.setAttribute('aria-busy', 'false');
             progress.setAttribute('aria-valuetext', 'Sign-in could not be completed');
+            progress.value = 0;
             retryLink.hidden = false;
             document.title = 'RenderPDF | Sign-in error';
         };
@@ -128,16 +135,19 @@
             const destination = localStorage.getItem('post_login_redirect') || '/app/';
             localStorage.removeItem('post_login_redirect');
             callbackCard.dataset.state = 'success';
-            callbackIcon.innerHTML = '<svg class="lucide lucide-check-circle-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+            callbackIcon.innerHTML = '<i data-lucide="check-circle-2" class="c-ok"></i>';
+            if (window.DS?.icons) window.DS.icons(callbackIcon);
             statusTitle.textContent = 'Account verified';
             statusMessage.textContent = 'Opening your RenderPDF workspace now.';
+            progress.value = 100;
             window.setTimeout(() => window.location.replace(destination), 350);
         };
 
         const showDelayedRecovery = () => {
             if (!retryLink.hidden || callbackCard.dataset.state === 'success') return;
             callbackCard.dataset.state = 'delayed';
-            callbackIcon.innerHTML = '<svg class="lucide lucide-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+            callbackIcon.innerHTML = '<i data-lucide="clock" class="c-wn"></i>';
+            if (window.DS?.icons) window.DS.icons(callbackIcon);
             statusTitle.textContent = 'Sign-in is taking longer than expected';
             statusMessage.textContent = 'You can return to sign in and try again.';
             progress.setAttribute('aria-busy', 'false');

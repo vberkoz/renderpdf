@@ -73,12 +73,13 @@
   function updateBatchReview() {
     const review = document.getElementById('batchReview');
     if (!review) return null;
-    const sourceID = document.getElementById('batchSourceSelect')?.value || '';
-    const sourceName = [
-      ...document.querySelectorAll('#batchSourceSelect-menu [data-custom-select-option]'),
-    ]
-      .find((option) => option.dataset.value === sourceID)
-      ?.textContent?.trim();
+    const sourceSelectEl = document.getElementById('batchSourceSelect');
+    const sourceID = sourceSelectEl?.value || '';
+    const sourceName =
+      sourceSelectEl?.selectedOptions?.[0]?.textContent?.trim() ||
+      [...document.querySelectorAll('#batchSourceSelect-menu [data-custom-select-option]')]
+        .find((option) => option.dataset.value === sourceID)
+        ?.textContent?.trim();
     const input = document.getElementById('batchItemsInput')?.value || '';
     const steps = {
       source: Boolean(sourceID),

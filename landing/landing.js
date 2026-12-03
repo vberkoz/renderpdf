@@ -243,7 +243,6 @@
                     schedulePreview();
                 }
             });
-            window.customSelect?.init();
         }
 
         // Real-time speed and uptime counter animation
@@ -366,9 +365,9 @@
             });
         }
 
-        const pricingToggleBtns = document.querySelectorAll('.pricing-billing-toggle-btn');
-        const starterCard = document.querySelector('.pricing-card[data-tier="starter"]');
-        const proCard = document.querySelector('.pricing-card[data-tier="pro"]');
+        const pricingToggleBtns = document.querySelectorAll('[data-billing]');
+        const starterCard = document.querySelector('[data-tier="starter"]');
+        const proCard = document.querySelector('[data-tier="pro"]');
 
         pricingToggleBtns.forEach((toggleBtn) => {
             toggleBtn.addEventListener('click', () => {
@@ -418,7 +417,7 @@
         });
 
         const initCodeTabs = () => {
-            const tabs = document.querySelectorAll('.code-tab');
+            const tabs = document.querySelectorAll('#developers [role="tab"]');
             if (!tabs.length) return;
             const panels = {
                 'tab-curl': { panel: document.getElementById('panel-curl'), label: 'cURL / bash' },
@@ -454,7 +453,7 @@
 
             if (copyBtn) {
                 copyBtn.addEventListener('click', async () => {
-                    const activeTab = document.querySelector('.code-tab.is-active');
+                    const activeTab = document.querySelector('#developers [role="tab"][aria-selected="true"]');
                     const activePanel = activeTab && panels[activeTab.id] ? panels[activeTab.id].panel : null;
                     if (!activePanel) return;
                     const code = activePanel.querySelector('pre')?.textContent || '';

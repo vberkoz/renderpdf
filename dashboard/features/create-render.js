@@ -729,8 +729,8 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
         setNoticeFn(statusEl, 'Choose a saved source first.', 'error');
         return;
       }
-      if (typeof window !== 'undefined' && window.customSelect?.replaceOptions) {
-        window.customSelect.replaceOptions(
+      if (typeof window !== 'undefined' && window.setSelectOptions) {
+        window.setSelectOptions(
           'batchSourceSelect',
           [
             {

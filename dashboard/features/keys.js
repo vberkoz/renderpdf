@@ -530,7 +530,7 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
         used.textContent = key.lastUsed && global.formatDate ? global.formatDate(key.lastUsed) : 'Never';
         const revoke = document.createElement('button');
         revoke.type = 'button';
-        revoke.className = 'dashboard-button dashboard-button-secondary';
+        revoke.className = 'btn btn-sm btn-dng';
         revoke.textContent = 'Revoke';
         revoke.setAttribute('aria-label', `Revoke key ${key.name || String(key.keyId || '').slice(0, 8)}`);
         revoke.addEventListener('click', async () => {
@@ -562,7 +562,7 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
       loadMoreWrap.className = 'logs-pagination';
       const loadMoreBtn = document.createElement('button');
       loadMoreBtn.type = 'button';
-      loadMoreBtn.className = 'dashboard-button dashboard-button-secondary';
+      loadMoreBtn.className = 'btn btn-sm';
       loadMoreBtn.dataset.action = 'load-more-keys';
       loadMoreBtn.textContent = 'Load more keys';
       loadMoreBtn.addEventListener('click', async () => {

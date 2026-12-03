@@ -1,702 +1,376 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-preset="violet" data-no-preset>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
-<script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ds-scheme')||'dark';}catch(e){}</script>
+<script>(function(){try{var s=localStorage.getItem('ds-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}var p=localStorage.getItem('ds-preset');if(p)document.documentElement.dataset.preset=p;}catch(e){}})();</script>
 <title>RENDERPDF // STATS — Project Dashboard</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="/styles/base.css" rel="stylesheet">
-<link href="/styles/dashboard-shell.css" rel="stylesheet">
-<link href="/styles/dashboard-responsive.css" rel="stylesheet">
-<script src="/theme.js" defer></script>
-<style>
-  html, body {
-    touch-action: pan-y;
-    overscroll-behavior-x: none;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  .stats-page,
-  .stats-page .dashboard-app-frame,
-  .stats-page .dashboard-app-layout,
-  .stats-main,
-  .stats-app,
-  #view-stats,
-  #view-chats,
-  .gate-wrap,
-  .stats-page .panel,
-  .chat-grid,
-  .chat-list-panel,
-  .chat-detail-panel {
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: clip;
-  }
-
-  .stats-page .dashboard-app-frame[data-auth="gate"] .dashboard-sidebar,
-  .stats-page .dashboard-app-frame[data-auth="gate"] .rail-toggle,
-  .stats-page .dashboard-app-frame[data-auth="gate"] .mobile-nav-btn-left {
-    display: none !important;
-  }
-  .stats-page .dashboard-app-frame[data-auth="gate"] .dashboard-app-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stats-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 10px 12px 16px;
-  }
-  .stats-app {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-  .t-meta { font-size: 11px; color: var(--fg-2); }
-  .t-label { font: 600 10.5px/1 var(--f-cond); letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); }
-  .spacer { flex: 1 1 auto; min-width: 0; }
-  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* Sidebar badge */
-  .tab-cnt {
-    margin-left: auto;
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 16px; height: 15px; padding: 0 4px; border-radius: 99px;
-    background: var(--er-bg); color: var(--er); font: 600 9.5px/1 var(--f-mono);
-  }
-  .tab-cnt.is-zero { background: var(--bg-3); color: var(--fg-2); }
-  @media (min-width: 981px) {
-    .dashboard-app-layout[data-nav="collapsed"] .tab-cnt { display: none; }
-  }
-
-  /* Buttons & Badges */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    height: 24px; padding: 0 8px; border-radius: var(--r); flex-shrink: 0;
-    background: var(--bg-2); border: 1px solid var(--ln-2);
-    color: var(--fg-1); font: 500 11.5px/1 var(--f-ui); cursor: pointer;
-    transition: background .1s, border-color .1s, color .1s;
-    white-space: nowrap;
-  }
-  .btn:hover { background: var(--bg-3); color: var(--fg-0); border-color: var(--ln-3); }
-  .btn:disabled { opacity: .55; cursor: not-allowed; }
-  .btn-primary { background: var(--ac-solid); border-color: var(--ac-solid); color: var(--on-ac); }
-  .btn-primary:hover { background: color-mix(in srgb, var(--ac-solid) 86%, #fff); border-color: color-mix(in srgb, var(--ac-solid) 86%, #fff); color: var(--on-ac); }
-  .btn-sm { height: 22px; padding: 0 7px; font-size: 11px; }
-  .btn-xs { height: 20px; padding: 0 6px; font-size: 10.5px; }
-  .btn[aria-pressed="true"] { background: var(--ac-bg); border-color: var(--ac); color: var(--ac); }
-  .btn-grp { display: inline-flex; }
-  .btn-grp .btn { border-radius: 0; margin-left: -1px; }
-  .btn-grp .btn:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
-  .btn-grp .btn:last-child { border-radius: 0 var(--r) var(--r) 0; }
-
-  .badge {
-    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;
-    height: 18px; padding: 0 6px; border-radius: var(--r);
-    font: 600 10px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase;
-    border: 1px solid var(--ln); background: var(--bg-2); color: var(--fg-1);
-  }
-  .b-ok { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
-  .b-er { background: var(--er-bg); color: var(--er); border-color: color-mix(in srgb, var(--er) 35%, transparent); }
-  .b-ac { background: var(--ac-bg); color: var(--ac); border-color: color-mix(in srgb, var(--ac) 35%, transparent); }
-  .b-mu { background: var(--bg-2); color: var(--fg-2); }
-
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-2); display: inline-block; }
-  .dot.ok { background: var(--ok); }
-  .dot.er { background: var(--er); }
-  .dot.ac { background: var(--ac); }
-  .dot.pulse { animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-
-  /* Login Gate */
-  .gate-wrap {
-    flex: 1 0 auto;
-    min-height: calc(100dvh - var(--h-bar) - 56px);
-    display: grid; place-items: center; padding: 16px 0;
-  }
-  .gate-card {
-    width: 100%; max-width: 340px;
-    background: var(--bg-1); border: 1px solid var(--ln); border-radius: var(--r-2);
-    box-shadow: var(--sh); padding: 16px;
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .gate-head { display: flex; flex-direction: column; gap: 3px; }
-  .gate-head h1 { margin: 0; font: 700 16px/1.1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; }
-  .gate-form { display: flex; flex-direction: column; gap: 10px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font: 600 10.5px/1 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
-  .gate-err {
-    padding: 7px 9px; border-radius: var(--r);
-    background: var(--er-bg); color: var(--er);
-    border: 1px solid color-mix(in srgb, var(--er) 40%, transparent);
-    font: 500 11px/1.3 var(--f-mono);
-  }
-
-  /* Dashboard Panels */
-  .stats-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    padding: 7px 10px; background: var(--bg-1); border: 1px solid var(--ln); border-radius: var(--r);
-  }
-  .stats-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
-  .stats-title h1 { margin: 0; font: 700 15px/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; }
-  .stats-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto; }
-
-  .err-banner {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 10px; background: var(--er-bg); color: var(--er);
-    border: 1px solid color-mix(in srgb, var(--er) 40%, transparent); border-radius: var(--r);
-    font: 500 11.5px/1.3 var(--f-mono); overflow-wrap: anywhere;
-  }
-
-  .panel { background: var(--bg-1); border: 1px solid var(--ln); border-radius: var(--r); overflow: hidden; }
-  .panel-h {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    min-height: 30px; padding: 5px 10px;
-    background: var(--bg-2); border-bottom: 1px solid var(--ln);
-  }
-  .panel-t { font: 700 12px/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-0); }
-
-  /* 6-Column KPI Strip */
-  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tile { padding: 8px 10px; border-right: 1px solid var(--ln); border-bottom: 1px solid var(--ln); min-width: 0; }
-  .tile:nth-child(6n) { border-right: 0; }
-  .tile-k { font: 600 10.5px/1 var(--f-cond); letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); }
-  .tile-v { margin-top: 4px; font: 600 19px/1.1 var(--f-mono); color: var(--fg-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile-f { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* Full-Width SVG Chart */
-  .chart-head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-inline-start: auto; }
-  .legend { display: inline-flex; align-items: center; gap: 10px; font: 500 10.5px/1 var(--f-mono); color: var(--fg-1); }
-  .legend > span { display: inline-flex; align-items: center; gap: 4px; }
-  .legend > span::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
-  .chart-readout { font: 500 10.5px/1 var(--f-mono); color: var(--fg-1); white-space: nowrap; }
-  .traffic-svg-wrap { padding: 8px; background: var(--bg-1); }
-  .traffic-svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; }
-  .traffic-svg .ax-grid { stroke: var(--ln); stroke-width: 1; }
-  .traffic-svg .ax-lbl { fill: var(--fg-2); font: 400 10px/1 var(--f-mono); }
-  .traffic-svg .bar-v { fill: var(--ac-solid); opacity: .72; transition: opacity .1s; }
-  .traffic-svg .bar-v.is-hot { opacity: 1; }
-  .traffic-svg .ln-u { fill: none; stroke: var(--ok); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-  .traffic-svg .pt-u { fill: var(--bg-1); stroke: var(--ok); stroke-width: 1.5; }
-  .traffic-svg .xh-line { stroke: var(--fg-2); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0; pointer-events: none; }
-  .traffic-svg .xh-line.is-on { opacity: .85; }
-  .traffic-svg .hit-col { fill: transparent; cursor: crosshair; outline: none; }
-  .traffic-svg .hit-col:focus-visible { fill: color-mix(in srgb, var(--ac) 12%, transparent); }
-
-  /* 3-Column Breakdown Grid */
-  .breakdown-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .tbl-wrap { overflow: auto; max-height: 270px; }
-  .recent-panel .tbl-wrap { max-height: 380px; }
-  table.dt { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-  table.dt.fixed { table-layout: fixed; }
-  table.dt th, table.dt td {
-    padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--ln);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  table.dt th {
-    position: sticky; top: 0; z-index: 2;
-    background: var(--bg-2); color: var(--fg-2);
-    font: 600 10px/1.2 var(--f-cond); letter-spacing: .07em; text-transform: uppercase;
-  }
-  table.dt tr:hover td { background: var(--bg-2); }
-  table.dt th.r, table.dt td.r { text-align: right; }
-  table.dt td.m { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-  table.dt tr.empty-row td { text-align: center; color: var(--fg-2); padding: 14px 8px; font-family: var(--f-mono); }
-
-  .share-cell { width: 112px; }
-  .meter-l { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-  .meter { flex: 1 1 auto; height: 5px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
-  .meter > span { display: block; height: 100%; width: var(--v, 0%); background: var(--ac-solid); }
-  .meter-l > .mono { width: 32px; text-align: right; color: var(--fg-2); font-size: 10.5px; }
-
-  .env-box {
-    display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
-    border-top: 1px solid var(--ln); background: var(--bg-1);
-  }
-  .env-row {
-    display: grid; grid-template-columns: 96px minmax(0, 1fr) 54px; align-items: center; gap: 8px;
-    font-size: 11px;
-  }
-  .env-lbl { color: var(--fg-1); font-family: var(--f-mono); font-size: 10.5px; }
-  .env-val { text-align: right; color: var(--fg-2); font-family: var(--f-mono); font-size: 10.5px; }
-
-  .recent-panel table.dt { min-width: 720px; }
-  #recent-filter { width: 210px; height: 22px; min-height: 22px; font-size: 11px; }
-
-  /* Chatbot Inbox */
-  .chat-grid {
-    display: grid;
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    gap: 10px;
-    align-items: stretch;
-    height: calc(100dvh - var(--h-bar) - 118px);
-    min-height: 460px;
-  }
-  .chat-list-panel, .chat-detail-panel {
-    display: flex; flex-direction: column; min-height: 0; height: 100%;
-  }
-  .chat-sessions { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  .chat-item {
-    display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left;
-    padding: 8px 10px; background: transparent; border: 0; border-bottom: 1px solid var(--ln);
-    cursor: pointer; transition: background .1s;
-  }
-  .chat-item:hover { background: var(--bg-2); }
-  .chat-item.is-active { background: var(--ac-bg); box-shadow: inset 2px 0 0 var(--ac); }
-  .chat-item-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .chat-item-who {
-    font: 600 11.5px/1.2 var(--f-mono); color: var(--fg-0);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto;
-  }
-  .chat-item-snippet {
-    font-size: 11.5px; color: var(--fg-1);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .chat-item-meta { display: flex; align-items: center; gap: 6px; font: 400 10px/1 var(--f-mono); color: var(--fg-2); }
-
-  .chat-detail-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 10px; background: var(--bg-2); border-bottom: 1px solid var(--ln); flex-shrink: 0;
-  }
-  .chat-meta-strip {
-    display: flex; flex-wrap: wrap; gap: 5px 14px;
-    padding: 6px 10px; border-bottom: 1px solid var(--ln); background: var(--bg-1);
-    font: 400 11px/1.3 var(--f-mono); color: var(--fg-2); flex-shrink: 0;
-  }
-  .chat-meta-strip strong { color: var(--fg-1); font-weight: 600; }
-  .chat-transcript {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px;
-    display: flex; flex-direction: column; gap: 8px; background: var(--bg-0);
-  }
-  .chat-msg {
-    max-width: 82%; padding: 7px 10px; border-radius: var(--r-2);
-    border: 1px solid var(--ln); background: var(--bg-1);
-    display: flex; flex-direction: column; gap: 3px;
-  }
-  .chat-msg.is-visitor { align-self: flex-start; }
-  .chat-msg.is-bot { align-self: flex-end; background: var(--bg-2); }
-  .chat-msg.is-operator { align-self: flex-end; background: var(--ac-bg); border-color: color-mix(in srgb, var(--ac) 35%, transparent); }
-  .chat-msg-head { display: flex; align-items: center; gap: 8px; font: 600 10px/1 var(--f-mono); color: var(--fg-2); text-transform: uppercase; }
-  .chat-msg-body { font-size: 12px; line-height: 1.45; color: var(--fg-0); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .chat-reply-form {
-    display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0;
-    padding: 8px 10px; border-top: 1px solid var(--ln); background: var(--bg-1);
-  }
-  .chat-reply-inp {
-    flex: 1 1 auto; min-height: 40px !important; height: 40px; max-height: 120px; padding: 6px 8px; resize: vertical;
-    border-radius: var(--r); background: var(--bg-0); border: 1px solid var(--ln-2); color: var(--fg-0);
-    font: 400 12px/1.4 var(--f-ui); outline: none;
-  }
-  .chat-reply-inp:focus { border-color: var(--ac); }
-  .chat-empty {
-    flex: 1 1 auto; display: grid; place-items: center; padding: 24px;
-    color: var(--fg-2); font: 500 11.5px/1.4 var(--f-mono); text-align: center;
-  }
-
-  /* Footer */
-  .site-footer {
-    border-top: 1px solid var(--ln); background: var(--bg-1);
-    padding: 8px 12px; font-size: 11px; color: var(--fg-2);
-  }
-  .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-
-  @media (max-width: 1080px) {
-    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .tile:nth-child(6n) { border-right: 1px solid var(--ln); }
-    .tile:nth-child(3n) { border-right: 0; }
-    .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 980px) {
-    .stats-main { padding: 10px; }
-    .chat-grid { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
-    .chat-list-panel, .chat-detail-panel { height: auto; min-height: 0; }
-    .chat-sessions { max-height: 280px; }
-    .chat-transcript { max-height: 360px; min-height: 220px; }
-  }
-  @media (max-width: 720px) {
-    .gate-card { max-width: min(340px, 100%); }
-    .gate-form input, .chat-reply-inp, #recent-filter { font-size: 16px !important; }
-    .gate-form input, #recent-filter { height: 36px !important; min-height: 36px !important; }
-    .gate-form .btn { height: 36px; font-size: 14px; }
-    .btn-primary { min-height: 36px; }
-    .btn-grp { flex-wrap: wrap; max-width: 100%; }
-    .chart-readout { white-space: normal; overflow-wrap: anywhere; }
-    #recent-filter { width: 100% !important; max-width: 100%; }
-    .tbl-wrap { overflow-x: hidden; }
-    .recent-panel table.dt { min-width: 0; table-layout: fixed; }
-    .recent-panel table.dt th:nth-child(2),
-    .recent-panel table.dt td:nth-child(2),
-    .recent-panel table.dt th:nth-child(4),
-    .recent-panel table.dt td:nth-child(4),
-    .recent-panel table.dt th:nth-child(7),
-    .recent-panel table.dt td:nth-child(7),
-    .recent-panel table.dt th:nth-child(8),
-    .recent-panel table.dt td:nth-child(8) { display: none; }
-    .chat-reply-form { flex-direction: column; align-items: stretch; }
-    .chat-reply-inp { width: 100%; min-width: 0; }
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tile:nth-child(3n) { border-right: 1px solid var(--ln); }
-    .tile:nth-child(2n) { border-right: 0; }
-    .breakdown-grid { grid-template-columns: minmax(0, 1fr); }
-    .stats-actions { margin-inline-start: 0; }
-    .hide-sm { display: none; }
-  }
-</style>
+<link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+<link rel="stylesheet" href="/styles/app-overrides.css">
+<script src="https://unpkg.com/lucide@latest" defer></script>
+<script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
-<body class="dashboard-page stats-page">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div class="dashboard-app-frame" id="stats-frame" data-auth="gate">
-    <header class="dashboard-topbar" aria-label="RenderPDF application header">
-      <div class="dashboard-topbar-inner">
-        <a class="dashboard-brand" href="/" aria-label="RenderPDF home">
-          <span class="dashboard-brand-icon" aria-hidden="true"></span>
-          <span class="dashboard-brand-title">RenderPDF<span>//STATS</span></span>
-        </a>
-        <button type="button" class="rail-toggle" data-action="nav" aria-label="Toggle navigation rail" aria-expanded="true" title="Toggle sidebar">
-          <svg class="lucide lucide-panel-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-        </button>
-        <nav class="dashboard-marketing-nav dashboard-nav" aria-label="Primary">
-          <a href="/">Home</a>
-          <a href="/#pricing">Pricing</a>
-          <a href="/docs/api/">API docs</a>
-          <a href="/app/">Dashboard</a>
-          <a href="https://github.com/vberkoz/renderpdf">GitHub</a>
-        </nav>
-        <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
-          <svg class="lucide when-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg class="lucide when-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
+<body>
+  <div class="app" id="stats-frame" data-auth="gate">
+    <div class="scrim" data-action="nav-close" aria-hidden="true"></div>
+    <aside class="rail" aria-label="Stats navigation">
+      <div class="rail-brand">
+        <div class="rail-logo">RP</div>
+        <div class="rail-name">RENDERPDF<span>//STATS</span></div>
       </div>
-    </header>
+      <nav id="stats-primary-navigation" class="rail-scroll" aria-label="Project Dashboard Navigation">
+        <div class="rail-h">Telemetry</div>
+        <a href="#view-stats" id="tab-stats" class="nav-i" aria-current="page" data-view="stats">
+          <i data-lucide="bar-chart-2"></i><span class="nav-t">Statistics</span>
+        </a>
+        <a href="#view-chats" id="tab-chats" class="nav-i" data-view="chats">
+          <i data-lucide="message-square"></i><span class="nav-t">Chatbot</span>
+          <span class="nav-c" id="tab-chats-badge">0</span>
+        </a>
+        <div class="rail-h">Links</div>
+        <a href="/" class="nav-i"><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+        <a href="/docs/api/" class="nav-i"><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+        <a href="/app/" class="nav-i"><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+      </nav>
+      <div class="rail-foot">
+        <a href="#view-settings" id="tab-settings" class="nav-i" data-view="settings">
+          <i data-lucide="settings"></i><span class="nav-t">Settings</span>
+        </a>
+        <a href="/stats/" id="btn-logout" class="nav-i" hidden>
+          <i data-lucide="log-out"></i><span class="nav-t">Sign out</span>
+        </a>
+      </div>
+    </aside>
 
-    <div class="dashboard-app-layout" id="stats-layout">
-      <aside class="dashboard-sidebar" aria-label="Stats navigation">
-        <nav id="stats-primary-navigation" class="dashboard-app-nav" aria-label="Project Dashboard Navigation">
-          <a href="#view-stats" id="tab-stats" class="is-active" aria-current="page" data-view="stats" title="Statistics">
-            <svg class="lucide lucide-bar-chart-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
-            Statistics
-          </a>
-          <a href="#view-chats" id="tab-chats" data-view="chats" title="Chatbot">
-            <svg class="lucide lucide-message-square" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Chatbot</span>
-            <span class="tab-cnt is-zero" id="tab-chats-badge">0</span>
-          </a>
-          <div class="dashboard-nav-group dashboard-nav-group-logout">
-            <a href="/stats/" id="btn-logout" title="Sign out">
-              <svg class="lucide lucide-log-out" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-              Sign out
-            </a>
-          </div>
+    <div class="main">
+      <header class="topbar" aria-label="RenderPDF stats header">
+        <button type="button" class="btn btn-ghost btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/" class="cond">RENDERPDF</a>
+          <i data-lucide="chevron-right"></i>
+          <span aria-current="page">Stats</span>
         </nav>
-      </aside>
+        <div class="spacer"></div>
+        <span class="badge b-mu" id="hdr-status-badge" aria-live="polite">
+          <span class="dot ac pulse" id="hdr-dot" aria-hidden="true"></span>
+          <span id="hdr-status">LOADING</span>
+        </span>
+      </header>
 
-      <main class="dashboard-main stats-main" id="main-content" tabindex="-1">
-        <section class="gate-wrap" id="login-gate">
-          <div class="gate-card">
-            <div class="gate-head">
-              <h1>Private Telemetry Access</h1>
-              <span class="t-meta mono">AUTHENTICATION REQUIRED</span>
+      <main class="content" id="main-content" tabindex="-1">
+        <section id="login-gate" class="ds-stack" style="margin:auto;width:100%;max-width:360px">
+          <div class="panel">
+            <div class="panel-h">
+              <h1 class="panel-t"><i data-lucide="lock"></i> Private Telemetry Access</h1>
             </div>
-            <div class="gate-err" id="gate-err" role="alert" hidden></div>
-            <form class="gate-form" id="login-form">
-              <div class="field">
-                <label for="inp-user">Login</label>
-                <input id="inp-user" name="username" type="text" class="inp mono" autocomplete="username" required>
-              </div>
-              <div class="field">
-                <label for="inp-pass">Password</label>
-                <input id="inp-pass" name="password" type="password" class="inp mono" autocomplete="current-password" required>
-              </div>
-              <button type="submit" class="btn btn-primary" id="btn-signin">Sign In</button>
-            </form>
+            <div class="panel-b ds-stack">
+              <span class="t-meta mono">AUTHENTICATION REQUIRED</span>
+              <div class="c-er t-meta mono" id="gate-err" role="alert" hidden></div>
+              <form class="ds-stack" id="login-form">
+                <div class="field">
+                  <label for="inp-user">Login</label>
+                  <input id="inp-user" name="username" type="text" class="inp mono" autocomplete="username" required>
+                </div>
+                <div class="field">
+                  <label for="inp-pass">Password</label>
+                  <input id="inp-pass" name="password" type="password" class="inp mono" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-pri" id="btn-signin">Sign In</button>
+              </form>
+            </div>
           </div>
         </section>
 
-        <div class="stats-app" id="stats-app" hidden>
-          <div id="view-stats" style="display:flex;flex-direction:column;gap:10px;">
-            <section class="stats-bar" aria-label="Telemetry Controls">
-              <div class="stats-title">
-                <h1>RenderPDF Telemetry</h1>
-                <span class="badge b-mu" id="hdr-status-badge" aria-live="polite">
-                  <span class="dot ac pulse" id="hdr-dot" aria-hidden="true"></span>
-                  <span id="hdr-status">LOADING</span>
-                </span>
+        <div class="ds-stack" id="stats-app" style="flex:1 1 auto;min-height:0" hidden>
+          <!-- VIEW: STATS -->
+          <div id="view-stats" class="ds-stack">
+            <section class="panel" aria-label="Telemetry Controls">
+              <div class="panel-h">
+                <h1 class="panel-t">RenderPDF Telemetry</h1>
                 <span class="t-meta mono hide-sm" id="stats-window">DYNAMODB // PRIVATE</span>
+                <div class="spacer"></div>
+                <div class="seg seg-sm" data-seg role="group" aria-label="Date range">
+                  <button type="button" data-days="1" aria-pressed="false">24h</button>
+                  <button type="button" data-days="7" aria-pressed="false">7d</button>
+                  <button type="button" data-days="14" aria-pressed="true">14d</button>
+                  <button type="button" data-days="30" aria-pressed="false">30d</button>
+                  <button type="button" data-days="90" aria-pressed="false">90d</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-refresh">Refresh</button>
+                <button type="button" class="btn btn-sm" id="btn-auto" aria-pressed="false">
+                  <span class="dot" id="auto-dot" aria-hidden="true"></span>
+                  <span>Auto 30s</span>
+                </button>
               </div>
-      <div class="stats-actions">
-        <div class="btn-grp" role="group" aria-label="Date range">
-          <button type="button" class="btn btn-sm" data-days="1" aria-pressed="false">24h</button>
-          <button type="button" class="btn btn-sm" data-days="7" aria-pressed="false">7d</button>
-          <button type="button" class="btn btn-sm" data-days="14" aria-pressed="true">14d</button>
-          <button type="button" class="btn btn-sm" data-days="30" aria-pressed="false">30d</button>
-          <button type="button" class="btn btn-sm" data-days="90" aria-pressed="false">90d</button>
-        </div>
-        <button type="button" class="btn btn-sm" id="btn-refresh">Refresh</button>
-        <button type="button" class="btn btn-sm" id="btn-auto" aria-pressed="false">
-          <span class="dot" id="auto-dot" aria-hidden="true"></span>
-          <span>Auto 30s</span>
-        </button>
-      </div>
-    </section>
+            </section>
 
-    <div class="err-banner" id="stats-error" role="alert" hidden>
-      <span id="stats-error-msg">Unable to reach telemetry API.</span>
-      <button type="button" class="btn btn-xs" id="btn-retry">Retry</button>
-    </div>
-
-    <section class="panel" aria-label="Key Telemetry Indicators">
-      <div class="kpis">
-        <div class="tile">
-          <div class="tile-k">Total Renders</div>
-          <div class="tile-v" id="kpi-total">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-total-sub">today — · 7d —</span></div>
-        </div>
-        <div class="tile">
-          <div class="tile-k">Success Rate</div>
-          <div class="tile-v" id="kpi-success">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-success-sub">0 errors</span></div>
-        </div>
-        <div class="tile">
-          <div class="tile-k">Latency</div>
-          <div class="tile-v" id="kpi-latency">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-latency-sub">p95 — ms</span></div>
-        </div>
-        <div class="tile">
-          <div class="tile-k">API vs Trial</div>
-          <div class="tile-v" id="kpi-split">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-split-sub">—% api</span></div>
-        </div>
-        <div class="tile">
-          <div class="tile-k">Funnel Events</div>
-          <div class="tile-v" id="kpi-funnel">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-funnel-sub">views / try / signup</span></div>
-        </div>
-        <div class="tile">
-          <div class="tile-k">Active Days</div>
-          <div class="tile-v" id="kpi-active">—</div>
-          <div class="tile-f"><span class="t-meta mono" id="kpi-active-sub">in window</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="lbl-chart">
-      <div class="panel-h">
-        <span class="panel-t" id="lbl-chart">Daily Activity</span>
-        <div class="chart-head-meta">
-          <span class="legend">
-            <span style="--c:var(--ac)">Total Renders</span>
-            <span style="--c:var(--ok)">API Renders</span>
-          </span>
-          <span class="chart-readout" id="chart-readout" aria-live="polite">Hover a day to inspect</span>
-        </div>
-      </div>
-      <div class="traffic-svg-wrap">
-        <svg id="traffic-svg" class="traffic-svg" viewBox="0 0 1200 230" role="img" aria-label="Daily total renders bars and API renders line chart"></svg>
-      </div>
-    </section>
-
-    <section class="breakdown-grid" aria-label="Telemetry Breakdown">
-      <article class="panel" aria-labelledby="lbl-plans">
-        <div class="panel-h">
-          <span class="panel-t" id="lbl-plans">Plans &amp; Latency</span>
-          <div class="spacer"></div>
-          <span class="t-meta mono" id="cnt-plans">0</span>
-        </div>
-        <div class="tbl-wrap" style="max-height:150px">
-          <table class="dt fixed">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th class="r" style="width:62px">Count</th>
-                <th class="r share-cell">Share</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-plans"></tbody>
-          </table>
-        </div>
-        <div class="env-box" id="latency-box">
-          <div class="t-label">Latency Buckets</div>
-        </div>
-      </article>
-
-      <article class="panel" aria-labelledby="lbl-countries">
-        <div class="panel-h">
-          <span class="panel-t" id="lbl-countries">Top Countries</span>
-          <div class="spacer"></div>
-          <span class="t-meta mono" id="cnt-countries">0</span>
-        </div>
-        <div class="tbl-wrap">
-          <table class="dt fixed">
-            <thead>
-              <tr>
-                <th>Country</th>
-                <th class="r" style="width:62px">Count</th>
-                <th class="r share-cell">Share</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-countries"></tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="panel" aria-labelledby="lbl-events">
-        <div class="panel-h">
-          <span class="panel-t" id="lbl-events">Events &amp; Top Paths</span>
-          <div class="spacer"></div>
-          <span class="t-meta mono" id="cnt-events">0</span>
-        </div>
-        <div class="tbl-wrap" style="max-height:135px">
-          <table class="dt fixed">
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th class="r" style="width:62px">Count</th>
-                <th class="r share-cell">Share</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-events"></tbody>
-          </table>
-        </div>
-        <div class="tbl-wrap" style="max-height:135px;border-top:1px solid var(--ln)">
-          <table class="dt fixed">
-            <thead>
-              <tr>
-                <th>Path</th>
-                <th class="r" style="width:62px">Count</th>
-                <th class="r share-cell">Share</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-paths"></tbody>
-          </table>
-        </div>
-      </article>
-    </section>
-
-    <section class="panel recent-panel" aria-labelledby="lbl-recent">
-      <div class="panel-h">
-        <span class="panel-t" id="lbl-recent">Recent Activity</span>
-        <span class="badge b-mu" id="recent-count">0</span>
-        <div class="spacer"></div>
-        <input type="search" id="recent-filter" class="inp inp-sm mono" placeholder="Filter activity…" aria-label="Filter recent activity" style="width:210px">
-      </div>
-      <div class="tbl-wrap">
-        <table class="dt">
-          <thead>
-            <tr>
-              <th>UTC Time</th>
-              <th>Kind</th>
-              <th>Label</th>
-              <th>Plan</th>
-              <th>Status</th>
-              <th class="r">Duration</th>
-              <th>Country</th>
-              <th>Path / Source</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-recent"></tbody>
-        </table>
-      </div>
-    </section>
-    </div>
-
-    <div id="view-chats" style="display:flex;flex-direction:column;gap:10px;" hidden>
-      <section class="stats-bar" aria-label="Chatbot Inbox Controls">
-        <div class="stats-title">
-          <h1>Support Chatbot Inbox</h1>
-          <span class="badge b-mu" id="chats-status-badge" aria-live="polite">
-            <span class="dot ac pulse" id="chats-dot" aria-hidden="true"></span>
-            <span id="chats-status">LOADING</span>
-          </span>
-          <span class="t-meta mono hide-sm" id="chats-summary">BEDROCK NOVA MICRO // DYNAMODB</span>
-        </div>
-        <div class="stats-actions">
-          <div class="btn-grp" role="group" aria-label="Chat status filter">
-            <button type="button" class="btn btn-sm" data-chat-status="all" aria-pressed="true">All <span class="mono" id="cnt-chat-all">0</span></button>
-            <button type="button" class="btn btn-sm" data-chat-status="escalated" aria-pressed="false">Escalated <span class="mono" id="cnt-chat-escalated">0</span></button>
-            <button type="button" class="btn btn-sm" data-chat-status="active" aria-pressed="false">Active <span class="mono" id="cnt-chat-active">0</span></button>
-            <button type="button" class="btn btn-sm" data-chat-status="resolved" aria-pressed="false">Resolved <span class="mono" id="cnt-chat-resolved">0</span></button>
-          </div>
-          <button type="button" class="btn btn-sm" id="btn-chats-refresh">Refresh</button>
-        </div>
-      </section>
-
-      <div class="err-banner" id="chats-error" role="alert" hidden>
-        <span id="chats-error-msg">Unable to reach chatbot API.</span>
-        <button type="button" class="btn btn-xs" id="btn-chats-retry">Retry</button>
-      </div>
-
-      <section class="chat-grid" aria-label="Chat Sessions and Transcript">
-        <article class="panel chat-list-panel">
-          <div class="panel-h">
-            <span class="panel-t">Sessions</span>
-            <div class="spacer"></div>
-            <span class="t-meta mono" id="chat-list-count">0</span>
-          </div>
-          <div class="chat-sessions" id="chat-sessions-list">
-            <div class="chat-empty">No chat sessions found.</div>
-          </div>
-        </article>
-
-        <article class="panel chat-detail-panel" id="chat-detail-panel">
-          <div class="chat-empty" id="chat-detail-empty">Select a chat session to inspect transcript and reply.</div>
-          <div id="chat-detail-content" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;" hidden>
-            <div class="chat-detail-head">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span class="panel-t mono" id="chat-detail-id">—</span>
-                <span class="badge b-mu" id="chat-detail-status">—</span>
-              </div>
-              <div class="btn-grp" role="group" aria-label="Update session status">
-                <button type="button" class="btn btn-xs" data-set-status="active" id="btn-status-active">Active</button>
-                <button type="button" class="btn btn-xs" data-set-status="escalated" id="btn-status-escalated">Escalated</button>
-                <button type="button" class="btn btn-xs" data-set-status="resolved" id="btn-status-resolved">Resolved</button>
-              </div>
+            <div class="panel panel-b ds-row" id="stats-error" role="alert" hidden>
+              <span class="c-er mono" id="stats-error-msg">Unable to reach telemetry API.</span>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-xs" id="btn-retry">Retry</button>
             </div>
-            <div class="chat-meta-strip" id="chat-detail-meta"></div>
-            <div class="chat-transcript" id="chat-transcript"></div>
-            <form class="chat-reply-form" id="chat-reply-form">
-              <textarea id="chat-reply-input" class="chat-reply-inp" placeholder="Write operator reply… (Ctrl/Cmd+Enter to send)" rows="2" required></textarea>
-              <button type="submit" class="btn btn-primary btn-sm" id="btn-chat-send">Send Reply</button>
-            </form>
+
+            <section class="kpis" aria-label="Key Telemetry Indicators">
+              <div class="tile">
+                <div class="tile-k">Total Renders</div>
+                <div class="tile-v" id="kpi-total">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-total-sub">today — · 7d —</span></div>
+              </div>
+              <div class="tile">
+                <div class="tile-k">Success Rate</div>
+                <div class="tile-v" id="kpi-success">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-success-sub">0 errors</span></div>
+              </div>
+              <div class="tile">
+                <div class="tile-k">Latency</div>
+                <div class="tile-v" id="kpi-latency">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-latency-sub">p95 — ms</span></div>
+              </div>
+              <div class="tile">
+                <div class="tile-k">API vs Trial</div>
+                <div class="tile-v" id="kpi-split">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-split-sub">—% api</span></div>
+              </div>
+              <div class="tile">
+                <div class="tile-k">Funnel Events</div>
+                <div class="tile-v" id="kpi-funnel">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-funnel-sub">views / try / signup</span></div>
+              </div>
+              <div class="tile">
+                <div class="tile-k">Active Days</div>
+                <div class="tile-v" id="kpi-active">—</div>
+                <div class="tile-f"><span class="t-meta mono" id="kpi-active-sub">in window</span></div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="lbl-chart">
+              <div class="panel-h">
+                <h2 class="panel-t" id="lbl-chart">Daily Activity</h2>
+                <div class="spacer"></div>
+                <span class="t-meta mono" id="chart-readout" aria-live="polite">Hover a day to inspect</span>
+              </div>
+              <div class="panel-b">
+                <div id="traffic-chart" class="chart" style="min-height:200px"></div>
+              </div>
+            </section>
+
+            <section class="ds-grid-3" aria-label="Telemetry Breakdown">
+              <article class="panel" aria-labelledby="lbl-plans">
+                <div class="panel-h">
+                  <h2 class="panel-t" id="lbl-plans">Plans &amp; Latency</h2>
+                  <div class="spacer"></div>
+                  <span class="t-meta mono" id="cnt-plans">0</span>
+                </div>
+                <div class="tbl-wrap no-x" style="max-height:150px">
+                  <table class="dt clip">
+                    <thead>
+                      <tr>
+                        <th>Plan</th>
+                        <th class="r" style="width:62px">Count</th>
+                        <th class="r" style="width:110px">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-plans"></tbody>
+                  </table>
+                </div>
+                <div class="panel-b ds-stack" id="latency-box">
+                  <div class="t-label">Latency Buckets</div>
+                </div>
+              </article>
+
+              <article class="panel" aria-labelledby="lbl-countries">
+                <div class="panel-h">
+                  <h2 class="panel-t" id="lbl-countries">Top Countries</h2>
+                  <div class="spacer"></div>
+                  <span class="t-meta mono" id="cnt-countries">0</span>
+                </div>
+                <div class="tbl-wrap no-x" style="max-height:260px">
+                  <table class="dt clip">
+                    <thead>
+                      <tr>
+                        <th>Country</th>
+                        <th class="r" style="width:62px">Count</th>
+                        <th class="r" style="width:110px">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-countries"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="panel" aria-labelledby="lbl-events">
+                <div class="panel-h">
+                  <h2 class="panel-t" id="lbl-events">Events &amp; Top Paths</h2>
+                  <div class="spacer"></div>
+                  <span class="t-meta mono" id="cnt-events">0</span>
+                </div>
+                <div class="tbl-wrap no-x" style="max-height:130px">
+                  <table class="dt clip">
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th class="r" style="width:62px">Count</th>
+                        <th class="r" style="width:110px">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-events"></tbody>
+                  </table>
+                </div>
+                <div class="tbl-wrap no-x" style="max-height:130px;border-top:1px solid var(--ln)">
+                  <table class="dt clip">
+                    <thead>
+                      <tr>
+                        <th>Path</th>
+                        <th class="r" style="width:62px">Count</th>
+                        <th class="r" style="width:110px">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-paths"></tbody>
+                  </table>
+                </div>
+              </article>
+            </section>
+
+            <section class="tbl-shell" aria-labelledby="lbl-recent">
+              <div class="toolbar">
+                <h2 class="panel-t" id="lbl-recent">Recent Activity</h2>
+                <span class="badge b-mu" id="recent-count">0</span>
+                <div class="spacer"></div>
+                <div class="inp-ic has-end" style="width:220px">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="recent-filter" class="inp inp-sm mono" placeholder="Filter activity…" data-hotkey="search" aria-label="Filter recent activity">
+                  <span class="kbd">/</span>
+                </div>
+              </div>
+              <div class="tbl-wrap no-x" style="max-height:380px">
+                <table class="dt clip">
+                  <thead>
+                    <tr>
+                      <th>UTC Time</th>
+                      <th>Kind</th>
+                      <th>Label</th>
+                      <th>Plan</th>
+                      <th>Status</th>
+                      <th class="r" style="width:84px">Duration</th>
+                      <th>Country</th>
+                      <th>Path / Source</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-recent"></tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        </article>
-      </section>
-    </div>
+
+          <!-- VIEW: CHATS -->
+          <div id="view-chats" class="ds-stack" style="flex:1 1 0;min-height:0" hidden>
+            <section class="panel" aria-label="Chatbot Inbox Controls">
+              <div class="panel-h">
+                <h2 class="panel-t">Support Chatbot Inbox</h2>
+                <span class="badge b-mu" id="chats-status-badge" aria-live="polite">
+                  <span class="dot ac pulse" id="chats-dot" aria-hidden="true"></span>
+                  <span id="chats-status">LOADING</span>
+                </span>
+                <span class="t-meta mono hide-sm" id="chats-summary">BEDROCK NOVA MICRO // DYNAMODB</span>
+                <div class="spacer"></div>
+                <div class="seg seg-sm" data-seg role="group" aria-label="Chat status filter">
+                  <button type="button" data-chat-status="all" aria-pressed="true">All <span class="mono" id="cnt-chat-all">0</span></button>
+                  <button type="button" data-chat-status="escalated" aria-pressed="false">Escalated <span class="mono" id="cnt-chat-escalated">0</span></button>
+                  <button type="button" data-chat-status="active" aria-pressed="false">Active <span class="mono" id="cnt-chat-active">0</span></button>
+                  <button type="button" data-chat-status="resolved" aria-pressed="false">Resolved <span class="mono" id="cnt-chat-resolved">0</span></button>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-chats-refresh">Refresh</button>
+              </div>
+            </section>
+
+            <div class="panel panel-b ds-row" id="chats-error" role="alert" hidden>
+              <span class="c-er mono" id="chats-error-msg">Unable to reach chatbot API.</span>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-xs" id="btn-chats-retry">Retry</button>
+            </div>
+
+            <section class="ds-inbox-split" aria-label="Chat Sessions and Transcript">
+              <article class="panel ds-inbox-pane">
+                <div class="panel-h">
+                  <h3 class="panel-t">Sessions</h3>
+                  <div class="spacer"></div>
+                  <span class="t-meta mono" id="chat-list-count">0</span>
+                </div>
+                <div class="ds-inbox-scroll" id="chat-sessions-list">
+                  <div class="panel-b t-meta mono">No chat sessions found.</div>
+                </div>
+              </article>
+
+              <article class="panel ds-inbox-pane" id="chat-detail-panel">
+                <div class="panel-b t-meta mono" id="chat-detail-empty">Select a chat session to inspect transcript and reply.</div>
+                <div id="chat-detail-content" class="ds-inbox-pane" style="flex:1 1 0" hidden>
+                  <div class="panel-h">
+                    <span class="panel-t mono" id="chat-detail-id">—</span>
+                    <span class="badge b-mu" id="chat-detail-status">—</span>
+                    <div class="spacer"></div>
+                    <div class="btn-grp" role="group" aria-label="Update session status">
+                      <button type="button" class="btn btn-xs" data-set-status="active" id="btn-status-active">Active</button>
+                      <button type="button" class="btn btn-xs" data-set-status="escalated" id="btn-status-escalated">Escalated</button>
+                      <button type="button" class="btn btn-xs" data-set-status="resolved" id="btn-status-resolved">Resolved</button>
+                    </div>
+                  </div>
+                  <div class="panel-b ds-row t-meta mono" id="chat-detail-meta" style="border-bottom:1px solid var(--ln);flex-shrink:0"></div>
+                  <div class="panel-b ds-inbox-scroll ds-stack" id="chat-transcript"></div>
+                  <form class="panel-f ds-row" id="chat-reply-form" style="flex-shrink:0">
+                    <textarea id="chat-reply-input" class="inp" style="flex:1 1 auto;height:auto;min-height:40px;padding:6px 8px" placeholder="Write operator reply… (Ctrl/Cmd+Enter to send)" rows="2" required></textarea>
+                    <button type="submit" class="btn btn-pri btn-sm" id="btn-chat-send">Send Reply</button>
+                  </form>
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <!-- VIEW: SETTINGS -->
+          <div id="view-settings" class="ds-stack" hidden>
+            <section class="panel">
+              <div class="panel-h"><h2 class="panel-t"><i data-lucide="sun"></i> Color Scheme</h2></div>
+              <div class="panel-b ds-stack">
+                <p class="t-meta">Switch between dark and light interface themes.</p>
+                <div id="statsSchemeSeg" class="seg" data-seg role="group" aria-label="Color scheme">
+                  <button type="button" value="dark" aria-pressed="true">Dark</button>
+                  <button type="button" value="light" aria-pressed="false">Light</button>
+                </div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-h"><h2 class="panel-t"><i data-lucide="palette"></i> Visual Preset</h2></div>
+              <div class="panel-b ds-stack">
+                <p class="t-meta">Select an accent and surface tint preset.</p>
+                <div id="statsPresetGrid" class="ds-preset-grid"></div>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
-    </div>
 
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <span class="mono">RENDERPDF // PROJECT DASHBOARD</span>
-        <span class="mono" id="footer-updated">UPDATED —</span>
-      </div>
-    </footer>
+      <footer class="statusbar">
+        <span><span class="dot ok pulse"></span> READY</span>
+        <span class="mono t-meta" id="footer-updated">UPDATED —</span>
+        <span class="spacer"></span>
+        <span class="hide-sm" data-sb-vp></span>
+        <span data-sb-scheme></span>
+        <span data-sb-clock></span>
+      </footer>
+    </div>
   </div>
 
   <script>
-    (() => {
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
-        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
-      });
-      document.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches.length > 1) e.preventDefault();
-      }, { passive: false });
-
+    window.addEventListener('DOMContentLoaded', () => {
       const TOKEN_KEY = 'renderpdf_stats_token';
-      const SVG_NS = 'http://www.w3.org/2000/svg';
       const REMOTE_BASE = 'https://renderpdf.vberkoz.com';
-
       const $id = (id) => document.getElementById(id);
       const nf = new Intl.NumberFormat('en-US');
       const fmtInt = (n) => nf.format(Math.round(Number(n) || 0));
@@ -717,6 +391,7 @@
         transcriptCache: new Map(),
         transcriptSeq: 0,
         transcriptAbort: null,
+        chart: null,
       };
 
       const getApiBase = () => {
@@ -738,61 +413,61 @@
         return node;
       };
 
-      const svgEl = (tag, attrs) => {
-        const node = document.createElementNS(SVG_NS, tag);
-        if (attrs) {
-          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-        }
-        return node;
-      };
-
-      /* Desktop rail toggle (matches dashboard/app.js) */
-      const statsFrame = $id('stats-frame');
-      const statsLayout = $id('stats-layout');
-      const railToggle = document.querySelector('[data-action="nav"]');
-      if (statsLayout && railToggle) {
-        const syncRailState = (isCollapsed) => {
-          for (const node of [statsFrame, statsLayout]) {
-            if (!node) continue;
-            if (isCollapsed) node.dataset.nav = 'collapsed';
-            else delete node.dataset.nav;
-          }
-          railToggle.setAttribute('aria-expanded', String(!isCollapsed));
+      // Settings view wiring
+      const schemeSeg = $id('statsSchemeSeg');
+      const presetGrid = $id('statsPresetGrid');
+      if (schemeSeg && window.DS?.theme) {
+        const syncScheme = (s) => {
+          schemeSeg.querySelectorAll('button[value]').forEach((b) => b.setAttribute('aria-pressed', String(b.value === s)));
         };
-        try {
-          if (localStorage.getItem('ds-rail') === 'collapsed') syncRailState(true);
-        } catch {}
-        railToggle.addEventListener('click', () => {
-          const isCollapsed = statsLayout.dataset.nav !== 'collapsed';
-          syncRailState(isCollapsed);
-          try {
-            localStorage.setItem('ds-rail', isCollapsed ? 'collapsed' : 'open');
-          } catch {}
+        syncScheme(DS.theme.get());
+        schemeSeg.addEventListener('seg', (e) => { if (e.detail) DS.theme.set(e.detail); });
+        document.addEventListener('ds:theme', (e) => syncScheme(e.detail?.scheme || DS.theme.get()));
+      }
+      if (presetGrid && window.DS?.preset) {
+        const renderPresets = () => {
+          const cur = DS.preset.get();
+          presetGrid.replaceChildren(...DS.preset.list.map((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn';
+            btn.dataset.presetId = p.id;
+            btn.setAttribute('aria-pressed', String(p.id === cur));
+            const sw = document.createElement('span');
+            sw.className = 'ds-swatch';
+            sw.style.setProperty('--sw', p.swatch);
+            const lbl = document.createElement('span');
+            lbl.textContent = p.label;
+            btn.append(sw, lbl);
+            btn.addEventListener('click', () => DS.preset.set(p.id));
+            return btn;
+          }));
+        };
+        renderPresets();
+        document.addEventListener('ds:preset', () => {
+          const cur = DS.preset.get();
+          presetGrid.querySelectorAll('button[data-preset-id]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.presetId === cur)));
         });
       }
 
-      /* Auth & Gate */
       const showGate = (errMsg) => {
         if (state.timer) { clearInterval(state.timer); state.timer = null; }
         state.auto = false;
         $id('btn-auto').setAttribute('aria-pressed', 'false');
         $id('auto-dot').className = 'dot';
-        if (statsFrame) statsFrame.dataset.auth = 'gate';
+        $id('stats-frame').dataset.auth = 'gate';
         $id('login-gate').hidden = false;
         $id('stats-app').hidden = true;
+        $id('btn-logout').hidden = true;
         const ge = $id('gate-err');
-        if (errMsg) {
-          ge.textContent = errMsg;
-          ge.hidden = false;
-        } else {
-          ge.hidden = true;
-        }
+        if (errMsg) { ge.textContent = errMsg; ge.hidden = false; } else { ge.hidden = true; }
       };
 
       const showApp = () => {
-        if (statsFrame) statsFrame.dataset.auth = 'app';
+        $id('stats-frame').dataset.auth = 'app';
         $id('login-gate').hidden = true;
         $id('stats-app').hidden = false;
+        $id('btn-logout').hidden = false;
       };
 
       const clearSession = (errMsg) => {
@@ -803,10 +478,7 @@
         state.selectedChatId = '';
         state.selectedChat = null;
         state.transcriptCache.clear();
-        if (state.transcriptAbort) {
-          state.transcriptAbort.abort();
-          state.transcriptAbort = null;
-        }
+        if (state.transcriptAbort) { state.transcriptAbort.abort(); state.transcriptAbort = null; }
         try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
         showGate(errMsg);
       };
@@ -818,9 +490,7 @@
           ['hdr-status-badge', 'hdr-dot', 'hdr-status'],
           ['chats-status-badge', 'chats-dot', 'chats-status'],
         ]) {
-          const dot = $id(dotId);
-          const label = $id(labelId);
-          const badge = $id(badgeId);
+          const dot = $id(dotId), label = $id(labelId), badge = $id(badgeId);
           if (label) label.textContent = text;
           if (dot) dot.className = dotCls;
           if (badge) badge.className = badgeCls;
@@ -828,8 +498,8 @@
       };
 
       const renderEmptyRow = (tbody, cols, msg) => {
-        const tr = el('tr', 'empty-row');
-        const td = el('td', '', msg);
+        const tr = el('tr');
+        const td = el('td', 't-meta mono', msg);
         td.colSpan = cols;
         tr.append(td);
         tbody.replaceChildren(tr);
@@ -840,10 +510,7 @@
         const cnt = $id(countId);
         const list = Array.isArray(rows) ? rows : [];
         if (cnt) cnt.textContent = fmtInt(list.length);
-        if (!list.length) {
-          renderEmptyRow(tbody, 3, 'No data in window');
-          return;
-        }
+        if (!list.length) { renderEmptyRow(tbody, 3, 'No data in window'); return; }
         const total = list.reduce((sum, r) => sum + (Number(r.count) || 0), 0);
         const maxC = Math.max(1, ...list.map((r) => Number(r.count) || 0));
         const frag = document.createDocumentFragment();
@@ -854,14 +521,14 @@
           const tr = document.createElement('tr');
           const tdName = el('td', 'mono', row.name || '—');
           tdName.title = row.name || '';
-          const tdCount = el('td', 'r m', fmtInt(c));
-          const tdShare = el('td', 'r share-cell');
+          const tdCount = el('td', 'r mono', fmtInt(c));
+          const tdShare = el('td', 'r');
           const wrap = el('div', 'meter-l');
           const meter = el('div', 'meter');
-          meter.style.setProperty('--v', barPct.toFixed(1) + '%');
-          meter.append(document.createElement('span'));
-          const pctEl = el('span', 'mono', pct.toFixed(0) + '%');
-          wrap.append(meter, pctEl);
+          const bar = document.createElement('span');
+          bar.style.setProperty('--v', barPct.toFixed(1) + '%');
+          meter.append(bar);
+          wrap.append(meter, el('span', 'mono', pct.toFixed(0) + '%'));
           tdShare.append(wrap);
           tr.append(tdName, tdCount, tdShare);
           frag.append(tr);
@@ -883,113 +550,53 @@
         const nodes = [title];
         for (const [label, count] of rows) {
           const pct = total > 0 ? (count / total) * 100 : 0;
-          const row = el('div', 'env-row');
-          row.append(el('span', 'env-lbl', label));
+          const row = el('div', 'ds-row');
+          const lbl = el('span', 't-meta mono', label);
+          lbl.style.width = '90px';
           const meter = el('div', 'meter');
-          meter.style.setProperty('--v', pct.toFixed(1) + '%');
-          meter.append(document.createElement('span'));
-          row.append(meter);
-          row.append(el('span', 'env-val', fmtInt(count)));
+          meter.style.flex = '1 1 auto';
+          const bar = document.createElement('span');
+          bar.style.setProperty('--v', pct.toFixed(1) + '%');
+          meter.append(bar);
+          const val = el('span', 't-meta mono', fmtInt(count));
+          val.style.width = '44px';
+          val.style.textAlign = 'right';
+          row.append(lbl, meter, val);
           nodes.push(row);
         }
         box.replaceChildren(...nodes);
       };
 
       const renderChart = (byDay) => {
-        const svg = $id('traffic-svg');
+        const host = $id('traffic-chart');
         const readout = $id('chart-readout');
         const days = Array.isArray(byDay) ? byDay : [];
-        const W = 1200, H = 230;
-        const padL = 46, padR = 16, padT = 14, padB = 28;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-        svg.replaceChildren();
-
         if (!days.length) {
-          const t = svgEl('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ax-lbl' });
-          t.textContent = 'No daily data';
-          svg.append(t);
+          host.innerHTML = '<span class="t-meta mono">No daily data</span>';
+          readout.textContent = 'No data';
           return;
         }
-
-        const maxY = Math.max(1, ...days.map((d) => Number(d.total) || 0));
-        const gridSteps = 4;
-        for (let i = 0; i <= gridSteps; i++) {
-          const val = Math.round((maxY * i) / gridSteps);
-          const y = padT + plotH - (plotH * i) / gridSteps;
-          svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, class: 'ax-grid' }));
-          const lbl = svgEl('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', class: 'ax-lbl' });
-          lbl.textContent = fmtInt(val);
-          svg.append(lbl);
+        const series = [
+          { name: 'Total Renders', color: 'var(--ac)', values: days.map((d) => Number(d.total) || 0) },
+          { name: 'API Renders', color: 'var(--ok)', values: days.map((d) => Number(d.api) || 0) },
+        ];
+        readout.textContent = `${days[0].date} .. ${days[days.length - 1].date}`;
+        if (window.DS?.Chart) {
+          if (!state.chart) {
+            state.chart = new DS.Chart(host, {
+              series,
+              ticks: 4,
+              fmt: DS.fmt.int,
+              area: true,
+              label: (i) => {
+                const d = days[i];
+                return d ? `${d.date} · trial ${fmtInt(d.trial)} · err ${fmtInt(d.errors)}` : '';
+              },
+            });
+          } else {
+            state.chart.set(series);
+          }
         }
-
-        const step = plotW / days.length;
-        const barW = Math.max(3, Math.min(28, step * 0.62));
-        const xhair = svgEl('line', { x1: 0, y1: padT, x2: 0, y2: padT + plotH, class: 'xh-line' });
-        const bars = [];
-        const pts = [];
-
-        days.forEach((d, idx) => {
-          const cx = padL + step * (idx + 0.5);
-          const total = Number(d.total) || 0;
-          const api = Number(d.api) || 0;
-          const bh = (total / maxY) * plotH;
-          const by = padT + plotH - bh;
-          const bar = svgEl('rect', {
-            x: cx - barW / 2, y: by, width: barW, height: Math.max(1, bh), rx: 1.5, class: 'bar-v',
-          });
-          bars.push(bar);
-          svg.append(bar);
-
-          const ay = padT + plotH - (api / maxY) * plotH;
-          pts.push([cx, ay]);
-        });
-
-        if (pts.length > 1) {
-          const dStr = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-          svg.append(svgEl('path', { d: dStr, class: 'ln-u' }));
-        }
-        pts.forEach((p) => {
-          svg.append(svgEl('circle', { cx: p[0], cy: p[1], r: 2.8, class: 'pt-u' }));
-        });
-
-        const labelEvery = Math.max(1, Math.ceil(days.length / 10));
-        days.forEach((d, idx) => {
-          if (idx % labelEvery !== 0 && idx !== days.length - 1) return;
-          const cx = padL + step * (idx + 0.5);
-          const lbl = svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle', class: 'ax-lbl' });
-          lbl.textContent = String(d.date || '').slice(5);
-          svg.append(lbl);
-        });
-
-        svg.append(xhair);
-
-        const defaultReadout = 'Hover a day to inspect';
-        const showDay = (idx) => {
-          const d = days[idx];
-          const cx = padL + step * (idx + 0.5);
-          xhair.setAttribute('x1', cx);
-          xhair.setAttribute('x2', cx);
-          xhair.classList.add('is-on');
-          bars.forEach((b, i) => b.classList.toggle('is-hot', i === idx));
-          readout.textContent = `${d.date} · total ${fmtInt(d.total)} · api ${fmtInt(d.api)} · trial ${fmtInt(d.trial)} · err ${fmtInt(d.errors)} · events ${fmtInt(d.events)}`;
-        };
-        const hideDay = () => {
-          xhair.classList.remove('is-on');
-          bars.forEach((b) => b.classList.remove('is-hot'));
-          readout.textContent = defaultReadout;
-        };
-
-        days.forEach((_, idx) => {
-          const hit = svgEl('rect', {
-            x: padL + step * idx, y: padT, width: step, height: plotH, class: 'hit-col', tabindex: 0,
-          });
-          hit.addEventListener('mouseenter', () => showDay(idx));
-          hit.addEventListener('focus', () => showDay(idx));
-          hit.addEventListener('mouseleave', hideDay);
-          hit.addEventListener('blur', hideDay);
-          svg.append(hit);
-        });
       };
 
       const renderRecent = (items, query) => {
@@ -998,27 +605,23 @@
         const q = String(query || '').trim().toLowerCase();
         const list = (Array.isArray(items) ? items : []).filter((r) => {
           if (!q) return true;
-          const hay = `${r.kind} ${r.label} ${r.plan} ${r.status} ${r.country} ${r.path}`.toLowerCase();
-          return hay.includes(q);
+          return `${r.kind} ${r.label} ${r.plan} ${r.status} ${r.country} ${r.path}`.toLowerCase().includes(q);
         });
         cnt.textContent = fmtInt(list.length);
-        if (!list.length) {
-          renderEmptyRow(tbody, 8, q ? 'No matching activity' : 'No recent activity');
-          return;
-        }
+        if (!list.length) { renderEmptyRow(tbody, 8, q ? 'No matching activity' : 'No recent activity'); return; }
         const frag = document.createDocumentFragment();
         for (const r of list) {
           const tr = document.createElement('tr');
           const iso = r.ts ? new Date(r.ts * 1000).toISOString().replace('T', ' ').slice(0, 19) : '—';
           tr.append(
-            el('td', 'm', iso),
-            el('td', 'm', r.kind || '—'),
-            el('td', 'm', r.label || '—'),
-            el('td', 'm', r.plan || '—'),
-            el('td', 'm', r.status || '—'),
-            el('td', 'r m', r.durationMs ? `${fmtInt(r.durationMs)} ms` : '—'),
-            el('td', 'm', r.country || '—'),
-            el('td', 'm', r.path || '—')
+            el('td', 'mono', iso),
+            el('td', 'mono', r.kind || '—'),
+            el('td', 'mono', r.label || '—'),
+            el('td', 'mono', r.plan || '—'),
+            el('td', 'mono', r.status || '—'),
+            el('td', 'r mono', r.durationMs ? `${fmtInt(r.durationMs)} ms` : '—'),
+            el('td', 'mono', r.country || '—'),
+            el('td', 'mono', r.path || '—')
           );
           frag.append(tr);
         }
@@ -1065,17 +668,10 @@
         $id('stats-error').hidden = true;
         try {
           const url = `${getApiBase()}/api/v1/private-stats?days=${encodeURIComponent(state.days)}`;
-          const res = await fetch(url, {
-            cache: 'no-store',
-            headers: { Authorization: `Bearer ${state.token}` },
-          });
-          if (res.status === 401) {
-            clearSession('Session expired. Please sign in again.');
-            return;
-          }
+          const res = await fetch(url, { cache: 'no-store', headers: { Authorization: `Bearer ${state.token}` } });
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          renderDashboard(data);
+          renderDashboard(await res.json());
           setStatus('ok', 'LIVE');
         } catch (err) {
           setStatus('er', 'ERROR');
@@ -1089,69 +685,55 @@
         if (!raw) return { view: 'stats', chatId: '' };
         const [routePart, queryPart] = raw.split('?');
         if (routePart === 'chats' || routePart === 'chatbot') {
-          const params = new URLSearchParams(queryPart || '');
-          return { view: 'chats', chatId: params.get('id') || '' };
+          return { view: 'chats', chatId: new URLSearchParams(queryPart || '').get('id') || '' };
         }
+        if (routePart === 'settings') return { view: 'settings', chatId: '' };
         return { view: 'stats', chatId: '' };
       };
 
       const syncHash = (view, chatId) => {
         const target = view === 'chats'
           ? chatId ? `#chats?id=${encodeURIComponent(chatId)}` : '#chats'
-          : '#stats';
-        if (location.hash !== target) {
-          history.replaceState(null, '', target);
-        }
+          : view === 'settings' ? '#settings' : '#stats';
+        if (location.hash !== target) history.replaceState(null, '', target);
       };
 
       const switchView = (view, options = {}) => {
-        state.view = view === 'chats' ? 'chats' : 'stats';
+        state.view = view === 'chats' ? 'chats' : view === 'settings' ? 'settings' : 'stats';
         $id('view-stats').hidden = state.view !== 'stats';
         $id('view-chats').hidden = state.view !== 'chats';
-        const statsTab = $id('tab-stats');
-        const chatsTab = $id('tab-chats');
-        statsTab.classList.toggle('is-active', state.view === 'stats');
-        chatsTab.classList.toggle('is-active', state.view === 'chats');
-        if (state.view === 'stats') {
-          statsTab.setAttribute('aria-current', 'page');
-          chatsTab.removeAttribute('aria-current');
-        } else {
-          chatsTab.setAttribute('aria-current', 'page');
-          statsTab.removeAttribute('aria-current');
+        $id('view-settings').hidden = state.view !== 'settings';
+        $id('main-content').classList.toggle('content-fit', state.view === 'chats');
+
+        for (const [id, v] of [['tab-stats', 'stats'], ['tab-chats', 'chats'], ['tab-settings', 'settings']]) {
+          const tab = $id(id);
+          if (!tab) continue;
+          const active = state.view === v;
+          if (active) tab.setAttribute('aria-current', 'page');
+          else tab.removeAttribute('aria-current');
         }
-        if (options.updateHash !== false) {
-          syncHash(state.view, state.selectedChatId);
-        }
+        if (options.updateHash !== false) syncHash(state.view, state.selectedChatId);
         if (state.token) {
           if (state.view === 'chats') {
             const targetId = options.chatId || state.selectedChatId || (state.chats[0]?.sessionId || '');
             if (state.chats.length > 0) {
               renderChatList();
               if (targetId) selectChat(targetId);
-              if (Date.now() - state.chatsLoadedAt > 15000) {
-                fetchChats({ selectId: targetId, silent: true });
-              }
+              if (Date.now() - state.chatsLoadedAt > 15000) fetchChats({ selectId: targetId, silent: true });
             } else {
               fetchChats({ selectId: targetId });
             }
-          } else if (!state.data) {
+          } else if (state.view === 'stats' && !state.data) {
             fetchStats();
           }
         }
       };
 
-      const statusBadgeClass = (status) => {
-        if (status === 'escalated') return 'badge b-er';
-        if (status === 'resolved') return 'badge b-ok';
-        if (status === 'active') return 'badge b-ac';
-        return 'badge b-mu';
-      };
-
+      const statusBadgeClass = (s) => s === 'escalated' ? 'badge b-er' : s === 'resolved' ? 'badge b-ok' : s === 'active' ? 'badge b-ac' : 'badge b-mu';
       const fmtUtcShort = (isoOrMs) => {
         if (!isoOrMs) return '—';
         const d = typeof isoOrMs === 'number' ? new Date(isoOrMs) : new Date(String(isoOrMs));
-        if (Number.isNaN(d.getTime())) return '—';
-        return d.toISOString().replace('T', ' ').slice(0, 16) + 'Z';
+        return Number.isNaN(d.getTime()) ? '—' : d.toISOString().replace('T', ' ').slice(0, 16) + 'Z';
       };
 
       const updateChatCounts = (allChats) => {
@@ -1166,43 +748,31 @@
         $id('cnt-chat-escalated').textContent = fmtInt(counts.escalated);
         $id('cnt-chat-active').textContent = fmtInt(counts.active);
         $id('cnt-chat-resolved').textContent = fmtInt(counts.resolved);
-        const tabBadge = $id('tab-chats-badge');
-        tabBadge.textContent = fmtInt(counts.escalated);
-        tabBadge.classList.toggle('is-zero', counts.escalated === 0);
+        $id('tab-chats-badge').textContent = fmtInt(counts.escalated);
       };
 
       const renderChatList = () => {
         const listEl = $id('chat-sessions-list');
-        const filtered = state.chatStatus === 'all'
-          ? state.chats
-          : state.chats.filter((c) => c.status === state.chatStatus);
+        const filtered = state.chatStatus === 'all' ? state.chats : state.chats.filter((c) => c.status === state.chatStatus);
         $id('chat-list-count').textContent = fmtInt(filtered.length);
         if (!filtered.length) {
-          listEl.replaceChildren(el('div', 'chat-empty', `No ${state.chatStatus === 'all' ? '' : state.chatStatus + ' '}chat sessions.`));
+          listEl.replaceChildren(el('div', 'panel-b t-meta mono', `No ${state.chatStatus === 'all' ? '' : state.chatStatus + ' '}chat sessions.`));
           return;
         }
         const frag = document.createDocumentFragment();
         for (const c of filtered) {
-          const btn = el('button', 'chat-item' + (c.sessionId === state.selectedChatId ? ' is-active' : ''));
+          const btn = el('button', 'panel-b ds-stack');
           btn.type = 'button';
+          btn.style.cssText = 'width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ln);cursor:pointer;gap:4px';
+          if (c.sessionId === state.selectedChatId) btn.style.background = 'var(--ac-bg)';
           btn.dataset.sessionId = c.sessionId;
-          const top = el('div', 'chat-item-top');
-          if (c.unreadByAdmin) {
-            top.append(el('span', 'dot er'));
-          }
-          top.append(
-            el('span', 'chat-item-who', c.visitorEmail || c.sessionId),
-            el('span', statusBadgeClass(c.status), c.status || 'active')
-          );
-          const snippet = el('div', 'chat-item-snippet', c.lastMessage || '(No message preview)');
-          const meta = el('div', 'chat-item-meta');
-          meta.append(
-            el('span', '', c.plan || 'anonymous'),
-            el('span', '', '·'),
-            el('span', '', `${fmtInt(c.messageCount)} msgs`),
-            el('span', '', '·'),
-            el('span', '', fmtUtcShort(c.updatedAt || c.createdAt))
-          );
+          const top = el('div', 'ds-row');
+          if (c.unreadByAdmin) top.append(el('span', 'dot er'));
+          const who = el('span', 'mono ellip', c.visitorEmail || c.sessionId);
+          who.style.flex = '1 1 auto';
+          top.append(who, el('span', statusBadgeClass(c.status), c.status || 'active'));
+          const snippet = el('div', 't-meta ellip', c.lastMessage || '(No message preview)');
+          const meta = el('div', 't-meta mono', `${c.plan || 'anonymous'} · ${fmtInt(c.messageCount)} msgs · ${fmtUtcShort(c.updatedAt || c.createdAt)}`);
           btn.append(top, snippet, meta);
           btn.addEventListener('click', () => selectChat(c.sessionId));
           frag.append(btn);
@@ -1212,21 +782,14 @@
 
       const renderChatDetail = (chat) => {
         state.selectedChat = chat;
-        if (!chat) {
-          $id('chat-detail-empty').hidden = false;
-          $id('chat-detail-content').hidden = true;
-          return;
-        }
+        if (!chat) { $id('chat-detail-empty').hidden = false; $id('chat-detail-content').hidden = true; return; }
         $id('chat-detail-empty').hidden = true;
         $id('chat-detail-content').hidden = false;
         $id('chat-detail-id').textContent = chat.sessionId;
         const stBadge = $id('chat-detail-status');
         stBadge.className = statusBadgeClass(chat.status);
         stBadge.textContent = chat.status || 'active';
-
-        document.querySelectorAll('[data-set-status]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b.dataset.setStatus === chat.status));
-        });
+        document.querySelectorAll('[data-set-status]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setStatus === chat.status)));
 
         const metaEl = $id('chat-detail-meta');
         const metaItems = [
@@ -1237,30 +800,25 @@
           ['Reason', chat.escalationReason ? chat.escalationReason.replace(/_/g, ' ') : '—'],
           ['Updated', fmtUtcShort(chat.updatedAt)],
         ];
-        const metaFrag = document.createDocumentFragment();
-        for (const [k, v] of metaItems) {
+        metaEl.replaceChildren(...metaItems.map(([k, v]) => {
           const span = document.createElement('span');
-          const strong = el('strong', '', `${k}: `);
-          span.append(strong, document.createTextNode(String(v)));
-          metaFrag.append(span);
-        }
-        metaEl.replaceChildren(metaFrag);
+          span.append(el('strong', '', `${k}: `), document.createTextNode(String(v)));
+          return span;
+        }));
 
         const txEl = $id('chat-transcript');
         const msgs = Array.isArray(chat.messages) ? chat.messages : [];
         if (!msgs.length) {
-          txEl.replaceChildren(el('div', 'chat-empty', 'No messages in this session.'));
+          txEl.replaceChildren(el('div', 't-meta mono', 'No messages in this session.'));
         } else {
           const frag = document.createDocumentFragment();
           for (const m of msgs) {
-            const sender = m.sender || (m.role === 'operator' ? 'operator' : m.role === 'assistant' ? 'bot' : 'visitor');
-            const box = el('div', `chat-msg is-${sender === 'operator' ? 'operator' : sender === 'bot' ? 'bot' : 'visitor'}`);
-            const head = el('div', 'chat-msg-head');
-            head.append(
-              el('span', '', sender === 'operator' ? 'Operator' : sender === 'bot' ? 'Nova Micro AI' : 'Visitor'),
-              el('span', '', fmtUtcShort(m.timestamp))
-            );
-            const body = el('div', 'chat-msg-body', m.content || '');
+            const sender = m.sender || (m.role === 'operator' ? 'operator' : m.role === 'assistant' ? 'assistant' : 'visitor');
+            const box = el('div', 'ds-chat-msg');
+            box.dataset.role = sender;
+            const head = el('div', 't-meta mono', `${sender === 'operator' ? 'Operator' : sender === 'assistant' ? 'Nova Micro AI' : 'Visitor'} · ${fmtUtcShort(m.timestamp)}`);
+            const body = el('div', '', m.content || '');
+            body.style.whiteSpace = 'pre-wrap';
             box.append(head, body);
             frag.append(box);
           }
@@ -1272,40 +830,19 @@
       const renderChatLoading = (summary) => {
         $id('chat-detail-empty').hidden = true;
         $id('chat-detail-content').hidden = false;
-        const id = summary?.sessionId || state.selectedChatId || '—';
+        $id('chat-detail-id').textContent = summary?.sessionId || state.selectedChatId || '—';
         const status = summary?.status || 'active';
-        $id('chat-detail-id').textContent = id;
         const stBadge = $id('chat-detail-status');
         stBadge.className = statusBadgeClass(status);
         stBadge.textContent = status;
-        document.querySelectorAll('[data-set-status]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b.dataset.setStatus === status));
-        });
-        const metaEl = $id('chat-detail-meta');
-        const metaItems = [
-          ['Visitor', summary?.visitorEmail || 'Anonymous'],
-          ['Plan', summary?.plan || 'anonymous'],
-          ['Source', summary?.source || 'landing'],
-          ['IP', '—'],
-          ['Reason', summary?.escalationReason ? summary.escalationReason.replace(/_/g, ' ') : '—'],
-          ['Updated', fmtUtcShort(summary?.updatedAt)],
-        ];
-        const metaFrag = document.createDocumentFragment();
-        for (const [k, v] of metaItems) {
-          const span = document.createElement('span');
-          span.append(el('strong', '', `${k}: `), document.createTextNode(String(v)));
-          metaFrag.append(span);
-        }
-        metaEl.replaceChildren(metaFrag);
-        $id('chat-transcript').replaceChildren(el('div', 'chat-empty', 'Loading transcript…'));
+        document.querySelectorAll('[data-set-status]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setStatus === status)));
+        $id('chat-transcript').replaceChildren(el('div', 't-meta mono', 'Loading transcript…'));
       };
 
       const fetchChatTranscript = async (sessionId, { silent = false } = {}) => {
         if (!state.token || !sessionId) return;
         const seq = ++state.transcriptSeq;
-        if (state.transcriptAbort) {
-          state.transcriptAbort.abort();
-        }
+        if (state.transcriptAbort) state.transcriptAbort.abort();
         const controller = new AbortController();
         state.transcriptAbort = controller;
         $id('chats-error').hidden = true;
@@ -1316,16 +853,11 @@
             headers: { Authorization: `Bearer ${state.token}` },
             signal: controller.signal,
           });
-          if (res.status === 401) {
-            clearSession('Session expired. Please sign in again.');
-            return;
-          }
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           state.transcriptCache.set(sessionId, data);
-          if (seq === state.transcriptSeq && state.selectedChatId === sessionId) {
-            renderChatDetail(data);
-          }
+          if (seq === state.transcriptSeq && state.selectedChatId === sessionId) renderChatDetail(data);
           setStatus('ok', 'LIVE');
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -1337,40 +869,13 @@
         }
       };
 
-      const prefetchTopChats = (chats) => {
-        if (!state.token || !Array.isArray(chats) || !chats.length) return;
-        const targets = chats
-          .filter((c) => c && c.sessionId && !state.transcriptCache.has(c.sessionId))
-          .slice(0, 3);
-        targets.forEach((c) => {
-          fetch(`${getApiBase()}/api/v1/private-stats/chats/${encodeURIComponent(c.sessionId)}`, {
-            cache: 'no-store',
-            headers: { Authorization: `Bearer ${state.token}` },
-          })
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-              if (data && data.sessionId) {
-                state.transcriptCache.set(data.sessionId, data);
-              }
-            })
-            .catch(() => {});
-        });
-      };
-
       const selectChat = (sessionId) => {
         state.selectedChatId = sessionId || '';
-        if (state.view === 'chats') {
-          syncHash('chats', state.selectedChatId);
-        }
+        if (state.view === 'chats') syncHash('chats', state.selectedChatId);
         const summary = state.chats.find((c) => c.sessionId === state.selectedChatId) || null;
-        if (summary && summary.unreadByAdmin) {
-          summary.unreadByAdmin = false;
-        }
+        if (summary && summary.unreadByAdmin) summary.unreadByAdmin = false;
         renderChatList();
-        if (!state.selectedChatId) {
-          renderChatDetail(null);
-          return;
-        }
+        if (!state.selectedChatId) { renderChatDetail(null); return; }
         const cached = state.transcriptCache.get(state.selectedChatId);
         if (cached) {
           renderChatDetail(cached);
@@ -1392,10 +897,7 @@
               cache: 'no-store',
               headers: { Authorization: `Bearer ${state.token}` },
             });
-            if (res.status === 401) {
-              clearSession('Session expired. Please sign in again.');
-              return;
-            }
+            if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             state.chats = Array.isArray(data.chats) ? data.chats : [];
@@ -1403,12 +905,8 @@
             updateChatCounts(state.chats);
             renderChatList();
             const targetId = selectId || state.selectedChatId || (state.chats[0]?.sessionId || '');
-            if (targetId && state.view === 'chats') {
-              selectChat(targetId);
-            } else if (!targetId) {
-              renderChatDetail(null);
-            }
-            prefetchTopChats(state.chats);
+            if (targetId && state.view === 'chats') selectChat(targetId);
+            else if (!targetId) renderChatDetail(null);
             setStatus('ok', 'LIVE');
           } catch (err) {
             setStatus('er', 'ERROR');
@@ -1421,16 +919,13 @@
         return state.chatsInFlight;
       };
 
-      /* Controls */
       $id('tab-stats').addEventListener('click', (e) => { e.preventDefault(); switchView('stats'); });
       $id('tab-chats').addEventListener('click', (e) => { e.preventDefault(); switchView('chats'); });
+      $id('tab-settings').addEventListener('click', (e) => { e.preventDefault(); switchView('settings'); });
 
       document.querySelectorAll('[data-chat-status]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.chatStatus = btn.dataset.chatStatus || 'all';
-          document.querySelectorAll('[data-chat-status]').forEach((b) => {
-            b.setAttribute('aria-pressed', String(b === btn));
-          });
           renderChatList();
         });
       });
@@ -1447,30 +942,17 @@
               `${getApiBase()}/api/v1/private-stats/chats/${encodeURIComponent(state.selectedChatId)}/status`,
               {
                 method: 'PATCH',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${state.token}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
                 body: JSON.stringify({ status: nextStatus }),
               }
             );
-            if (res.status === 401) {
-              clearSession('Session expired. Please sign in again.');
-              return;
-            }
+            if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const targetId = state.selectedChatId;
             const summary = state.chats.find((c) => c.sessionId === targetId);
-            if (summary) {
-              summary.status = nextStatus;
-              if (nextStatus === 'resolved') summary.unreadByAdmin = false;
-              else if (nextStatus === 'escalated') summary.unreadByAdmin = true;
-            }
+            if (summary) { summary.status = nextStatus; summary.unreadByAdmin = nextStatus === 'escalated'; }
             const cached = state.transcriptCache.get(targetId);
-            if (cached) {
-              cached.status = nextStatus;
-              renderChatDetail(cached);
-            }
+            if (cached) { cached.status = nextStatus; renderChatDetail(cached); }
             updateChatCounts(state.chats);
             renderChatList();
             fetchChats({ selectId: targetId, silent: true });
@@ -1495,28 +977,17 @@
             `${getApiBase()}/api/v1/private-stats/chats/${encodeURIComponent(state.selectedChatId)}/reply`,
             {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${state.token}`,
-              },
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
               body: JSON.stringify({ message }),
             }
           );
-          if (res.status === 401) {
-            clearSession('Session expired. Please sign in again.');
-            return;
-          }
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json().catch(() => ({}));
           inp.value = '';
           const targetId = state.selectedChatId;
           const nowIso = new Date().toISOString();
-          const savedMsg = data.message || {
-            role: 'operator',
-            sender: 'operator',
-            content: message,
-            timestamp: Date.now(),
-          };
+          const savedMsg = data.message || { role: 'operator', sender: 'operator', content: message, timestamp: Date.now() };
           const cached = state.transcriptCache.get(targetId);
           if (cached) {
             cached.messages = Array.isArray(cached.messages) ? [...cached.messages, savedMsg] : [savedMsg];
@@ -1541,16 +1012,9 @@
         }
       };
 
-      $id('chat-reply-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        submitReply();
-      });
-
+      $id('chat-reply-form').addEventListener('submit', (e) => { e.preventDefault(); submitReply(); });
       $id('chat-reply-input').addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-          e.preventDefault();
-          submitReply();
-        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submitReply(); }
       });
 
       window.addEventListener('hashchange', () => {
@@ -1562,39 +1026,29 @@
       document.querySelectorAll('[data-days]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.days = Number(btn.dataset.days) || 14;
-          document.querySelectorAll('[data-days]').forEach((b) => {
-            b.setAttribute('aria-pressed', String(b === btn));
-          });
           fetchStats();
         });
       });
 
       $id('btn-refresh').addEventListener('click', fetchStats);
       $id('btn-retry').addEventListener('click', fetchStats);
-
       $id('btn-auto').addEventListener('click', () => {
         state.auto = !state.auto;
         $id('btn-auto').setAttribute('aria-pressed', String(state.auto));
         $id('auto-dot').className = state.auto ? 'dot ok pulse' : 'dot';
         if (state.timer) { clearInterval(state.timer); state.timer = null; }
-        if (state.auto) {
-          state.timer = setInterval(fetchStats, 30000);
-        }
+        if (state.auto) state.timer = setInterval(fetchStats, 30000);
       });
 
       $id('recent-filter').addEventListener('input', (e) => {
         if (state.data) renderRecent(state.data.recent, e.target.value);
       });
 
-      $id('btn-logout').addEventListener('click', (e) => {
-        e.preventDefault();
-        clearSession('');
-      });
+      $id('btn-logout').addEventListener('click', (e) => { e.preventDefault(); clearSession(''); });
 
       $id('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = $id('btn-signin');
-        const ge = $id('gate-err');
+        const btn = $id('btn-signin'), ge = $id('gate-err');
         ge.hidden = true;
         btn.disabled = true;
         btn.textContent = 'Signing in…';
@@ -1602,25 +1056,17 @@
           const res = await fetch(`${getApiBase()}/api/v1/private-stats/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              username: $id('inp-user').value.trim(),
-              password: $id('inp-pass').value,
-            }),
+            body: JSON.stringify({ username: $id('inp-user').value.trim(), password: $id('inp-pass').value }),
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.token) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
+          if (!res.ok || !data.token) throw new Error(data.error || `HTTP ${res.status}`);
           state.token = data.token;
           $id('inp-pass').value = '';
           try { sessionStorage.setItem(TOKEN_KEY, state.token); } catch (err) {}
           showApp();
           const route = parseHashRoute();
           switchView(route.view, { chatId: route.chatId, updateHash: false });
-          if (route.view !== 'chats') {
-            fetchStats();
-            fetchChats();
-          }
+          if (route.view !== 'chats') { fetchStats(); fetchChats(); }
         } catch (err) {
           ge.textContent = err.message || 'Authentication failed';
           ge.hidden = false;
@@ -1630,24 +1076,16 @@
         }
       });
 
-      /* Boot */
-      try {
-        state.token = sessionStorage.getItem(TOKEN_KEY) || '';
-      } catch (e) {
-        state.token = '';
-      }
+      try { state.token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { state.token = ''; }
       if (state.token) {
         showApp();
         const route = parseHashRoute();
         switchView(route.view, { chatId: route.chatId, updateHash: false });
-        if (route.view !== 'chats') {
-          fetchStats();
-          fetchChats();
-        }
+        if (route.view !== 'chats') { fetchStats(); fetchChats(); }
       } else {
         showGate('');
       }
-    })();
+    });
   </script>
 </body>
 </html>

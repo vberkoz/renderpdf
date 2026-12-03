@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-preset="violet" data-no-preset>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ds-scheme')||'dark';}catch(e){}</script>
+    <script>(function(){try{var s=localStorage.getItem('ds-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}var p=localStorage.getItem('ds-preset');if(p)document.documentElement.dataset.preset=p;}catch(e){}})();</script>
     <meta name="description" content="Create PDFs, review usage, and manage RenderPDF API keys.">
     <title>RenderPDF | Developer Dashboard</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="/styles/codemirror.min.css" rel="stylesheet">
-    <link href="/styles/base.css" rel="stylesheet">
-    <link href="/styles/dashboard.css?v=20261120-dense" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="/styles/app-overrides.css">
+    <link rel="stylesheet" href="/styles/codemirror.min.css">
+    <link rel="stylesheet" href="chat-widget.css?v=6">
 
     <script>
         (function() {
@@ -48,736 +48,816 @@
             }
         })();
 
-        const dashboardViews = ['overview', 'create-render', 'merge', 'keys', 'billing', 'sources', 'files', 'batches', 'logs'];
+        const dashboardViews = ['overview', 'create-render', 'merge', 'keys', 'billing', 'sources', 'files', 'batches', 'logs', 'settings'];
         const dashboardView = new URLSearchParams(window.location.search).get('view') || 'overview';
         document.documentElement.dataset.dashboardCurrentView = dashboardViews.includes(dashboardView) ? dashboardView : 'overview';
     </script>
-    <script src="/theme.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
-<body class="dashboard-page">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="dashboard-app-frame">
-        <header class="dashboard-topbar" aria-label="RenderPDF application header">
-            <div class="dashboard-topbar-inner">
-                <a class="dashboard-brand" href="/" aria-label="RenderPDF home">
-                    <span class="dashboard-brand-icon" aria-hidden="true"></span>
-                    <span class="dashboard-brand-title">RenderPDF<span>//APP</span></span>
-                </a>
-                <button type="button" class="rail-toggle" data-action="nav" aria-label="Toggle navigation rail" aria-expanded="true" title="Toggle sidebar">
-                    <svg class="lucide lucide-panel-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-                </button>
-                <nav class="dashboard-marketing-nav dashboard-nav" aria-label="Marketing and account links">
-                    <a href="/">Home</a>
-                    <a href="/#pricing">Pricing</a>
-                    <a href="/docs/api/">API docs</a>
-                    <a href="/app/" aria-current="page">Dashboard</a>
-                    <a href="https://github.com/vberkoz/renderpdf">GitHub</a>
-                </nav>
-            <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme"><svg class="lucide when-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="lucide when-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+<body>
+    <div class="app" id="app">
+        <div class="scrim" data-action="nav-close" aria-hidden="true"></div>
+        <aside class="rail" aria-label="Dashboard sidebar">
+            <div class="rail-brand">
+                <div class="rail-logo">RP</div>
+                <div class="rail-name">RENDERPDF<span>//APP</span></div>
             </div>
-        </header>
+            <nav id="dashboard-primary-navigation" class="rail-scroll" aria-label="Dashboard navigation">
+                <div class="rail-h">Workspace</div>
+                <a class="nav-i" href="/app/?view=overview" data-dashboard-nav="overview" title="Home"><i data-lucide="layout-dashboard"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/app/?view=create-render" data-dashboard-nav="create-render" title="Create PDF"><i data-lucide="file-plus-2"></i><span class="nav-t">Create PDF</span></a>
+                <a class="nav-i" href="/app/?view=merge" data-dashboard-nav="merge" title="Merge PDFs"><i data-lucide="copy-plus"></i><span class="nav-t">Merge PDFs</span></a>
+                <div class="rail-h">Manage</div>
+                <a class="nav-i" href="/app/?view=sources" data-dashboard-nav="sources" title="Saved sources"><i data-lucide="code-2"></i><span class="nav-t">Saved sources</span></a>
+                <a class="nav-i" href="/app/?view=files" data-dashboard-nav="files" title="Files"><i data-lucide="folder"></i><span class="nav-t">Files</span></a>
+                <a class="nav-i" href="/app/?view=batches" data-dashboard-nav="batches" title="Batches"><i data-lucide="layers"></i><span class="nav-t">Batches</span></a>
+                <a class="nav-i" href="/app/?view=logs" data-dashboard-nav="logs" title="Activity"><i data-lucide="activity"></i><span class="nav-t">Activity</span></a>
+                <div class="rail-h">Account</div>
+                <a class="nav-i" href="/app/?view=keys" data-dashboard-nav="keys" title="API Keys"><i data-lucide="key-round"></i><span class="nav-t">API Keys</span></a>
+                <a class="nav-i" href="/app/?view=billing" data-dashboard-nav="billing" title="Billing"><i data-lucide="credit-card"></i><span class="nav-t">Billing</span></a>
+                <div class="rail-h">Links</div>
+                <a class="nav-i" href="/" title="Home"><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/docs/api/" title="API docs"><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" title="GitHub"><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+            </nav>
+            <div class="rail-foot">
+                <a class="nav-i" href="/app/?view=settings" data-dashboard-nav="settings" title="Settings"><i data-lucide="settings"></i><span class="nav-t">Settings</span></a>
+                <a id="logoutBtn" class="nav-i" href="/app/login" title="Sign out"><i data-lucide="log-out"></i><span class="nav-t">Sign out</span></a>
+            </div>
+        </aside>
 
-        <div class="dashboard-app-layout">
-            <aside class="dashboard-sidebar" aria-label="Dashboard sidebar">
-                <nav id="dashboard-primary-navigation" class="dashboard-app-nav" aria-label="Dashboard navigation">
-                    <a href="/app/?view=overview" data-dashboard-nav="overview" title="Home"><svg class="lucide lucide-layout-dashboard" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Home</a>
-                    <a href="/app/?view=create-render" data-dashboard-nav="create-render" title="Create PDF"><svg class="lucide lucide-file-plus-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg> Create PDF</a>
-                    <a href="/app/?view=merge" data-dashboard-nav="merge" title="Merge PDFs"><svg class="lucide lucide-copy-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><line x1="15" y1="12" x2="15" y2="18"/><line x1="12" y1="15" x2="18" y2="15"/></svg> Merge PDFs</a>
-                    <div class="dashboard-nav-group">
-                        <p>Manage</p>
-                        <a href="/app/?view=sources" data-dashboard-nav="sources" title="Saved sources"><svg class="lucide lucide-code-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg> Saved sources</a>
-                        <a href="/app/?view=files" data-dashboard-nav="files" title="Files"><svg class="lucide lucide-folder" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Files</a>
-                        <a href="/app/?view=batches" data-dashboard-nav="batches" title="Batches"><svg class="lucide lucide-layers" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Batches</a>
-                        <a href="/app/?view=logs" data-dashboard-nav="logs" title="Activity"><svg class="lucide lucide-activity" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.48 12H2"/></svg> Activity</a>
-                    </div>
-                    <div class="dashboard-nav-group">
-                        <p>Account</p>
-                        <a href="/app/?view=keys" data-dashboard-nav="keys" title="API Keys"><svg class="lucide lucide-key-round" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg> API Keys</a>
-                        <a href="/app/?view=billing" data-dashboard-nav="billing" title="Billing"><svg class="lucide lucide-credit-card" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Billing</a>
-                    </div>
-                    <div class="dashboard-sidebar-card sidebar-quickstart-card">
-                        <div class="sidebar-quickstart-header">
-                            <span class="sidebar-quickstart-title"><svg class="lucide lucide-zap" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Quickstart</span>
-                        </div>
-                        <p class="sidebar-quickstart-text">Code snippets with your live API key.</p>
-                        <button id="sidebarQuickstartBtn" class="sidebar-quickstart-btn" type="button">
-                            <span>Open guide</span>
-                            <svg class="lucide lucide-arrow-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                        </button>
-                    </div>
-                    <div class="dashboard-nav-group dashboard-nav-group-logout">
-                        <a id="logoutBtn" href="/app/login" title="Sign out"><svg class="lucide lucide-log-out" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg> Sign out</a>
-                    </div>
+        <div class="main">
+            <header class="topbar" aria-label="RenderPDF application header">
+                <button type="button" class="btn btn-ghost btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false">
+                    <i data-lucide="panel-left"></i>
+                </button>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <a href="/" class="cond">RENDERPDF</a>
+                    <i data-lucide="chevron-right"></i>
+                    <span aria-current="page">Dashboard</span>
                 </nav>
-            </aside>
+                <div class="spacer"></div>
+                <button id="sidebarQuickstartBtn" class="btn btn-sm" type="button">
+                    <i data-lucide="zap"></i>
+                    <span>Quickstart</span>
+                </button>
+            </header>
 
-            <details class="dashboard-mobile-navigation">
-                <summary>
-                    <span class="mobile-nav-prompt">
-                        <svg class="lucide lucide-menu" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-                        <span>Navigate dashboard</span>
-                    </span>
-                    <span id="dashboardMobileCurrentView" class="mobile-nav-current-badge">Home</span>
-                </summary>
-                <nav class="dashboard-app-nav" aria-label="Mobile dashboard navigation">
-                    <a href="/app/?view=overview" data-dashboard-nav="overview"><svg class="lucide lucide-layout-dashboard" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Home</a>
-                    <a href="/app/?view=create-render" data-dashboard-nav="create-render"><svg class="lucide lucide-file-plus-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg> Create PDF</a>
-                    <a href="/app/?view=merge" data-dashboard-nav="merge"><svg class="lucide lucide-copy-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><line x1="15" y1="12" x2="15" y2="18"/><line x1="12" y1="15" x2="18" y2="15"/></svg> Merge PDFs</a>
-                    <div class="dashboard-nav-group">
-                        <p>Manage</p>
-                        <a href="/app/?view=sources" data-dashboard-nav="sources"><svg class="lucide lucide-code-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg> Saved sources</a>
-                        <a href="/app/?view=files" data-dashboard-nav="files"><svg class="lucide lucide-folder" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Files</a>
-                        <a href="/app/?view=batches" data-dashboard-nav="batches"><svg class="lucide lucide-layers" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Batches</a>
-                        <a href="/app/?view=logs" data-dashboard-nav="logs"><svg class="lucide lucide-activity" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.48 12H2"/></svg> Activity</a>
-                    </div>
-                    <div class="dashboard-nav-group">
-                        <p>Account</p>
-                        <a href="/app/?view=keys" data-dashboard-nav="keys"><svg class="lucide lucide-key-round" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg> API Keys</a>
-                        <a href="/app/?view=billing" data-dashboard-nav="billing"><svg class="lucide lucide-credit-card" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Billing</a>
-                    </div>
-                    <div class="dashboard-sidebar-card sidebar-quickstart-card">
-                        <div class="sidebar-quickstart-header">
-                            <span class="sidebar-quickstart-title"><svg class="lucide lucide-zap" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Quickstart</span>
-                        </div>
-                        <p class="sidebar-quickstart-text">Code snippets with your live API key.</p>
-                        <button id="mobileQuickstartBtn" class="sidebar-quickstart-btn" type="button">
-                            <span>Open guide</span>
-                            <svg class="lucide lucide-arrow-right" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                        </button>
-                    </div>
-                    <div class="dashboard-nav-group dashboard-nav-group-logout">
-                        <a id="mobileLogoutBtn" href="/app/login"><svg class="lucide lucide-log-out" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg> Sign out</a>
-                    </div>
-                </nav>
-            </details>
-
-            <main id="main-content" class="dashboard-main" tabindex="-1">
-                <div id="dashboard-content" class="dashboard-content" tabindex="-1">
-                <header class="dashboard-page-intro">
-                    <p id="dashboardPageKicker" class="visually-hidden">Developer dashboard</p>
-                    <h1 id="dashboardPageTitle">Home</h1>
-                    <p id="dashboardPageDescription">Your PDF activity, capacity, and next steps.</p>
-                </header>
-                <section class="dashboard-workspace" aria-label="Dashboard content">
-                <section class="overview-home" data-dashboard-view="overview" aria-label="Dashboard overview">
-                    <section id="overviewDefaultKeyCard" class="overview-section overview-default-key new-key-card" aria-labelledby="overview-default-key-title" hidden>
-                        <div class="new-key-header">
-                            <div>
-                                <h2 id="overview-default-key-title">Default API Key</h2>
-                                <p>Your API key has been automatically generated. Copy this key now—for security, the complete value is shown only once.</p>
-                            </div>
-                            <div class="new-key-actions">
-                                <button id="copyOverviewDefaultKeyBtn" class="dashboard-button dashboard-button-primary" type="button">Copy Key</button>
-                                <button id="quickstartOverviewDefaultKeyBtn" class="dashboard-button dashboard-button-secondary" type="button">Quickstart Guide</button>
-                                <button id="dismissOverviewDefaultKeyBtn" class="dashboard-button dashboard-button-secondary" type="button" aria-label="Dismiss">Dismiss</button>
-                            </div>
-                        </div>
-                        <div class="key-display">
-                            <code id="overviewDefaultKeyValue"></code>
-                        </div>
-                    </section>
-
-                    <section class="overview-section overview-usage" aria-labelledby="overview-usage-title">
-                        <header class="panel-header panel-header-compact">
-                            <h2 id="overview-usage-title">Usage</h2>
-                        </header>
-                        <div class="dashboard-metrics usage-metrics">
-                            <div class="usage-summary"><span>This month</span><strong id="monthlyUsage"><span class="dashboard-skeleton-metric" aria-hidden="true"></span><span class="visually-hidden">Loading…</span></strong><small id="quotaDetail"></small></div>
-                            <div class="daily-activity"><span>Today</span><strong id="pdfsToday"><span class="dashboard-skeleton-metric" aria-hidden="true"></span><span class="visually-hidden">Loading…</span></strong><small id="dailyActivityDetail"></small></div>
-                        </div>
-                    </section>
-
-                    <section class="overview-section overview-next-actions" aria-labelledby="overview-actions-title">
-                        <header class="panel-header panel-header-compact">
-                            <h2 id="overview-actions-title">Next actions</h2>
-                        </header>
-                        <div class="dashboard-next-actions">
-                            <a class="dashboard-next-action dashboard-next-action-primary" href="/app/?view=create-render" data-dashboard-view-link="create-render">
-                                <strong>Create PDF</strong>
-                                <span>Start from a template or document.</span>
-                            </a>
-                            <a id="overviewPlanAction" class="dashboard-next-action" href="/app/?view=billing" data-dashboard-view-link="billing">
-                                <strong>Upgrade plan</strong>
-                                <span>Increase your monthly PDF capacity.</span>
-                            </a>
-                            <button id="overviewQuickstartAction" class="dashboard-next-action dashboard-next-action-btn" type="button">
-                                <strong>Quickstart guide</strong>
-                                <span>Code snippets with your live API key.</span>
-                            </button>
-                        </div>
-                    </section>
-
-                    <section class="overview-section overview-recent-activity" aria-labelledby="overview-activity-title">
-                        <header class="panel-header panel-header-compact">
-                            <h2 id="overview-activity-title">Recent activity</h2>
-                            <a class="dashboard-button dashboard-button-secondary" href="/app/?view=logs" data-dashboard-view-link="logs">View activity</a>
-                        </header>
-                        <div id="recentActivityList" class="logs-list" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading recent activity...</span></div></div>
-                    </section>
-                </section>
-
-                <article class="workspace-panel quiet-section billing-panel" data-dashboard-view="billing">
-                    <header class="panel-header panel-header-compact">
-                        <div>
-                            <h2 id="billingPlan">Free</h2>
-                            <p id="billingDetail">Free includes 25 PDFs each month. Upgrade for more capacity.</p>
-                            <p id="billingUsageDetail" class="billing-usage-detail">Current usage: <span class="dashboard-skeleton-inline" aria-hidden="true"></span></p>
-                        </div>
-                        <div class="billing-actions">
-                            <button id="upgradePlanBtn" class="dashboard-button dashboard-button-primary" type="button">Upgrade plan</button>
-                            <button id="buyOverageBtn" class="dashboard-button dashboard-button-secondary" type="button">Buy 1,000 PDFs — $5 USD</button>
-                            <button id="manageBillingBtn" class="dashboard-button dashboard-button-primary" type="button" hidden>Manage billing</button>
-                        </div>
-                    </header>
-                    <div id="billingStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <div class="billing-info-grid">
-                        <div class="billing-info-card">
-                            <h3>Billing terms &amp; currency</h3>
-                            <p>All plans are priced and billed in <strong>$ USD</strong> on a recurring <strong>monthly or annual</strong> basis (2 months free with annual plans: $190/yr Starter, $490/yr Professional). You can manage payment methods, download invoices, or cancel your subscription at any time via <strong>Manage billing</strong>.</p>
-                        </div>
-                        <div class="billing-info-card">
-                            <h3>Quota exhaustion policy</h3>
-                            <p>When you reach 100% of your monthly PDF quota, further render requests pause with an <code>HTTP 429 Too Many Requests</code> code to prevent unexpected costs. You can add capacity at any time by buying an on-demand overage pack (1,000 PDFs for $5 USD) or upgrading to Professional.</p>
-                        </div>
-                        <div class="billing-info-card">
-                            <h3>Cancellation &amp; refunds</h3>
-                            <p>Cancel self-serve anytime via the Paddle Customer Portal ("Manage billing"). Subscriptions stay active until the end of your billing cycle. We offer a 100% refund within 14 days if usage is under 10% of monthly quota (<a href="/refund/" target="_blank" rel="noopener noreferrer">Refund policy</a>).</p>
+            <main id="main-content" class="content" tabindex="-1">
+                <div id="dashboard-content" class="ds-stack" tabindex="-1">
+                    <div class="ds-row">
+                        <div class="ds-stack" style="gap:2px">
+                            <span id="dashboardPageKicker" class="t-label t-dim">Developer dashboard</span>
+                            <h1 id="dashboardPageTitle" class="t-h1">Home</h1>
+                            <p id="dashboardPageDescription" class="t-meta">Your PDF activity, capacity, and next steps.</p>
                         </div>
                     </div>
-                </article>
 
-                <article id="api-keys" class="workspace-panel quiet-section keys-panel" data-dashboard-view="keys">
-                    <header class="panel-header">
-                        <div>
-                            <p>Use keys only from a trusted server or backend. Store them in a secret manager or environment variable—never in browser code.</p>
-                        </div>
-                        <button id="generateKeyBtn" class="dashboard-button dashboard-button-primary" type="button">
-                            Create API key
-                        </button>
-                    </header>
-
-                    <div id="keysStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-
-                    <section id="newKeyCard" class="new-key-card" aria-labelledby="new-key-title" hidden>
-                        <div class="new-key-header">
-                            <div>
-                                <h3 id="new-key-title">Copy this key now</h3>
-                                <p>For security, the complete value is shown only once.</p>
+                    <!-- OVERVIEW -->
+                    <section class="ds-stack" data-dashboard-view="overview" aria-label="Dashboard overview">
+                        <section id="overviewDefaultKeyCard" class="panel" aria-labelledby="overview-default-key-title" hidden>
+                            <div class="panel-h">
+                                <div class="panel-t" id="overview-default-key-title"><i data-lucide="key-round"></i> Default API Key</div>
+                                <div class="spacer"></div>
+                                <button id="copyOverviewDefaultKeyBtn" class="btn btn-pri btn-sm" type="button">Copy Key</button>
+                                <button id="quickstartOverviewDefaultKeyBtn" class="btn btn-sm" type="button">Quickstart Guide</button>
+                                <button id="dismissOverviewDefaultKeyBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Dismiss">Dismiss</button>
                             </div>
-                            <div class="new-key-actions">
-                                <button id="copyNewKeyBtn" class="dashboard-button dashboard-button-secondary" type="button">Copy Key</button>
-                                <button id="quickstartNewKeyBtn" class="dashboard-button dashboard-button-secondary" type="button">Quickstart Code</button>
+                            <div class="panel-b ds-stack">
+                                <p class="t-meta">Your API key has been automatically generated. Copy this key now—for security, the complete value is shown only once.</p>
+                                <pre class="code"><code id="overviewDefaultKeyValue"></code></pre>
                             </div>
-                        </div>
-                        <div class="key-display">
-                            <code id="newKeyValue"></code>
-                        </div>
-                    </section>
-
-                    <section class="api-keys-list-section" aria-labelledby="existing-api-keys-title">
-                        <header class="api-keys-list-heading">
-                            <h3 id="existing-api-keys-title">Existing keys</h3>
-                            <p>Revoke keys you no longer use to stop requests immediately.</p>
-                        </header>
-                        <div id="keysList" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading API keys...</span></div></div>
-                    </section>
-                </article>
-
-                <article class="workspace-panel templates-panel create-render-panel" data-dashboard-view="create-render">
-                    <div id="templatesStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-
-                    <section class="workflow-stage workflow-source-stage" aria-labelledby="source-choice-title">
-                        <div class="workflow-stage-heading">
-                            <span class="workflow-step-number" aria-hidden="true">1</span>
-                            <div><h3 id="source-choice-title">Choose a source</h3><p>Start with a reusable template or saved source, or create a new document.</p></div>
-                        </div>
-                        <input id="createRenderModeInput" type="hidden" value="template">
-                        <div class="source-choice" role="group" aria-label="PDF source">
-                            <button class="source-choice-option is-selected" type="button" data-source-choice="template" aria-pressed="true"><strong>Template</strong><span>Use a starter or saved reusable layout.</span></button>
-                            <button class="source-choice-option" type="button" data-source-choice="stored" aria-pressed="false"><strong>Saved source</strong><span>Continue with a source prepared for repeat or batch PDFs.</span></button>
-                            <button class="source-choice-option" type="button" data-source-choice="html" aria-pressed="false"><strong>Inline HTML/CSS</strong><span>Paste a validated JSON document request.</span></button>
-                            <button class="source-choice-option" type="button" data-source-choice="markdown" aria-pressed="false"><strong>Markdown</strong><span>Write Markdown with data and print settings.</span></button>
-                            <button class="source-choice-option" type="button" data-source-choice="url" aria-pressed="false"><strong>Public URL</strong><span>Render any public webpage.</span></button>
-                        </div>
-                    </section>
-
-                    <div id="templateWorkspace">
-                    <div class="workflow-stage-grid">
-                        <section class="workflow-stage workflow-editor-stage" aria-labelledby="template-editor-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">2</span>
-                                <div><h3 id="template-editor-title">Edit your template</h3><p>Set the layout and the values used for this test render.</p></div>
-                            </div>
-                            <form id="templateForm" class="template-form">
-                            <input id="templateId" type="hidden">
-                            <input id="templateTypeInput" type="hidden" value="custom">
-                            <div class="template-form-row">
-                                <div class="custom-select" data-custom-select><span class="custom-select-label">Template</span><input id="templatePickerInput" type="hidden" value="new"><button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="templatePickerInput-menu"><span class="custom-select-value">Blank custom template</span></button><div id="templatePickerInput-menu" class="custom-select-menu" role="listbox" hidden><div class="custom-select-group-label">Custom templates</div><button class="custom-select-option is-active" type="button" role="option" aria-selected="true" data-custom-select-option data-value="new">Blank custom template</button><div class="custom-select-divider" role="separator"></div><div class="custom-select-group-label">Starter templates</div><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="starter:invoice">Invoice starter</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="starter:contract">Contract starter</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="starter:certificate">Certificate starter</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="starter:receipt">Receipt starter</button></div></div>
-                                <label class="dashboard-field" for="templateNameInput"><span>Name <em>Required</em></span><input id="templateNameInput" maxlength="120" placeholder="Monthly invoice" required></label>
-                            </div>
-                            <label class="dashboard-field" for="templateHtmlInput"><span>Template HTML <em>Required</em></span><textarea id="templateHtmlInput" rows="13" spellcheck="false" placeholder="Use {{customer.name}} for variable values." aria-describedby="template-html-help" required></textarea><small id="template-html-help" class="field-help">Use double curly braces, for example {{customer.name}}, for values supplied in the JSON data.</small></label>
-                            <details class="editor-secondary" open>
-                                <summary>Template data</summary>
-                                <label class="dashboard-field" for="templateVariablesInput"><span>Variable JSON</span><textarea id="templateVariablesInput" rows="9" spellcheck="false">{}</textarea></label>
-                            </details>
-                            </form>
                         </section>
 
-                        <section class="workflow-stage workflow-preview-workflow" aria-labelledby="template-preview-workflow-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">3</span>
-                                <div><h3 id="template-preview-workflow-title">Preview &amp; render</h3><p>Review the paged output, then create a downloadable PDF.</p></div>
-                            </div>
-                            <details id="templatePreviewDetails" class="workflow-preview-details" open>
-                                <summary><strong>Preview</strong><span>Live test data · paged A4 preview</span></summary>
-                                <div class="template-preview-wrap paged-preview"><div class="template-preview-stage paged-preview-stage"><iframe id="templatePreview" class="template-preview paged-preview-frame" title="Template preview" sandbox="allow-scripts" scrolling="no"></iframe></div></div>
-                            </details>
-                            <div class="workflow-primary-actions">
-                                <button id="previewTemplateBtn" class="dashboard-button dashboard-button-secondary" type="button">Preview</button>
-                                <button id="renderTemplateBtn" class="dashboard-button dashboard-button-primary" type="button">Render PDF</button>
-                                <button id="saveTemplateBtn" class="dashboard-button dashboard-button-secondary" type="submit" form="templateForm">Save template</button>
-                                <button id="deleteTemplateBtn" class="dashboard-button dashboard-button-secondary dashboard-button-danger" type="button" hidden>Delete template</button>
-                            </div>
-                            <div id="templateRenderResult" class="dashboard-result" role="status" aria-live="polite" hidden></div>
-                        </section>
-                    </div>
-                    </div>
-
-                    <div id="storedSourceWorkspace" hidden>
-                        <section class="workflow-stage stored-source-stage" aria-labelledby="stored-source-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">2</span>
-                                <div><h3 id="stored-source-title">Choose a saved source</h3><p>Saved sources keep their document definition private and are rendered through the batch workflow.</p></div>
-                            </div>
-                            <div class="stored-source-picker-row">
-                                <div class="custom-select" data-custom-select><span class="custom-select-label">Saved source</span><input id="storedSourcePickerInput" type="hidden" value=""><button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="storedSourcePickerInput-menu"><span class="custom-select-value"><span class="dashboard-spinner-inline" aria-hidden="true"></span>Loading saved sources</span></button><div id="storedSourcePickerInput-menu" class="custom-select-menu" role="listbox" hidden><button class="custom-select-option is-active" type="button" role="option" aria-selected="true" data-custom-select-option data-value=""><span class="dashboard-spinner-inline" aria-hidden="true"></span>Loading saved sources</button></div></div>
-                                <button id="continueSavedSourceBtn" class="dashboard-button dashboard-button-primary" type="button">Continue to batch</button>
-                            </div>
-                            <div id="storedSourceStatus" class="dashboard-notice" role="status" aria-live="polite">Select a saved source to add data and create PDFs.</div>
-                        </section>
-                    </div>
-
-                    <div id="urlWorkspace" hidden>
-                        <div id="urlStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                        <div class="workflow-stage-grid">
-                            <section class="workflow-stage workflow-editor-stage" aria-labelledby="url-editor-title">
-                                <div class="workflow-stage-heading">
-                                    <span class="workflow-step-number" aria-hidden="true">2</span>
-                                    <div><h3 id="url-editor-title">Enter a public URL</h3><p>Render any publicly accessible webpage directly to a PDF.</p></div>
+                        <section aria-labelledby="overview-usage-title" class="ds-stack">
+                            <h2 id="overview-usage-title" class="t-h2">Usage</h2>
+                            <div class="kpis">
+                                <div class="tile">
+                                    <div class="tile-k"><i data-lucide="file-text"></i> This month</div>
+                                    <div class="tile-v" id="monthlyUsage"><span class="skel skel-h w-50" aria-hidden="true"></span><span class="vh">Loading…</span></div>
+                                    <div class="tile-f"><span class="t-meta mono" id="quotaDetail"></span></div>
                                 </div>
-                                <form id="urlForm" class="url-form">
-                                    <label class="dashboard-field" for="urlInput">
-                                        <span>Page URL <em>Required</em></span>
-                                        <input id="urlInput" type="url" placeholder="https://example.com" spellcheck="false" required>
-                                        <small class="field-help">Must start with http:// or https://.</small>
-                                    </label>
-                                    <details class="editor-secondary">
-                                        <summary>Print options</summary>
-                                        <div class="url-print-options-grid">
-                                            <label class="dashboard-field" for="urlFormatSelect">
-                                                <span>Page format</span>
-                                                <select id="urlFormatSelect" class="dashboard-select">
-                                                    <option value="A4" selected>A4</option>
-                                                    <option value="Letter">Letter</option>
-                                                    <option value="Legal">Legal</option>
-                                                </select>
-                                            </label>
-                                            <label class="dashboard-field" for="urlMarginInput">
-                                                <span>Margin</span>
-                                                <input id="urlMarginInput" type="text" value="18mm" placeholder="18mm">
-                                            </label>
+                                <div class="tile">
+                                    <div class="tile-k"><i data-lucide="activity"></i> Today</div>
+                                    <div class="tile-v" id="pdfsToday"><span class="skel skel-h w-25" aria-hidden="true"></span><span class="vh">Loading…</span></div>
+                                    <div class="tile-f"><span class="t-meta mono" id="dailyActivityDetail"></span></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section aria-labelledby="overview-actions-title" class="ds-stack">
+                            <h2 id="overview-actions-title" class="t-h2">Next actions</h2>
+                            <div class="ds-grid-3">
+                                <a class="tile" data-interactive href="/app/?view=create-render" data-dashboard-view-link="create-render">
+                                    <div class="tile-k"><i data-lucide="file-plus-2"></i> Render</div>
+                                    <div class="t-h2">Create PDF</div>
+                                    <div class="tile-f"><span class="t-meta">Start from a template or document.</span></div>
+                                </a>
+                                <a id="overviewPlanAction" class="tile" data-interactive href="/app/?view=billing" data-dashboard-view-link="billing">
+                                    <div class="tile-k"><i data-lucide="credit-card"></i> Capacity</div>
+                                    <div class="t-h2">Upgrade plan</div>
+                                    <div class="tile-f"><span class="t-meta">Increase your monthly PDF capacity.</span></div>
+                                </a>
+                                <button id="overviewQuickstartAction" class="tile" data-interactive type="button" style="text-align:left">
+                                    <div class="tile-k"><i data-lucide="zap"></i> SDKs</div>
+                                    <div class="t-h2">Quickstart guide</div>
+                                    <div class="tile-f"><span class="t-meta">Code snippets with your live API key.</span></div>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="panel" aria-labelledby="overview-activity-title">
+                            <div class="panel-h">
+                                <h2 id="overview-activity-title" class="panel-t"><i data-lucide="clock"></i> Recent activity</h2>
+                                <div class="spacer"></div>
+                                <a class="btn btn-sm" href="/app/?view=logs" data-dashboard-view-link="logs">View activity</a>
+                            </div>
+                            <div id="recentActivityList" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent activity...</span></div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <!-- BILLING -->
+                    <article class="ds-stack" data-dashboard-view="billing" hidden>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <div class="panel-t"><i data-lucide="credit-card"></i> <h2 id="billingPlan" class="t-h2">Free</h2></div>
+                                <div class="spacer"></div>
+                                <button id="upgradePlanBtn" class="btn btn-pri btn-sm" type="button">Upgrade plan</button>
+                                <button id="buyOverageBtn" class="btn btn-sm" type="button">Buy 1,000 PDFs — $5 USD</button>
+                                <button id="manageBillingBtn" class="btn btn-pri btn-sm" type="button" hidden>Manage billing</button>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <p id="billingDetail">Free includes 25 PDFs each month. Upgrade for more capacity.</p>
+                                <p id="billingUsageDetail" class="t-meta mono">Current usage: <span class="skel skel-t w-25" aria-hidden="true"></span></p>
+                                <div id="billingStatus" class="panel-f" role="status" aria-live="polite" hidden></div>
+                            </div>
+                        </section>
+                        <div class="ds-grid-3">
+                            <section class="panel">
+                                <div class="panel-h"><h3 class="panel-t">Billing terms &amp; currency</h3></div>
+                                <div class="panel-b"><p>All plans are priced and billed in <strong>$ USD</strong> on a recurring <strong>monthly or annual</strong> basis (2 months free with annual plans: $190/yr Starter, $490/yr Professional). Manage payment methods, download invoices, or cancel anytime via <strong>Manage billing</strong>.</p></div>
+                            </section>
+                            <section class="panel">
+                                <div class="panel-h"><h3 class="panel-t">Quota exhaustion policy</h3></div>
+                                <div class="panel-b"><p>When you reach 100% of your monthly PDF quota, further render requests pause with an <code>HTTP 429 Too Many Requests</code> code. Add capacity anytime with an on-demand overage pack (1,000 PDFs for $5 USD) or by upgrading.</p></div>
+                            </section>
+                            <section class="panel">
+                                <div class="panel-h"><h3 class="panel-t">Cancellation &amp; refunds</h3></div>
+                                <div class="panel-b"><p>Cancel self-serve anytime via the Paddle Customer Portal ("Manage billing"). Subscriptions stay active until the end of your billing cycle. 100% refund within 14 days if usage is under 10% of monthly quota (<a class="link" href="/refund/" target="_blank" rel="noopener noreferrer">Refund policy</a>).</p></div>
+                            </section>
+                        </div>
+                    </article>
+
+                    <!-- API KEYS -->
+                    <article id="api-keys" class="ds-stack" data-dashboard-view="keys" hidden>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <h2 class="panel-t"><i data-lucide="key-round"></i> Server credentials</h2>
+                                <div class="spacer"></div>
+                                <button id="generateKeyBtn" class="btn btn-pri btn-sm" type="button">Create API key</button>
+                            </div>
+                            <div class="panel-b">
+                                <p class="t-meta">Use keys only from a trusted server or backend. Store them in a secret manager or environment variable—never in browser code.</p>
+                            </div>
+                        </section>
+
+                        <div id="keysStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+
+                        <section id="newKeyCard" class="panel" aria-labelledby="new-key-title" hidden>
+                            <div class="panel-h">
+                                <h2 id="new-key-title" class="panel-t"><i data-lucide="shield-alert"></i> Copy this key now</h2>
+                                <div class="spacer"></div>
+                                <button id="copyNewKeyBtn" class="btn btn-pri btn-sm" type="button">Copy Key</button>
+                                <button id="quickstartNewKeyBtn" class="btn btn-sm" type="button">Quickstart Code</button>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <p class="t-meta">For security, the complete value is shown only once.</p>
+                                <pre class="code"><code id="newKeyValue"></code></pre>
+                            </div>
+                        </section>
+
+                        <section class="tbl-shell" aria-labelledby="existing-api-keys-title">
+                            <div class="toolbar">
+                                <h2 id="existing-api-keys-title" class="panel-t">Existing keys</h2>
+                                <div class="spacer"></div>
+                                <span class="t-meta">Revoke keys you no longer use to stop requests immediately.</span>
+                            </div>
+                            <div id="keysList" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading API keys...</span></div>
+                            </div>
+                        </section>
+                    </article>
+
+                    <!-- CREATE PDF -->
+                    <article class="ds-stack" data-dashboard-view="create-render" hidden>
+                        <div id="templatesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+
+                        <section class="panel" aria-labelledby="source-choice-title">
+                            <div class="panel-h">
+                                <h2 id="source-choice-title" class="panel-t"><i data-lucide="layers"></i> Choose a source</h2>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <input id="createRenderModeInput" type="hidden" value="template">
+                                <div class="seg" data-seg role="group" aria-label="PDF source">
+                                    <button type="button" data-source-choice="template" aria-pressed="true">Template</button>
+                                    <button type="button" data-source-choice="stored" aria-pressed="false">Saved source</button>
+                                    <button type="button" data-source-choice="html" aria-pressed="false">Inline HTML/CSS</button>
+                                    <button type="button" data-source-choice="markdown" aria-pressed="false">Markdown</button>
+                                    <button type="button" data-source-choice="url" aria-pressed="false">Public URL</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div id="templateWorkspace">
+                            <div class="ds-grid-2">
+                                <section class="panel" aria-labelledby="template-editor-title">
+                                    <div class="panel-h">
+                                        <h2 id="template-editor-title" class="panel-t"><i data-lucide="code-2"></i> Edit your template</h2>
+                                    </div>
+                                    <div class="panel-b">
+                                        <form id="templateForm" class="ds-stack">
+                                            <input id="templateId" type="hidden">
+                                            <input id="templateTypeInput" type="hidden" value="custom">
+                                            <div class="ds-grid-2">
+                                                <div class="field">
+                                                    <label for="templatePickerInput">Template</label>
+                                                    <select id="templatePickerInput" class="inp">
+                                                        <optgroup label="Custom templates">
+                                                            <option value="new">Blank custom template</option>
+                                                        </optgroup>
+                                                        <optgroup label="Starter templates">
+                                                            <option value="starter:invoice">Invoice starter</option>
+                                                            <option value="starter:contract">Contract starter</option>
+                                                            <option value="starter:certificate">Certificate starter</option>
+                                                            <option value="starter:receipt">Receipt starter</option>
+                                                        </optgroup>
+                                                    </select>
+                                                </div>
+                                                <div class="field">
+                                                    <label for="templateNameInput">Name <em>Required</em></label>
+                                                    <input id="templateNameInput" class="inp" maxlength="120" placeholder="Monthly invoice" required>
+                                                </div>
+                                            </div>
+                                            <div class="field">
+                                                <label for="templateHtmlInput">Template HTML <em>Required</em></label>
+                                                <div class="ds-cm-host">
+                                                    <textarea id="templateHtmlInput" rows="13" spellcheck="false" placeholder="Use {{customer.name}} for variable values." aria-describedby="template-html-help" required></textarea>
+                                                </div>
+                                                <span id="template-html-help" class="help">Use double curly braces, e.g. {{customer.name}}, for values supplied in the JSON data.</span>
+                                            </div>
+                                            <details class="editor-secondary" open>
+                                                <summary class="t-label">Template data</summary>
+                                                <div class="field" style="margin-top:8px">
+                                                    <label for="templateVariablesInput">Variable JSON</label>
+                                                    <div class="ds-cm-host">
+                                                        <textarea id="templateVariablesInput" rows="9" spellcheck="false">{}</textarea>
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </form>
+                                    </div>
+                                </section>
+
+                                <section class="panel" aria-labelledby="template-preview-workflow-title">
+                                    <div class="panel-h">
+                                        <h2 id="template-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
+                                    </div>
+                                    <div class="panel-b ds-stack">
+                                        <details id="templatePreviewDetails" open>
+                                            <summary class="t-label">Live test data · paged A4 preview</summary>
+                                            <div class="ds-preview-stage" style="margin-top:8px">
+                                                <iframe id="templatePreview" class="ds-preview-frame" title="Template preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                            </div>
+                                        </details>
+                                        <div class="ds-row">
+                                            <button id="previewTemplateBtn" class="btn" type="button">Preview</button>
+                                            <button id="renderTemplateBtn" class="btn btn-pri" type="button">Render PDF</button>
+                                            <button id="saveTemplateBtn" class="btn" type="submit" form="templateForm">Save template</button>
+                                            <button id="deleteTemplateBtn" class="btn btn-dng" type="button" hidden>Delete template</button>
                                         </div>
-                                    </details>
-                                </form>
-                            </section>
-
-                            <section class="workflow-stage workflow-preview-workflow" aria-labelledby="url-render-workflow-title">
-                                <div class="workflow-stage-heading">
-                                    <span class="workflow-step-number" aria-hidden="true">3</span>
-                                    <div><h3 id="url-render-workflow-title">Render PDF</h3><p>Convert the public webpage to a downloadable PDF.</p></div>
-                                </div>
-                                <div class="workflow-primary-actions">
-                                    <button id="renderUrlBtn" class="dashboard-button dashboard-button-primary" type="submit" form="urlForm">Render PDF</button>
-                                </div>
-                                <div id="urlRenderResult" class="dashboard-result" role="status" aria-live="polite" hidden></div>
-                            </section>
+                                        <div id="templateRenderResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                    </div>
+                                </section>
+                            </div>
                         </div>
-                    </div>
 
-                    <div id="documentWorkspace" hidden>
-                    <div id="documentJsonStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <input id="documentSourceTypeInput" type="hidden" value="html">
-                    <div class="workflow-stage-grid">
-                        <section class="workflow-stage workflow-editor-stage document-json-editor" aria-labelledby="document-editor-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">2</span>
-                                <div><h3 id="document-editor-title">Edit your source</h3><p id="documentEditorDescription">Provide the complete, versioned HTML/CSS JSON request.</p></div>
-                            </div>
-                            <label id="documentJsonField" class="dashboard-field" for="documentJsonInput"><span>JSON payload</span><textarea id="documentJsonInput" rows="20" spellcheck="false"></textarea></label>
-                            <div id="documentMarkdownFields" class="document-markdown-fields" hidden>
-                                <label class="dashboard-field" for="documentMarkdownInput"><span>Markdown source</span><textarea id="documentMarkdownInput" rows="12" spellcheck="false"></textarea></label>
-                                <details class="editor-secondary"><summary>Data, CSS, and print settings</summary><label class="dashboard-field" for="documentMarkdownSettingsInput"><span>Data, CSS, and options JSON</span><textarea id="documentMarkdownSettingsInput" rows="7" spellcheck="false"></textarea></label></details>
-                            </div>
-                            <details id="renderOptionsDetails" class="editor-secondary">
-                                <summary>Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)</summary>
-                                <div class="render-options-fields">
-                                    <label class="dashboard-field" for="optionWatermarkText">
-                                        <span>Watermark text</span>
-                                        <input id="optionWatermarkText" type="text" placeholder="e.g. DRAFT or CONFIDENTIAL" maxlength="100">
-                                    </label>
-                                    <label class="dashboard-field" for="optionPassword">
-                                        <span>Password protection</span>
-                                        <input id="optionPassword" type="password" placeholder="Protect document with password" maxlength="128">
-                                    </label>
-                                    <label class="dashboard-field" for="optionPageNumberFormat">
-                                        <span>Page numbering format</span>
-                                        <input id="optionPageNumberFormat" type="text" placeholder="e.g. Page {page} of {total}" maxlength="64">
-                                    </label>
-                                    <label class="dashboard-field" for="optionComplianceProfile">
-                                        <span>Compliance profile</span>
-                                        <select id="optionComplianceProfile">
-                                            <option value="">None (standard PDF)</option>
-                                            <option value="pdfa-1b">PDF/A-1b</option>
-                                            <option value="pdfa-2b">PDF/A-2b</option>
-                                            <option value="pdfa-3b">PDF/A-3b</option>
-                                            <option value="pdfua-1">PDF/UA-1 (Accessible)</option>
+                        <div id="storedSourceWorkspace" hidden>
+                            <section class="panel" aria-labelledby="stored-source-title">
+                                <div class="panel-h">
+                                    <h2 id="stored-source-title" class="panel-t"><i data-lucide="database"></i> Choose a saved source</h2>
+                                </div>
+                                <div class="panel-b ds-stack">
+                                    <p class="t-meta">Saved sources keep their document definition private and are rendered through the batch workflow.</p>
+                                    <div class="ds-row">
+                                        <select id="storedSourcePickerInput" class="inp" style="min-width:240px">
+                                            <option value="">Loading saved sources</option>
                                         </select>
-                                    </label>
-                                    <label class="dashboard-field" for="optionZeroRetention">
-                                        <span>Zero-retention mode (skip S3 storage; return inline)</span>
-                                        <input id="optionZeroRetention" type="checkbox">
-                                    </label>
+                                        <button id="continueSavedSourceBtn" class="btn btn-pri" type="button">Continue to batch</button>
+                                    </div>
+                                    <div id="storedSourceStatus" class="t-meta" role="status" aria-live="polite">Select a saved source to add data and create PDFs.</div>
                                 </div>
-                                <p class="dashboard-help" style="margin-top: 0.5rem;">Factur-X / ZUGFeRD XML (<code>options.compliance.invoiceXml</code>), <code>options.waitFor</code>, <code>ownerPassword</code>, <code>permissions</code>, and <code>webhookUrl</code> are supported directly in the Document JSON editor above (<a href="/docs/api/compliance/" target="_blank" rel="noopener">Compliance docs</a> · <a href="/docs/api/render/" target="_blank" rel="noopener">Render options</a>).</p>
-                            </details>
-                        </section>
-
-                        <section class="workflow-stage workflow-preview-workflow" aria-labelledby="document-preview-workflow-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">3</span>
-                                <div><h3 id="document-preview-workflow-title">Preview &amp; render</h3><p>Preview bound values locally before creating the PDF.</p></div>
-                            </div>
-                            <details id="documentPreviewDetails" class="workflow-preview-details" open>
-                                <summary><strong>Preview</strong><span>Bound values · network disabled</span></summary>
-                                <div class="document-json-preview-wrap paged-preview"><div class="document-json-preview-stage paged-preview-stage"><iframe id="documentJsonPreview" class="document-json-preview paged-preview-frame" title="Document preview" sandbox="allow-scripts" scrolling="no"></iframe></div></div>
-                            </details>
-                            <div class="workflow-primary-actions">
-                                <button id="previewDocumentJsonBtn" class="dashboard-button dashboard-button-secondary" type="button">Preview</button>
-                                <button id="renderDocumentJsonBtn" class="dashboard-button dashboard-button-primary" type="button">Render PDF</button>
-                                <details class="workflow-secondary-actions"><summary>More actions</summary><div><button id="saveDocumentSourceBtn" class="dashboard-button dashboard-button-secondary" type="button">Save source</button><button id="resetDocumentJsonBtn" class="dashboard-button dashboard-button-secondary" type="button">Load sample</button></div></details>
-                            </div>
-                            <div id="documentJsonResult" class="dashboard-result" role="status" aria-live="polite" hidden></div>
-                        </section>
-                    </div>
-                    </div>
-                </article>
-
-                <article class="workspace-panel quiet-section merge-panel" data-dashboard-view="merge" aria-labelledby="dashboardPageTitle">
-                    <header class="panel-header">
-                        <div>
-                            <h2>Concatenate PDF documents</h2>
-                            <p>Select two or more rendered PDFs from your private files to concatenate into a unified document.</p>
+                            </section>
                         </div>
-                        <button id="refreshMergeFilesBtn" class="dashboard-button dashboard-button-secondary" type="button">Refresh files</button>
-                    </header>
-                    <div id="mergeNotice" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <div class="workflow-stage-grid">
-                        <section class="workflow-stage" aria-labelledby="merge-files-list-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">1</span>
-                                <div>
-                                    <h3 id="merge-files-list-title">Select PDFs</h3>
-                                    <p>Check the files to include in order.</p>
-                                </div>
-                            </div>
-                            <div id="mergeFilesContainer" class="merge-files-list" aria-live="polite">
-                                <div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading PDF files...</span></div>
-                            </div>
-                        </section>
 
-                        <section class="workflow-stage workflow-preview-workflow" aria-labelledby="merge-options-title">
-                            <div class="workflow-stage-heading">
-                                <span class="workflow-step-number" aria-hidden="true">2</span>
-                                <div>
-                                    <h3 id="merge-options-title">Merge options &amp; run</h3>
-                                    <p>Optional continuous numbering, watermarking, and security.</p>
-                                </div>
-                            </div>
-                            <form id="mergeOptionsForm">
-                                <label class="dashboard-field" for="mergeWatermarkInput">
-                                    <span>Watermark text <em>Optional</em></span>
-                                    <input id="mergeWatermarkInput" type="text" placeholder="e.g. MERGED or CONFIDENTIAL" maxlength="100">
-                                </label>
-                                <label class="dashboard-field" for="mergePasswordInput">
-                                    <span>Document password <em>Optional</em></span>
-                                    <input id="mergePasswordInput" type="password" placeholder="Protect merged document" maxlength="128">
-                                </label>
-                                <label class="dashboard-field" for="mergePageNumberFormat">
-                                    <span>Page numbering format <em>Optional</em></span>
-                                    <input id="mergePageNumberFormat" type="text" placeholder="Page {page} of {total}" maxlength="64">
-                                </label>
-                            </form>
-                            <p class="dashboard-help" style="margin-top: 0.5rem;">Advanced merge options (<code>compliance</code>, <code>ownerPassword</code>, <code>permissions</code>, <code>webhookUrl</code>) are supported via <code>POST /api/v1/merge</code> (<a href="/docs/api/merge/" target="_blank" rel="noopener">Merge API docs</a>).</p>
-                            <div class="workflow-primary-actions">
-                                <button id="submitMergeBtn" class="dashboard-button dashboard-button-primary" type="button" disabled>Merge PDFs</button>
-                            </div>
-                            <div id="mergeResult" class="dashboard-result" role="status" aria-live="polite" hidden></div>
-                        </section>
-                    </div>
-                </article>
-
-                <article class="workspace-panel quiet-section reusable-assets-panel" data-dashboard-view="sources">
-                    <header class="panel-header panel-header-compact"><button id="refreshSourcesBtn" class="dashboard-button dashboard-button-secondary" type="button">Refresh</button></header>
-                    <div id="sourcesStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <section class="reusable-assets-group" aria-labelledby="saved-templates-title"><header><div><h3 id="saved-templates-title">Templates</h3><p>Layouts with variable data.</p></div></header><div id="templatesManager" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading templates...</span></div></div></section>
-                    <section class="reusable-assets-group" aria-labelledby="saved-document-sources-title"><header><div><h3 id="saved-document-sources-title">Document sources</h3><p>HTML and Markdown inputs for repeat renders and batches.</p></div></header><div id="sourcesManager" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading saved sources...</span></div></div></section>
-                </article>
-
-                <article class="workspace-panel quiet-section files-panel" data-dashboard-view="files" aria-labelledby="dashboardPageTitle">
-                    <div id="filesManager" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading private files...</span></div></div>
-                    <div id="filesStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <div class="files-actions">
-                        <input id="packageUploadInput" type="file" accept=".zip,application/zip" hidden>
-                        <button id="packageUploadButton" class="dashboard-button dashboard-button-primary" type="button">Upload ZIP</button>
-                    </div>
-                </article>
-
-                <article class="workspace-panel quiet-section batches-panel" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle">
-                    <section class="batch-jobs" aria-labelledby="batch-jobs-title">
-                        <header class="batch-jobs-header">
-                            <h2 id="batch-jobs-title">Existing jobs</h2>
-                            <button id="refreshBatchesBtn" class="dashboard-button dashboard-button-secondary" type="button">Refresh jobs</button>
-                        </header>
-                        <div id="batchesManager" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading batch jobs...</span></div></div>
-                    </section>
-                    <div id="batchesStatus" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
-                    <details class="batch-composer" open>
-                        <summary><span>New batch</span><small>Select a saved source, provide item data, and submit.</small></summary>
-                        <div class="batch-composer-content">
-                            <div class="batch-field-row">
-                                <div class="custom-select batch-source-select" data-custom-select>
-                                    <span class="custom-select-label">Saved source</span>
-                                    <input id="batchSourceSelect" type="hidden" value="">
-                                    <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="batchSourceSelect-menu"><span class="custom-select-value">No saved sources</span></button>
-                                    <div id="batchSourceSelect-menu" class="custom-select-menu" role="listbox" hidden><button class="custom-select-option is-active" type="button" role="option" aria-selected="true" data-custom-select-option data-value="">No saved sources</button></div>
-                                </div>
-                                <p class="field-help batch-source-hint">Its document definition stays private; this batch provides only the item data.</p>
-                            </div>
-                            <div class="batch-data-block">
-                                <div class="batch-data-header">
-                                    <label class="batch-data-label" for="batchItemsInput">Item data JSON array <em>Required</em></label>
-                                    <input id="batchDataUpload" type="file" accept="application/json,.json" hidden>
-                                    <label for="batchDataUpload" class="dashboard-button dashboard-button-secondary" role="button" tabindex="0">Upload JSON file</label>
-                                </div>
-                                <textarea id="batchItemsInput" rows="6" spellcheck="false" aria-describedby="batch-items-help">[{"data":{"customer":{"name":"Ada"}}}]</textarea>
-                                <small id="batch-items-help" class="field-help">Provide 1–99 items matching the selected source. Uploading replaces the current JSON.</small>
-                            </div>
-                            <div class="batch-submit-bar">
-                                <div class="batch-submit-meta">
-                                    <label class="dashboard-checkbox-label" for="batchMergeOutput"><input type="checkbox" id="batchMergeOutput"><span>Merge batch items into a single unified PDF (<code>mergeOutput: true</code>)</span></label>
-                                    <p id="batchReview" class="batch-review-inline" role="status" aria-live="polite">Choose a saved source and add item data to review this batch.</p>
-                                </div>
-                                <button id="submitBatchBtn" class="dashboard-button dashboard-button-primary" type="button" disabled>Submit batch</button>
+                        <div id="urlWorkspace" hidden>
+                            <div id="urlStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                            <div class="ds-grid-2">
+                                <section class="panel" aria-labelledby="url-editor-title">
+                                    <div class="panel-h">
+                                        <h2 id="url-editor-title" class="panel-t"><i data-lucide="globe"></i> Enter a public URL</h2>
+                                    </div>
+                                    <div class="panel-b">
+                                        <form id="urlForm" class="ds-stack">
+                                            <div class="field">
+                                                <label for="urlInput">Page URL <em>Required</em></label>
+                                                <input id="urlInput" class="inp mono" type="url" placeholder="https://example.com" spellcheck="false" required>
+                                                <span class="help">Must start with http:// or https://.</span>
+                                            </div>
+                                            <details class="editor-secondary">
+                                                <summary class="t-label">Print options</summary>
+                                                <div class="ds-grid-2" style="margin-top:8px">
+                                                    <div class="field">
+                                                        <label for="urlFormatSelect">Page format</label>
+                                                        <select id="urlFormatSelect" class="inp">
+                                                            <option value="A4" selected>A4</option>
+                                                            <option value="Letter">Letter</option>
+                                                            <option value="Legal">Legal</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="field">
+                                                        <label for="urlMarginInput">Margin</label>
+                                                        <input id="urlMarginInput" class="inp mono" type="text" value="18mm" placeholder="18mm">
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </form>
+                                    </div>
+                                </section>
+                                <section class="panel" aria-labelledby="url-render-workflow-title">
+                                    <div class="panel-h">
+                                        <h2 id="url-render-workflow-title" class="panel-t"><i data-lucide="file-down"></i> Render PDF</h2>
+                                    </div>
+                                    <div class="panel-b ds-stack">
+                                        <p class="t-meta">Convert the public webpage to a downloadable PDF.</p>
+                                        <div class="ds-row">
+                                            <button id="renderUrlBtn" class="btn btn-pri" type="submit" form="urlForm">Render PDF</button>
+                                        </div>
+                                        <div id="urlRenderResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                    </div>
+                                </section>
                             </div>
                         </div>
-                    </details>
-                </article>
 
-                <article class="workspace-panel quiet-section logs-panel logs-panel-compact" data-dashboard-view="logs" aria-labelledby="dashboardPageTitle">
-                    <div class="logs-controls" aria-label="Request filters"><div class="custom-select" data-custom-select><span class="custom-select-label">Status</span><input id="logsStatusFilter" type="hidden" value="all"><button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="logsStatusFilter-menu"><span class="custom-select-value">All requests</span></button><div id="logsStatusFilter-menu" class="custom-select-menu" role="listbox" hidden><button class="custom-select-option is-active" type="button" role="option" aria-selected="true" data-custom-select-option data-value="all">All requests</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="success">Successful</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="error">Failed</button></div></div><div class="custom-select" data-custom-select><span class="custom-select-label">Sort</span><input id="logsSort" type="hidden" value="newest"><button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="logsSort-menu"><span class="custom-select-value">Newest first</span></button><div id="logsSort-menu" class="custom-select-menu" role="listbox" hidden><button class="custom-select-option is-active" type="button" role="option" aria-selected="true" data-custom-select-option data-value="newest">Newest first</button><button class="custom-select-option" type="button" role="option" aria-selected="false" data-custom-select-option data-value="oldest">Oldest first</button></div></div></div>
-                    <div id="logsList" class="logs-list logs-list-request" aria-live="polite"><div class="dashboard-loading-state empty-state"><span class="dashboard-spinner" aria-hidden="true"></span><span>Loading recent requests...</span></div></div>
-                    <nav id="logsPagination" class="logs-pagination" aria-label="Request log pages" hidden><button id="logsPreviousPage" class="dashboard-button dashboard-button-secondary" type="button">Previous</button><span id="logsPageStatus" aria-live="polite"></span><button id="logsNextPage" class="dashboard-button dashboard-button-secondary" type="button">Next</button></nav>
-                </article>
+                        <div id="documentWorkspace" hidden>
+                            <div id="documentJsonStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                            <input id="documentSourceTypeInput" type="hidden" value="html">
+                            <div class="ds-grid-2">
+                                <section class="panel" aria-labelledby="document-editor-title">
+                                    <div class="panel-h">
+                                        <h2 id="document-editor-title" class="panel-t"><i data-lucide="file-code"></i> Edit your source</h2>
+                                    </div>
+                                    <div class="panel-b ds-stack">
+                                        <p id="documentEditorDescription" class="t-meta">Provide the complete, versioned HTML/CSS JSON request.</p>
+                                        <div id="documentJsonField" class="field">
+                                            <label for="documentJsonInput">JSON payload</label>
+                                            <div class="ds-cm-host">
+                                                <textarea id="documentJsonInput" rows="20" spellcheck="false"></textarea>
+                                            </div>
+                                        </div>
+                                        <div id="documentMarkdownFields" class="ds-stack" hidden>
+                                            <div class="field">
+                                                <label for="documentMarkdownInput">Markdown source</label>
+                                                <div class="ds-cm-host">
+                                                    <textarea id="documentMarkdownInput" rows="12" spellcheck="false"></textarea>
+                                                </div>
+                                            </div>
+                                            <details class="editor-secondary">
+                                                <summary class="t-label">Data, CSS, and print settings</summary>
+                                                <div class="field" style="margin-top:8px">
+                                                    <label for="documentMarkdownSettingsInput">Data, CSS, and options JSON</label>
+                                                    <div class="ds-cm-host">
+                                                        <textarea id="documentMarkdownSettingsInput" rows="7" spellcheck="false"></textarea>
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </div>
+                                        <details id="renderOptionsDetails" class="editor-secondary">
+                                            <summary class="t-label">Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)</summary>
+                                            <div class="ds-stack" style="margin-top:8px">
+                                                <div class="field">
+                                                    <label for="optionWatermarkText">Watermark text</label>
+                                                    <input id="optionWatermarkText" class="inp" type="text" placeholder="e.g. DRAFT or CONFIDENTIAL" maxlength="100">
+                                                </div>
+                                                <div class="field">
+                                                    <label for="optionPassword">Password protection</label>
+                                                    <input id="optionPassword" class="inp" type="password" placeholder="Protect document with password" maxlength="128">
+                                                </div>
+                                                <div class="field">
+                                                    <label for="optionPageNumberFormat">Page numbering format</label>
+                                                    <input id="optionPageNumberFormat" class="inp mono" type="text" placeholder="e.g. Page {page} of {total}" maxlength="64">
+                                                </div>
+                                                <div class="field">
+                                                    <label for="optionComplianceProfile">Compliance profile</label>
+                                                    <select id="optionComplianceProfile" class="inp">
+                                                        <option value="">None (standard PDF)</option>
+                                                        <option value="pdfa-1b">PDF/A-1b</option>
+                                                        <option value="pdfa-2b">PDF/A-2b</option>
+                                                        <option value="pdfa-3b">PDF/A-3b</option>
+                                                        <option value="pdfua-1">PDF/UA-1 (Accessible)</option>
+                                                    </select>
+                                                </div>
+                                                <label class="check" for="optionZeroRetention">
+                                                    <input id="optionZeroRetention" class="cb" type="checkbox">
+                                                    <span>Zero-retention mode (skip S3 storage; return inline)</span>
+                                                </label>
+                                                <p class="t-meta">Factur-X / ZUGFeRD XML (<code>options.compliance.invoiceXml</code>), <code>options.waitFor</code>, <code>ownerPassword</code>, <code>permissions</code>, and <code>webhookUrl</code> are supported in the JSON editor above (<a class="link" href="/docs/api/compliance/" target="_blank" rel="noopener">Compliance docs</a> · <a class="link" href="/docs/api/render/" target="_blank" rel="noopener">Render options</a>).</p>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </section>
 
-                </section>
+                                <section class="panel" aria-labelledby="document-preview-workflow-title">
+                                    <div class="panel-h">
+                                        <h2 id="document-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
+                                    </div>
+                                    <div class="panel-b ds-stack">
+                                        <details id="documentPreviewDetails" open>
+                                            <summary class="t-label">Bound values · network disabled</summary>
+                                            <div class="ds-preview-stage" style="margin-top:8px">
+                                                <iframe id="documentJsonPreview" class="ds-preview-frame" title="Document preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                            </div>
+                                        </details>
+                                        <div class="ds-row">
+                                            <button id="previewDocumentJsonBtn" class="btn" type="button">Preview</button>
+                                            <button id="renderDocumentJsonBtn" class="btn btn-pri" type="button">Render PDF</button>
+                                            <button class="btn" type="button" popovertarget="docMoreActionsMenu">More actions <i data-lucide="chevron-down"></i></button>
+                                            <div id="docMoreActionsMenu" class="menu" popover>
+                                                <button id="saveDocumentSourceBtn" type="button">Save source</button>
+                                                <button id="resetDocumentJsonBtn" type="button">Load sample</button>
+                                            </div>
+                                        </div>
+                                        <div id="documentJsonResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- MERGE PDFs -->
+                    <article class="ds-stack" data-dashboard-view="merge" aria-labelledby="dashboardPageTitle" hidden>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <h2 class="panel-t"><i data-lucide="copy-plus"></i> Concatenate PDF documents</h2>
+                                <div class="spacer"></div>
+                                <button id="refreshMergeFilesBtn" class="btn btn-sm" type="button">Refresh files</button>
+                            </div>
+                            <div class="panel-b">
+                                <p class="t-meta">Select two or more rendered PDFs from your private files to concatenate into a unified document.</p>
+                            </div>
+                        </section>
+                        <div id="mergeNotice" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div class="ds-grid-2">
+                            <section class="panel" aria-labelledby="merge-files-list-title">
+                                <div class="panel-h">
+                                    <h3 id="merge-files-list-title" class="panel-t">Select PDFs</h3>
+                                </div>
+                                <div id="mergeFilesContainer" class="panel-b" aria-live="polite">
+                                    <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading PDF files...</span></div>
+                                </div>
+                            </section>
+
+                            <section class="panel" aria-labelledby="merge-options-title">
+                                <div class="panel-h">
+                                    <h3 id="merge-options-title" class="panel-t">Merge options &amp; run</h3>
+                                </div>
+                                <div class="panel-b ds-stack">
+                                    <form id="mergeOptionsForm" class="ds-stack">
+                                        <div class="field">
+                                            <label for="mergeWatermarkInput">Watermark text <em>Optional</em></label>
+                                            <input id="mergeWatermarkInput" class="inp" type="text" placeholder="e.g. MERGED or CONFIDENTIAL" maxlength="100">
+                                        </div>
+                                        <div class="field">
+                                            <label for="mergePasswordInput">Document password <em>Optional</em></label>
+                                            <input id="mergePasswordInput" class="inp" type="password" placeholder="Protect merged document" maxlength="128">
+                                        </div>
+                                        <div class="field">
+                                            <label for="mergePageNumberFormat">Page numbering format <em>Optional</em></label>
+                                            <input id="mergePageNumberFormat" class="inp mono" type="text" placeholder="Page {page} of {total}" maxlength="64">
+                                        </div>
+                                    </form>
+                                    <p class="t-meta">Advanced merge options (<code>compliance</code>, <code>ownerPassword</code>, <code>permissions</code>, <code>webhookUrl</code>) are supported via <code>POST /api/v1/merge</code> (<a class="link" href="/docs/api/merge/" target="_blank" rel="noopener">Merge API docs</a>).</p>
+                                    <div class="ds-row">
+                                        <button id="submitMergeBtn" class="btn btn-pri" type="button" disabled>Merge PDFs</button>
+                                    </div>
+                                    <div id="mergeResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                </div>
+                            </section>
+                        </div>
+                    </article>
+
+                    <!-- SAVED SOURCES -->
+                    <article class="ds-stack" data-dashboard-view="sources" hidden>
+                        <div class="ds-row">
+                            <div class="spacer"></div>
+                            <button id="refreshSourcesBtn" class="btn btn-sm" type="button">Refresh</button>
+                        </div>
+                        <div id="sourcesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <section class="tbl-shell" aria-labelledby="saved-templates-title">
+                            <div class="toolbar">
+                                <h2 id="saved-templates-title" class="panel-t">Templates</h2>
+                                <div class="spacer"></div>
+                                <span class="t-meta">Layouts with variable data.</span>
+                            </div>
+                            <div id="templatesManager" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading templates...</span></div>
+                            </div>
+                        </section>
+                        <section class="tbl-shell" aria-labelledby="saved-document-sources-title">
+                            <div class="toolbar">
+                                <h2 id="saved-document-sources-title" class="panel-t">Document sources</h2>
+                                <div class="spacer"></div>
+                                <span class="t-meta">HTML and Markdown inputs for repeat renders and batches.</span>
+                            </div>
+                            <div id="sourcesManager" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading saved sources...</span></div>
+                            </div>
+                        </section>
+                    </article>
+
+                    <!-- FILES -->
+                    <article class="ds-stack" data-dashboard-view="files" aria-labelledby="dashboardPageTitle" hidden>
+                        <section class="tbl-shell">
+                            <div class="toolbar">
+                                <h2 class="panel-t">Private files</h2>
+                                <div class="spacer"></div>
+                                <input id="packageUploadInput" type="file" accept=".zip,application/zip" hidden>
+                                <button id="packageUploadButton" class="btn btn-pri btn-sm" type="button">Upload ZIP</button>
+                            </div>
+                            <div id="filesManager" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading private files...</span></div>
+                            </div>
+                        </section>
+                        <div id="filesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                    </article>
+
+                    <!-- BATCHES -->
+                    <article class="ds-stack" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle" hidden>
+                        <section class="tbl-shell" aria-labelledby="batch-jobs-title">
+                            <div class="toolbar">
+                                <h2 id="batch-jobs-title" class="panel-t">Existing jobs</h2>
+                                <div class="spacer"></div>
+                                <button id="refreshBatchesBtn" class="btn btn-sm" type="button">Refresh jobs</button>
+                            </div>
+                            <div id="batchesManager" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading batch jobs...</span></div>
+                            </div>
+                        </section>
+                        <div id="batchesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <h2 class="panel-t"><i data-lucide="layers"></i> New batch</h2>
+                                <div class="spacer"></div>
+                                <span class="t-meta">Select a saved source, provide item data, and submit.</span>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <div class="field">
+                                    <label for="batchSourceSelect">Saved source</label>
+                                    <select id="batchSourceSelect" class="inp">
+                                        <option value="">No saved sources</option>
+                                    </select>
+                                    <span class="help">Its document definition stays private; this batch provides only the item data.</span>
+                                </div>
+                                <div class="field">
+                                    <div class="ds-row">
+                                        <label for="batchItemsInput">Item data JSON array <em>Required</em></label>
+                                        <div class="spacer"></div>
+                                        <input id="batchDataUpload" type="file" accept="application/json,.json" hidden>
+                                        <label for="batchDataUpload" class="btn btn-sm" role="button" tabindex="0">Upload JSON file</label>
+                                    </div>
+                                    <textarea id="batchItemsInput" class="inp mono" rows="6" spellcheck="false" aria-describedby="batch-items-help">[{"data":{"customer":{"name":"Ada"}}}]</textarea>
+                                    <span id="batch-items-help" class="help">Provide 1–99 items matching the selected source. Uploading replaces the current JSON.</span>
+                                </div>
+                                <div class="ds-row">
+                                    <label class="check" for="batchMergeOutput">
+                                        <input type="checkbox" class="cb" id="batchMergeOutput">
+                                        <span>Merge batch items into a single unified PDF (<code>mergeOutput: true</code>)</span>
+                                    </label>
+                                    <div class="spacer"></div>
+                                    <button id="submitBatchBtn" class="btn btn-pri" type="button" disabled>Submit batch</button>
+                                </div>
+                                <p id="batchReview" class="t-meta" role="status" aria-live="polite">Choose a saved source and add item data to review this batch.</p>
+                            </div>
+                        </section>
+                    </article>
+
+                    <!-- LOGS -->
+                    <article class="ds-stack" data-dashboard-view="logs" aria-labelledby="dashboardPageTitle" hidden>
+                        <section class="tbl-shell">
+                            <div class="toolbar" aria-label="Request filters">
+                                <h2 class="panel-t">Request logs</h2>
+                                <div class="spacer"></div>
+                                <select id="logsStatusFilter" class="inp inp-sm" aria-label="Filter by status">
+                                    <option value="all" selected>All requests</option>
+                                    <option value="success">Successful</option>
+                                    <option value="error">Failed</option>
+                                </select>
+                                <select id="logsSort" class="inp inp-sm" aria-label="Sort order">
+                                    <option value="newest" selected>Newest first</option>
+                                    <option value="oldest">Oldest first</option>
+                                </select>
+                            </div>
+                            <div id="logsList" class="panel-b" aria-live="polite">
+                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent requests...</span></div>
+                            </div>
+                            <nav id="logsPagination" class="tbl-foot" aria-label="Request log pages" hidden>
+                                <span id="logsPageStatus" class="mono" aria-live="polite"></span>
+                                <div class="spacer"></div>
+                                <div class="pg">
+                                    <button id="logsPreviousPage" class="btn btn-sm" type="button">Previous</button>
+                                    <button id="logsNextPage" class="btn btn-sm" type="button">Next</button>
+                                </div>
+                            </nav>
+                        </section>
+                    </article>
+
+                    <!-- SETTINGS -->
+                    <article class="ds-stack" data-dashboard-view="settings" hidden>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <h2 class="panel-t"><i data-lucide="sun"></i> Color Scheme</h2>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <p class="t-meta">Switch between dark and light interface themes. Saved locally.</p>
+                                <div id="settingsSchemeSeg" class="seg" data-seg role="group" aria-label="Color scheme">
+                                    <button type="button" value="dark" aria-pressed="true">Dark</button>
+                                    <button type="button" value="light" aria-pressed="false">Light</button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="panel">
+                            <div class="panel-h">
+                                <h2 class="panel-t"><i data-lucide="palette"></i> Visual Preset</h2>
+                            </div>
+                            <div class="panel-b ds-stack">
+                                <p class="t-meta">Select an accent and surface tint preset.</p>
+                                <div id="settingsPresetGrid" class="ds-preset-grid"></div>
+                            </div>
+                        </section>
+                    </article>
                 </div>
             </main>
-        </div>
 
-        <footer class="dashboard-footer">
-            <div class="dashboard-footer-inner">
-                <div class="footer-top">
-                    <div class="footer-brand-section">
-                        <div class="footer-brand">
-                            <span class="dashboard-brand-icon" aria-hidden="true"></span>
-                            <span class="dashboard-brand-title">RenderPDF</span>
-                        </div>
-                        <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</p>
-                    <p class="footer-address">Chernivtsi, Ukraine</p>
-                        <p class="footer-contact">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
-                    </div>
-                    <div class="footer-links-grid">
-                        <div class="footer-col">
-                            <span class="footer-col-title">Developer</span>
-                            <nav aria-label="Developer navigation">
-                                <a href="/docs/api/">Documentation</a>
-                                <a href="/app/?view=overview" data-dashboard-view-link="overview">Dashboard</a>
-                                <a href="/app/?view=billing" data-dashboard-view-link="billing">Billing</a>
-                                <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
-                            </nav>
-                        </div>
-                        <div class="footer-col">
-                            <span class="footer-col-title">Legal &amp; Compliance</span>
-                            <nav aria-label="Legal navigation">
-                                <a href="/terms/">Terms of Service</a>
-                                <a href="/privacy/">Privacy Policy</a>
-                                <a href="/refund/">Refund Policy</a>
-                                <a href="/cancellation/">Cancellation</a>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-                <div class="footer-bottom">
-                    <p>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</p>
-                </div>
-            </div>
-        </footer>
+            <footer class="statusbar">
+                <span><span class="dot ok pulse"></span> READY</span>
+                <span class="hide-sm t-meta">RenderPDF · <a class="link" href="/terms/">Terms</a> · <a class="link" href="/privacy/">Privacy</a> · <a class="link" href="mailto:support@renderpdf.vberkoz.com">Support</a></span>
+                <span class="spacer"></span>
+                <span class="hide-sm" data-sb-vp></span>
+                <span data-sb-scheme></span>
+                <span data-sb-clock></span>
+            </footer>
+        </div>
     </div>
 
-    <dialog id="dashboardTextDialog" class="dashboard-dialog" aria-labelledby="dashboardDialogTitle">
-        <form id="dashboardTextDialogForm" class="dashboard-dialog-card" novalidate>
-            <div class="dashboard-dialog-heading">
-                <p id="dashboardDialogKicker" class="panel-kicker">Saved source</p>
-                <h2 id="dashboardDialogTitle">Name this source</h2>
-                <p id="dashboardDialogDescription">Choose a name you will recognize when selecting it for a batch.</p>
+    <dialog id="dashboardTextDialog" class="modal modal-sm" closedby="any" aria-labelledby="dashboardDialogTitle">
+        <form id="dashboardTextDialogForm" novalidate>
+            <div class="dlg-h">
+                <div>
+                    <span id="dashboardDialogKicker" class="t-label t-dim">Saved source</span>
+                    <h2 id="dashboardDialogTitle" class="dlg-t">Name this source</h2>
+                </div>
+                <div class="spacer"></div>
+                <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
             </div>
-            <label id="dashboardDialogField" class="dashboard-field" for="dashboardDialogInput">
-                <span id="dashboardDialogLabel">Source name</span>
-                <input id="dashboardDialogInput" type="text" maxlength="120" autocomplete="off" required>
-            </label>
-            <div class="dashboard-dialog-actions">
-                <button id="dashboardDialogCancel" class="dashboard-button dashboard-button-secondary" type="button">Cancel</button>
-                <button id="dashboardDialogConfirm" class="dashboard-button dashboard-button-secondary" type="submit">Save source</button>
+            <div class="dlg-b ds-stack">
+                <p id="dashboardDialogDescription" class="t-meta">Choose a name you will recognize when selecting it for a batch.</p>
+                <div id="dashboardDialogField" class="field">
+                    <label id="dashboardDialogLabel" for="dashboardDialogInput">Source name</label>
+                    <input id="dashboardDialogInput" class="inp" type="text" maxlength="120" autocomplete="off" required>
+                </div>
+            </div>
+            <div class="dlg-f">
+                <button id="dashboardDialogCancel" class="btn" type="button" data-close>Cancel</button>
+                <button id="dashboardDialogConfirm" class="btn btn-pri" type="submit">Save source</button>
             </div>
         </form>
     </dialog>
 
-    <dialog id="billingPlanDialog" class="dashboard-dialog" aria-labelledby="billingPlanDialogTitle">
-        <div class="dashboard-dialog-card billing-plan-dialog">
-            <div class="dashboard-dialog-heading">
-                <p class="panel-kicker">Upgrade plan</p>
-                <h2 id="billingPlanDialogTitle">Choose the capacity you need</h2>
-                <p>Changes are prorated today. All plans include private PDF storage and API-key access.</p>
+    <dialog id="billingPlanDialog" class="modal" closedby="any" aria-labelledby="billingPlanDialogTitle">
+        <div class="dlg-h">
+            <div>
+                <span class="t-label t-dim">Upgrade plan</span>
+                <h2 id="billingPlanDialogTitle" class="dlg-t">Choose the capacity you need</h2>
             </div>
-            <div class="plan-billing-switch-wrap">
-                <div class="pricing-billing-toggle" role="group" aria-label="Billing interval">
-                    <button type="button" class="dashboard-interval-btn is-active" data-dialog-interval="monthly" aria-pressed="true">Billed monthly</button>
-                    <button type="button" class="dashboard-interval-btn" data-dialog-interval="annual" aria-pressed="false">
-                        <span>Billed annually</span>
-                        <span class="pricing-save-badge">2 months free</span>
-                    </button>
+            <div class="spacer"></div>
+            <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b ds-stack">
+            <p class="t-meta">Changes are prorated today. All plans include private PDF storage and API-key access.</p>
+            <div class="seg" data-seg role="group" aria-label="Billing interval">
+                <button type="button" data-dialog-interval="monthly" aria-pressed="true">Billed monthly</button>
+                <button type="button" data-dialog-interval="annual" aria-pressed="false">Billed annually (2 months free)</button>
+            </div>
+            <div class="ds-grid-2" id="monthlyPlanOptions">
+                <button class="tile" data-interactive type="button" data-plan="starter" aria-label="Choose Starter, 5,000 PDFs per month for $19 USD per month">
+                    <div class="tile-k">Starter</div>
+                    <div class="tile-v">$19 <small>USD / mo</small></div>
+                    <div class="tile-f"><span class="t-meta">5,000 PDFs / month</span></div>
+                </button>
+                <button class="tile" data-interactive type="button" data-plan="pro" aria-label="Choose Professional, 20,000 PDFs per month for $49 USD per month">
+                    <div class="tile-k">Professional</div>
+                    <div class="tile-v">$49 <small>USD / mo</small></div>
+                    <div class="tile-f"><span class="t-meta">20,000 PDFs / month</span></div>
+                </button>
+            </div>
+            <div class="ds-grid-2" id="annualPlanOptions" hidden>
+                <button class="tile" data-interactive type="button" data-plan="starter_annual" aria-label="Choose Starter Annual, 5,000 PDFs per month for $190 USD per year (saves $38)">
+                    <div class="tile-k">Starter Annual</div>
+                    <div class="tile-v">$190 <small>USD / yr</small></div>
+                    <div class="tile-f"><span class="t-meta">5,000 PDFs/mo (saves $38/yr)</span></div>
+                </button>
+                <button class="tile" data-interactive type="button" data-plan="pro_annual" aria-label="Choose Professional Annual, 20,000 PDFs per month for $490 USD per year (saves $98)">
+                    <div class="tile-k">Professional Annual</div>
+                    <div class="tile-v">$490 <small>USD / yr</small></div>
+                    <div class="tile-f"><span class="t-meta">20,000 PDFs/mo (saves $98/yr)</span></div>
+                </button>
+            </div>
+            <div class="panel">
+                <div class="panel-b ds-row">
+                    <div class="ds-stack" style="gap:2px">
+                        <strong class="t-h2">Need a one-time capacity boost?</strong>
+                        <span class="t-meta">Add 1,000 PDFs to this month’s allowance anytime without changing plans.</span>
+                    </div>
+                    <div class="spacer"></div>
+                    <button id="dialogBuyOverageBtn" class="btn btn-sm" type="button">Buy 1,000 PDFs — $5 USD</button>
                 </div>
             </div>
-            <div class="plan-options" id="monthlyPlanOptions">
-                <button class="plan-option" type="button" data-plan="starter" aria-label="Choose Starter, 5,000 PDFs per month for $19 USD per month">
-                    <span class="plan-option-copy"><strong>Starter</strong><span>5,000 PDFs per month · Billed monthly</span></span>
-                    <span class="plan-option-price"><strong>$19 USD</strong><span>/ month</span></span>
-                </button>
-                <button class="plan-option" type="button" data-plan="pro" aria-label="Choose Professional, 20,000 PDFs per month for $49 USD per month">
-                    <span class="plan-option-copy"><strong>Professional</strong><span>20,000 PDFs per month · Billed monthly</span></span>
-                    <span class="plan-option-price"><strong>$49 USD</strong><span>/ month</span></span>
-                </button>
-            </div>
-            <div class="plan-options" id="annualPlanOptions" hidden>
-                <button class="plan-option" type="button" data-plan="starter_annual" aria-label="Choose Starter Annual, 5,000 PDFs per month for $190 USD per year (saves $38)">
-                    <span class="plan-option-copy"><strong>Starter Annual</strong><span>5,000 PDFs per month · Billed annually (saves $38/yr)</span></span>
-                    <span class="plan-option-price"><strong>$190 USD</strong><span>/ year</span></span>
-                </button>
-                <button class="plan-option" type="button" data-plan="pro_annual" aria-label="Choose Professional Annual, 20,000 PDFs per month for $490 USD per year (saves $98)">
-                    <span class="plan-option-copy"><strong>Professional Annual</strong><span>20,000 PDFs per month · Billed annually (saves $98/yr)</span></span>
-                    <span class="plan-option-price"><strong>$490 USD</strong><span>/ year</span></span>
-                </button>
-            </div>
-            <div class="plan-overage-card">
-                <div class="plan-option-copy">
-                    <strong>Need a one-time capacity boost?</strong>
-                    <span>Add 1,000 PDFs to this month’s allowance anytime without changing subscription plans.</span>
-                </div>
-                <button id="dialogBuyOverageBtn" class="dashboard-button dashboard-button-secondary" type="button">Buy 1,000 PDFs — $5 USD</button>
-            </div>
-            <p class="field-help billing-dialog-note">Subscriptions renew monthly or annually in $ USD and can be cancelled self-serve anytime. Covered by our <a href="/refund/" target="_blank" rel="noopener noreferrer">14-day refund policy</a>.</p>
-            <div class="dashboard-dialog-actions"><button id="billingPlanDialogClose" class="dashboard-button dashboard-button-secondary" type="button">Close</button></div>
+            <p class="t-meta">Subscriptions renew monthly or annually in $ USD and can be cancelled self-serve anytime. Covered by our <a class="link" href="/refund/" target="_blank" rel="noopener noreferrer">14-day refund policy</a>.</p>
+        </div>
+        <div class="dlg-f">
+            <button id="billingPlanDialogClose" class="btn" type="button" data-close>Close</button>
         </div>
     </dialog>
 
-    <dialog id="quickstartDialog" class="dashboard-dialog" aria-labelledby="quickstartDialogTitle">
-        <div class="dashboard-dialog-card quickstart-dialog">
-            <div class="dashboard-dialog-heading">
-                <p class="panel-kicker">Developer quickstart</p>
-                <h2 id="quickstartDialogTitle">Start rendering PDFs</h2>
-                <p id="quickstartDialogDescription">Send your first PDF request using your live API key pre-filled below.</p>
+    <dialog id="quickstartDialog" class="modal modal-lg" closedby="any" aria-labelledby="quickstartDialogTitle">
+        <div class="dlg-h">
+            <div>
+                <span class="t-label t-dim">Developer quickstart</span>
+                <h2 id="quickstartDialogTitle" class="dlg-t">Start rendering PDFs</h2>
             </div>
-
-            <div class="quickstart-key-banner">
-                <div class="quickstart-key-info">
-                    <span class="quickstart-key-label">Active API Key</span>
-                    <code id="quickstartKeyValue" class="quickstart-key-value">YOUR_API_KEY</code>
-                </div>
-                <button id="quickstartCopyKeyBtn" class="dashboard-button dashboard-button-secondary" type="button">Copy Key</button>
-            </div>
-
-            <div class="quickstart-tabs-container">
-                <div class="quickstart-tablist" role="tablist" aria-label="Code snippet languages">
-                    <button id="quickstartTabCurl" class="quickstart-tab is-active" role="tab" type="button" aria-selected="true" aria-controls="quickstartPanelCurl" tabindex="0">cURL</button>
-                    <button id="quickstartTabNode" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelNode" tabindex="-1">Node.js</button>
-                    <button id="quickstartTabPython" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelPython" tabindex="-1">Python</button>
-                    <button id="quickstartTabGo" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelGo" tabindex="-1">Go</button>
-                    <button id="quickstartTabAi" class="quickstart-tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelAi" tabindex="-1">AI Agent</button>
-                </div>
-
-                <div id="quickstartPanelCurl" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabCurl" tabindex="0">
-                    <div class="quickstart-code-header">
-                        <span class="quickstart-lang-badge">cURL / bash</span>
-                        <button id="quickstartCopyCurlBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
-                    </div>
-                    <pre class="quickstart-pre"><code id="quickstartCodeCurl" class="quickstart-code"></code></pre>
-                </div>
-
-                <div id="quickstartPanelNode" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabNode" tabindex="0" hidden>
-                    <div class="quickstart-code-header">
-                        <span class="quickstart-lang-badge">Node.js 18+ (Fetch)</span>
-                        <button id="quickstartCopyNodeBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
-                    </div>
-                    <pre class="quickstart-pre"><code id="quickstartCodeNode" class="quickstart-code"></code></pre>
-                </div>
-
-                <div id="quickstartPanelPython" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabPython" tabindex="0" hidden>
-                    <div class="quickstart-code-header">
-                        <span class="quickstart-lang-badge">Python 3 (Requests)</span>
-                        <button id="quickstartCopyPythonBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
-                    </div>
-                    <pre class="quickstart-pre"><code id="quickstartCodePython" class="quickstart-code"></code></pre>
-                </div>
-
-                <div id="quickstartPanelGo" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabGo" tabindex="0" hidden>
-                    <div class="quickstart-code-header">
-                        <span class="quickstart-lang-badge">Go (net/http)</span>
-                        <button id="quickstartCopyGoBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
-                    </div>
-                    <pre class="quickstart-pre"><code id="quickstartCodeGo" class="quickstart-code"></code></pre>
-                </div>
-
-                <div id="quickstartPanelAi" class="quickstart-tabpanel" role="tabpanel" aria-labelledby="quickstartTabAi" tabindex="0" hidden>
-                    <div class="quickstart-code-header">
-                        <span class="quickstart-lang-badge">AI Agent Prompt</span>
-                        <button id="quickstartCopyAiBtn" class="dashboard-button dashboard-button-secondary quickstart-copy-btn" type="button"><svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Code</button>
-                    </div>
-                    <pre class="quickstart-pre"><code id="quickstartCodeAi" class="quickstart-code"></code></pre>
+            <div class="spacer"></div>
+            <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b ds-stack">
+            <p id="quickstartDialogDescription" class="t-meta">Send your first PDF request using your live API key pre-filled below.</p>
+            <div class="panel">
+                <div class="panel-b ds-row">
+                    <span class="t-label t-dim">Active API Key</span>
+                    <code id="quickstartKeyValue" class="mono">YOUR_API_KEY</code>
+                    <div class="spacer"></div>
+                    <button id="quickstartCopyKeyBtn" class="btn btn-sm" type="button">Copy Key</button>
                 </div>
             </div>
-
-            <div class="quickstart-dialog-footer">
-                <a class="quickstart-docs-link" href="/docs/api/" target="_blank" rel="noopener noreferrer">Explore full API documentation <svg class="lucide lucide-arrow-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-                <button id="quickstartDialogClose" class="dashboard-button dashboard-button-primary" type="button">Done</button>
+            <div class="tabs" role="tablist" aria-label="Code snippet languages">
+                <button id="quickstartTabCurl" class="tab" role="tab" type="button" aria-selected="true" aria-controls="quickstartPanelCurl" tabindex="0">cURL</button>
+                <button id="quickstartTabNode" class="tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelNode" tabindex="-1">Node.js</button>
+                <button id="quickstartTabPython" class="tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelPython" tabindex="-1">Python</button>
+                <button id="quickstartTabGo" class="tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelGo" tabindex="-1">Go</button>
+                <button id="quickstartTabAi" class="tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelAi" tabindex="-1">AI Agent</button>
             </div>
+            <div id="quickstartPanelCurl" role="tabpanel" aria-labelledby="quickstartTabCurl" tabindex="0">
+                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">cURL / bash</span><div class="spacer"></div><button id="quickstartCopyCurlBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <pre class="code"><code id="quickstartCodeCurl"></code></pre>
+            </div>
+            <div id="quickstartPanelNode" role="tabpanel" aria-labelledby="quickstartTabNode" tabindex="0" hidden>
+                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Node.js 18+ (Fetch)</span><div class="spacer"></div><button id="quickstartCopyNodeBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <pre class="code"><code id="quickstartCodeNode"></code></pre>
+            </div>
+            <div id="quickstartPanelPython" role="tabpanel" aria-labelledby="quickstartTabPython" tabindex="0" hidden>
+                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Python 3 (Requests)</span><div class="spacer"></div><button id="quickstartCopyPythonBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <pre class="code"><code id="quickstartCodePython"></code></pre>
+            </div>
+            <div id="quickstartPanelGo" role="tabpanel" aria-labelledby="quickstartTabGo" tabindex="0" hidden>
+                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Go (net/http)</span><div class="spacer"></div><button id="quickstartCopyGoBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <pre class="code"><code id="quickstartCodeGo"></code></pre>
+            </div>
+            <div id="quickstartPanelAi" role="tabpanel" aria-labelledby="quickstartTabAi" tabindex="0" hidden>
+                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">AI Agent Prompt</span><div class="spacer"></div><button id="quickstartCopyAiBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <pre class="code"><code id="quickstartCodeAi"></code></pre>
+            </div>
+        </div>
+        <div class="dlg-f">
+            <a class="link" href="/docs/api/" target="_blank" rel="noopener noreferrer">Explore full API documentation <i data-lucide="arrow-right"></i></a>
+            <div class="spacer"></div>
+            <button id="quickstartDialogClose" class="btn btn-pri" type="button" data-close>Done</button>
         </div>
     </dialog>
 
     <script src="/vendor/codemirror.bundle.js" defer></script>
     <script src="/vendor/marked.min.js" defer></script>
-
     <script src="template-client.js" defer></script>
-    <script src="custom-select.js" defer></script>
     <script src="features/dialog.js" defer></script>
     <script src="features/table.js" defer></script>
     <script src="features/router.js" defer></script>
@@ -791,7 +871,6 @@
     <script src="features/assets.js" defer></script>
     <script src="features/merge.js" defer></script>
     <script src="app.js" defer></script>
-    <link rel="stylesheet" href="chat-widget.css?v=5">
-    <script src="chat-widget.js?v=5" defer></script>
+    <script src="chat-widget.js?v=6" defer></script>
 </body>
 </html>

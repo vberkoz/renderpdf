@@ -1,41 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ds-doc" data-preset="violet">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ds-scheme')||'dark';}catch(e){}</script>
+    <script>(function(){try{var s=localStorage.getItem('ds-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}var p=localStorage.getItem('ds-preset');if(p)document.documentElement.dataset.preset=p;}catch(e){}})();</script>
     <meta name="description" content="Manage rendered PDFs, uploaded packages, and obtain private signed download URLs.">
     <title>Files and Private Downloads | RenderPDF API</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="/styles/base.css" rel="stylesheet">
-    <link href="/styles/docs.css" rel="stylesheet">
-    <script src="/theme.js" defer></script>
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="/styles/app-overrides.css">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
 <body data-enhance-code-snippets>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="shell">
-        <header class="topbar">
+    <header class="site-header">
+        <div class="header-inner">
             <a class="brand" href="/" aria-label="RenderPDF home">
-                <span class="brand-mark" aria-hidden="true"></span>
-                <span>RenderPDF</span>
+                <span class="rail-logo" aria-hidden="true">RP</span>
+                <span class="brand-t">RENDER<span>PDF</span></span>
             </a>
-            <nav id="docs-primary-navigation" class="topnav" data-carbon-header-nav aria-label="Primary navigation">
-                <a href="/">Home</a>
-                <a href="/#pricing">Pricing</a>
-                <a href="/docs/api/" aria-current="page">API docs</a>
-                <a href="/app/">Dashboard</a>
-                <a href="https://github.com/vberkoz/renderpdf">GitHub</a>
+            <div class="spacer"></div>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                    <i data-lucide="menu"></i>
+                    <span>Menu</span>
+                </button>
+                <ul class="site-menu">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/docs/api/" aria-current="page">API docs</a></li>
+                    <li><a href="/app/">Dashboard</a></li>
+                    <li><a href="https://github.com/vberkoz/renderpdf">GitHub</a></li>
+                </ul>
             </nav>
-            <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme"><svg class="lucide when-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="lucide when-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-        </header>
+            <button type="button" class="btn btn-ghost btn-ic" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                <i data-lucide="sun" class="when-dark"></i>
+                <i data-lucide="moon" class="when-light"></i>
+            </button>
+        </div>
+    </header>
 
-        <main id="main-content" tabindex="-1">
-            <div class="docs-layout">
-                <aside class="sidebar">
+        <main id="main-content" tabindex="-1" class="ds-public-wrap">
+            <div class="ds-docs-grid">
+                <aside class="panel panel-b ds-docs-nav">
                     <p class="sidebar-title">Documentation</p>
                     <nav aria-label="Documentation sections">
                         <details class="sidebar-group">
@@ -152,5 +165,20 @@
 
     <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
     <script src="/docs.js"></script>
+    <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
+        <div class="dlg-h">
+            <span class="dlg-t">RENDERPDF</span>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close navigation"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b">
+            <nav class="mob-nav" aria-label="Mobile navigation">
+                <a class="nav-i" href="/" data-close><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/#pricing" data-close><i data-lucide="credit-card"></i><span class="nav-t">Pricing</span></a>
+                <a class="nav-i" href="/docs/api/" data-close><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+                <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+            </nav>
+        </div>
+    </dialog>
 </body>
 </html>

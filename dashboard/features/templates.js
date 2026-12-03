@@ -312,8 +312,10 @@
     if (typeEl) typeEl.value = 'custom';
     setTemplateEditorValue('templateHtmlInput', '');
     setTemplateEditorValue('templateVariablesInput', '{}');
-    if (typeof window !== 'undefined') {
-      window.customSelect?.setValue('templatePickerInput', 'new');
+    const pickerEl = document.getElementById('templatePickerInput');
+    if (pickerEl) {
+      pickerEl.value = 'new';
+      pickerEl.dispatchEvent(new Event('change', { bubbles: true }));
     }
     previewTemplateHTML('');
   }
@@ -325,8 +327,12 @@
     if (nameEl) nameEl.value = template.name || '';
     const typeEl = document.getElementById('templateTypeInput');
     if (typeEl) typeEl.value = template.type || 'custom';
-    if (pickerValue && typeof window !== 'undefined') {
-      window.customSelect?.setValue('templatePickerInput', pickerValue);
+    if (pickerValue) {
+      const pickerEl = document.getElementById('templatePickerInput');
+      if (pickerEl) {
+        pickerEl.value = pickerValue;
+        pickerEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
     setTemplateEditorValue('templateHtmlInput', template.html || '');
     setTemplateEditorValue(

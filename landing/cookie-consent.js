@@ -66,40 +66,30 @@
 
     const aside = document.createElement('aside');
     aside.id = 'renderpdfCookieConsent';
-    aside.className = 'cookie-consent-banner';
+    aside.className = 'panel ds-cookie-banner';
     aside.setAttribute('role', 'dialog');
     aside.setAttribute('aria-modal', 'false');
     aside.setAttribute('aria-labelledby', 'cookieConsentTitle');
     aside.setAttribute('aria-describedby', 'cookieConsentDesc');
 
     aside.innerHTML = `
-      <div class="cookie-consent-inner">
-        <div class="cookie-consent-body">
-          <div class="cookie-consent-icon-wrap" aria-hidden="true">
-            <svg class="cookie-consent-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
-              <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
-              <circle cx="16" cy="15.5" r="1" fill="currentColor"></circle>
-              <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
-              <circle cx="11" cy="17" r="1" fill="currentColor"></circle>
-              <circle cx="7" cy="13" r="1" fill="currentColor"></circle>
-            </svg>
-          </div>
-          <div class="cookie-consent-content">
-            <h2 id="cookieConsentTitle" class="cookie-consent-title">Cookie &amp; Privacy Preferences</h2>
-            <p id="cookieConsentDesc" class="cookie-consent-desc">
-              We use strictly necessary cookies to ensure site security and core functionality. With your permission, we also collect privacy-preserving analytics and performance telemetry to improve our PDF engine. Read our <a href="/privacy/" class="cookie-consent-link">Privacy Policy</a>.
-            </p>
-          </div>
-        </div>
-        <div class="cookie-consent-actions">
-          <button type="button" id="cookieConsentDeclineBtn" class="cookie-consent-btn cookie-consent-btn-secondary">Decline</button>
-          <button type="button" id="cookieConsentAcceptBtn" class="cookie-consent-btn cookie-consent-btn-primary">Accept cookies</button>
-        </div>
+      <div class="panel-h">
+        <h2 id="cookieConsentTitle" class="panel-t"><i data-lucide="cookie"></i> Cookie &amp; Privacy Preferences</h2>
+      </div>
+      <div class="panel-b">
+        <p id="cookieConsentDesc" class="t-meta">
+          We use strictly necessary cookies to ensure site security and core functionality. With your permission, we also collect privacy-preserving analytics and performance telemetry to improve our PDF engine. Read our <a href="/privacy/" class="link">Privacy Policy</a>.
+        </p>
+      </div>
+      <div class="panel-f ds-row">
+        <div class="spacer"></div>
+        <button type="button" id="cookieConsentDeclineBtn" class="btn btn-sm">Decline</button>
+        <button type="button" id="cookieConsentAcceptBtn" class="btn btn-pri btn-sm">Accept cookies</button>
       </div>
     `;
 
     document.body.appendChild(aside);
+    if (typeof window !== 'undefined' && window.DS?.icons) window.DS.icons(aside);
 
     const acceptBtn = document.getElementById('cookieConsentAcceptBtn');
     const declineBtn = document.getElementById('cookieConsentDeclineBtn');

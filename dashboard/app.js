@@ -100,6 +100,27 @@ function authHeaders() {
 
 browserWindow.apiRequest = apiRequest;
 browserWindow.authHeaders = authHeaders;
+browserWindow.setSelectOptions = function setSelectOptions(selectId, groups, selectedValue) {
+  const select = typeof document !== 'undefined' ? document.getElementById(selectId) : null;
+  if (!select || typeof select.replaceChildren !== 'function') return;
+  select.replaceChildren(
+    ...(groups || []).map((g) => {
+      const og = document.createElement('optgroup');
+      og.label = g.label;
+      for (const opt of g.options || []) {
+        const o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        og.appendChild(o);
+      }
+      return og;
+    })
+  );
+  if (selectedValue !== undefined && selectedValue !== null) select.value = selectedValue;
+  if (typeof window !== 'undefined' && window.DS?.upgradeSelects && select.parentElement) {
+    window.DS.upgradeSelects(select.parentElement);
+  }
+};
 
 function setNotice(element, message = '', state = '') {
   if (!element) return;
@@ -266,25 +287,50 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
     initializeDashboardNavigation();
   }
 
-  const appFrame = document.querySelector('.dashboard-app-frame');
-  const appLayout = document.querySelector('.dashboard-app-layout');
-  const railToggle = document.querySelector('[data-action="nav"]');
-  if (appLayout && railToggle) {
-    const syncRailState = (isCollapsed) => {
-      for (const el of [appFrame, appLayout]) {
-        if (!el) continue;
-        if (isCollapsed) el.dataset.nav = 'collapsed';
-        else delete el.dataset.nav;
-      }
-      railToggle.setAttribute('aria-expanded', String(!isCollapsed));
+  // Settings view: Color Scheme & Visual Preset
+  const settingsSchemeSeg = document.getElementById('settingsSchemeSeg');
+  const settingsPresetGrid = document.getElementById('settingsPresetGrid');
+  if (settingsSchemeSeg && window.DS?.theme) {
+    const syncScheme = (scheme) => {
+      settingsSchemeSeg.querySelectorAll('button[value]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.value === scheme));
+      });
     };
-    try {
-      if (localStorage.getItem('ds-rail') === 'collapsed') syncRailState(true);
-    } catch {}
-    railToggle.addEventListener('click', () => {
-      const nextCollapsed = appLayout.dataset.nav !== 'collapsed';
-      syncRailState(nextCollapsed);
-      try { localStorage.setItem('ds-rail', nextCollapsed ? 'collapsed' : 'open'); } catch {}
+    syncScheme(DS.theme.get());
+    settingsSchemeSeg.addEventListener('seg', (event) => {
+      if (event.detail) DS.theme.set(event.detail);
+    });
+    document.addEventListener('ds:theme', (event) => {
+      syncScheme(event.detail?.scheme || DS.theme.get());
+    });
+  }
+  if (settingsPresetGrid && window.DS?.preset) {
+    const renderPresets = () => {
+      const current = DS.preset.get();
+      settingsPresetGrid.replaceChildren(
+        ...DS.preset.list.map((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.dataset.presetId = p.id;
+          btn.setAttribute('aria-pressed', String(p.id === current));
+          const sw = document.createElement('span');
+          sw.className = 'ds-swatch';
+          sw.style.setProperty('--sw', p.swatch);
+          const lbl = document.createElement('span');
+          lbl.textContent = p.label;
+          btn.append(sw, lbl);
+          btn.addEventListener('click', () => DS.preset.set(p.id));
+          return btn;
+        })
+      );
+    };
+    renderPresets();
+    document.addEventListener('ds:preset', () => {
+      const current = DS.preset.get();
+      settingsPresetGrid.querySelectorAll('button[data-preset-id]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.presetId === current));
+      });
     });
   }
 
@@ -294,8 +340,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
   const templatePickerInput = document.getElementById('templatePickerInput');
   const createRenderModeInput = document.getElementById('createRenderModeInput');
   const documentJsonStatus = document.getElementById('documentJsonStatus');
-
-  window.customSelect?.init();
 
   if (typeof initializeTemplateCodeEditor === 'function') {
     initializeTemplateCodeEditor('templateHtmlInput', 'htmlmixed');
@@ -354,29 +398,41 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
       starterTemplates = new Map(
         (data.starters || []).map((template) => [template.type, template])
       );
-      window.customSelect?.replaceOptions(
-        'templatePickerInput',
-        [
-          {
-            label: 'Custom templates',
-            options: [
-              { value: 'new', label: 'Blank custom template' },
-              ...(data.templates || []).map((template) => ({
-                value: `saved:${template.id}`,
-                label: template.name,
-              })),
-            ],
-          },
-          {
-            label: 'Starter templates',
-            options: (data.starters || []).map((template) => ({
-              value: `starter:${template.type}`,
-              label: `${template.name} starter`,
+      const groups = [
+        {
+          label: 'Custom templates',
+          options: [
+            { value: 'new', label: 'Blank custom template' },
+            ...(data.templates || []).map((template) => ({
+              value: `saved:${template.id}`,
+              label: template.name,
             })),
-          },
-        ],
-        selectedValue
+          ],
+        },
+        {
+          label: 'Starter templates',
+          options: (data.starters || []).map((template) => ({
+            value: `starter:${template.type}`,
+            label: `${template.name} starter`,
+          })),
+        },
+      ];
+      templatePickerInput.replaceChildren(
+        ...groups.map((g) => {
+          const og = document.createElement('optgroup');
+          og.label = g.label;
+          for (const opt of g.options) {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = opt.label;
+            og.appendChild(o);
+          }
+          return og;
+        })
       );
+      if (selectedValue) templatePickerInput.value = selectedValue;
+      templatePickerInput.dispatchEvent(new Event('change', { bubbles: true }));
+      if (window.DS?.upgradeSelects) DS.upgradeSelects(templatePickerInput.parentElement);
       setNotice(templatesStatus);
     } catch (error) {
       setNotice(templatesStatus, `Could not load templates. ${error.message}`, 'error');

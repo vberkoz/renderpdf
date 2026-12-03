@@ -1,345 +1,69 @@
-/* ==========================================================================
-   RenderPDF Support Chat Widget Styles — DENSE//DS
-   Zero-dependency vanilla CSS using DENSE//DS tokens & geometry
-   ========================================================================== */
+/* RenderPDF Support Chat Widget — DENSE//DS tokens only */
 
-:root {
-  --rpdf-chat-canvas: var(--bg-0, light-dark(#f2f3f5, #08090b));
-  --rpdf-chat-bg: var(--bg-1, light-dark(#ffffff, #0e1013));
-  --rpdf-chat-surface: var(--bg-2, light-dark(#f7f8fa, #13161a));
-  --rpdf-chat-surface-hover: var(--bg-3, light-dark(#eceef1, #1a1e23));
-  --rpdf-chat-surface-active: var(--bg-4, light-dark(#e1e4e8, #232830));
-  --rpdf-chat-border: var(--ln, light-dark(#e3e6ea, #21252b));
-  --rpdf-chat-border-strong: var(--ln-2, light-dark(#cfd4da, #2e333b));
-  --rpdf-chat-border-hover: var(--ln-3, light-dark(#b4bbc4, #3f4650));
-  --rpdf-chat-text: var(--fg-0, light-dark(#0d1015, #e8eaed));
-  --rpdf-chat-text-mid: var(--fg-1, light-dark(#454d58, #a7aeb8));
-  --rpdf-chat-text-muted: var(--fg-2, light-dark(#565e68, #8e96a3));
-  --rpdf-chat-primary: var(--ac-solid, #4f46e5);
-  --rpdf-chat-primary-fg: var(--ac, light-dark(#4338ca, #818cf8));
-  --rpdf-chat-primary-bg: var(--ac-bg, light-dark(#eef2ff, #1b1b3a));
-  --rpdf-chat-on-primary: var(--on-ac, #ffffff);
-  --rpdf-chat-ok: var(--ok, light-dark(#0f7a3a, #3fd986));
-  --rpdf-chat-shadow: var(--sh, 0 10px 28px -10px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .04));
-  --rpdf-chat-r: var(--r, 2px);
-  --rpdf-chat-r2: var(--r-2, 4px);
-  --rpdf-chat-font: var(--f-ui, "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
-  --rpdf-chat-cond: var(--f-cond, "Barlow Condensed", "Inter Tight", ui-sans-serif, system-ui, sans-serif);
-  --rpdf-chat-mono: var(--f-mono, "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
-}
-
-/* Floating Trigger Button */
-#rpdf-chat-trigger {
+.rpdf-chat-trigger {
   position: fixed;
+  right: 16px;
   bottom: 16px;
-  right: 16px;
-  z-index: 9999;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--rpdf-chat-r2);
-  background: var(--rpdf-chat-bg);
-  color: var(--rpdf-chat-text);
-  border: 1px solid var(--rpdf-chat-border-strong);
-  box-shadow: var(--rpdf-chat-shadow);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-  outline: none;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
+  z-index: 95;
+  background: var(--bg-1);
+  border-color: var(--ln-3);
+  color: var(--fg-0);
+  padding-inline: 10px;
+  box-shadow: var(--sh);
 }
 
-#rpdf-chat-trigger:hover {
-  background: var(--rpdf-chat-surface-hover);
-  border-color: var(--rpdf-chat-border-hover);
+.rpdf-chat-trigger:hover {
+  background: var(--bg-2);
+  border-color: var(--ac);
 }
 
-#rpdf-chat-trigger.is-open {
-  background: var(--rpdf-chat-primary);
-  border-color: var(--rpdf-chat-primary);
-  color: var(--rpdf-chat-on-primary);
-}
-
-#rpdf-chat-trigger.is-open:hover {
-  background: color-mix(in srgb, var(--rpdf-chat-primary) 86%, #fff);
-  border-color: color-mix(in srgb, var(--rpdf-chat-primary) 86%, #fff);
-}
-
-#rpdf-chat-trigger:focus-visible {
-  outline: 2px solid var(--rpdf-chat-primary-fg);
-  outline-offset: 2px;
-}
-
-#rpdf-chat-trigger .rpdf-trigger-icon {
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#rpdf-chat-trigger .rpdf-trigger-icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-#rpdf-chat-trigger.is-open .rpdf-icon-chat {
+.rpdf-chat-trigger .rpdf-icon-close,
+.rpdf-chat-trigger .rpdf-label-close {
   display: none;
 }
 
-#rpdf-chat-trigger.is-open .rpdf-icon-close {
-  display: flex;
-}
-
-#rpdf-chat-trigger .rpdf-icon-close {
+.rpdf-chat-trigger.is-open .rpdf-icon-chat,
+.rpdf-chat-trigger.is-open .rpdf-pulse-dot,
+.rpdf-chat-trigger.is-open .rpdf-label-open {
   display: none;
 }
 
-/* Pulse status dot (DENSE//DS .dot.ok.pulse) */
-.rpdf-pulse-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
-  background-color: var(--rpdf-chat-ok);
-  border-radius: 50%;
+.rpdf-chat-trigger.is-open .rpdf-icon-close,
+.rpdf-chat-trigger.is-open .rpdf-label-close {
+  display: inline-flex;
 }
 
-.rpdf-pulse-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--rpdf-chat-ok);
-  animation: rpdf-ring-pulse 1.8s cubic-bezier(.2, .6, .3, 1) infinite;
-}
-
-#rpdf-chat-trigger.is-open .rpdf-pulse-dot {
-  display: none;
-}
-
-@keyframes rpdf-ring-pulse {
-  0% {
-    transform: scale(1);
-    opacity: .7;
-  }
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
-  }
-}
-
-/* Trigger Tooltip */
-.rpdf-trigger-tooltip {
-  position: absolute;
-  right: calc(100% + 8px);
-  background: var(--rpdf-chat-surface-hover);
-  color: var(--rpdf-chat-text);
-  font: 500 11px/1.2 var(--rpdf-chat-font);
-  padding: 4px 8px;
-  border-radius: var(--rpdf-chat-r);
-  border: 1px solid var(--rpdf-chat-border-hover);
-  box-shadow: var(--rpdf-chat-shadow);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(2px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
-}
-
-#rpdf-chat-trigger:hover .rpdf-trigger-tooltip {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-#rpdf-chat-trigger.is-open .rpdf-trigger-tooltip {
-  display: none;
-}
-
-/* Chat Window Container */
-#rpdf-chat-window {
+.rpdf-chat-window {
   position: fixed;
-  bottom: 62px;
   right: 16px;
-  z-index: 9999;
-  width: 380px;
-  max-width: calc(100vw - 32px);
-  height: min(580px, calc(100dvh - 78px));
-  max-height: calc(100dvh - 78px);
-  background: var(--rpdf-chat-bg);
-  color: var(--rpdf-chat-text);
-  border: 1px solid var(--rpdf-chat-border-strong);
-  border-radius: var(--rpdf-chat-r2);
-  box-shadow: var(--rpdf-chat-shadow);
-  display: flex;
+  bottom: 52px;
+  z-index: 95;
+  width: min(380px, calc(100vw - 32px));
+  height: min(520px, calc(100dvh - 80px));
+  display: none;
   flex-direction: column;
-  overflow: hidden;
-  font-family: var(--rpdf-chat-font);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(4px) scale(0.985);
-  transform-origin: bottom right;
-  transition: opacity 0.14s ease-out,
-              transform 0.14s ease-out,
-              visibility 0.14s ease-out;
+  box-shadow: var(--sh);
 }
 
-#rpdf-chat-window.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
-}
-
-/* Chat Header */
-.rpdf-chat-header {
+.rpdf-chat-window.is-open {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  padding: 6px 8px 6px 10px;
-  background: var(--rpdf-chat-surface);
-  border-bottom: 1px solid var(--rpdf-chat-border);
-  flex-shrink: 0;
-  gap: 8px;
 }
 
-.rpdf-header-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.rpdf-header-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--rpdf-chat-r);
-  background: var(--rpdf-chat-primary);
-  color: var(--rpdf-chat-on-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.rpdf-header-avatar svg {
-  width: 14px;
-  height: 14px;
-  color: var(--rpdf-chat-on-primary);
-}
-
-.rpdf-header-avatar .rpdf-avatar-status {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 6px;
-  height: 6px;
-  background: var(--rpdf-chat-ok);
-  border: 1.5px solid var(--rpdf-chat-surface);
-  border-radius: 50%;
-}
-
-.rpdf-header-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.rpdf-header-title {
-  font: 600 12px/1.1 var(--rpdf-chat-cond);
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--rpdf-chat-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rpdf-header-status {
-  font: 400 10.5px/1.25 var(--rpdf-chat-font);
-  color: var(--rpdf-chat-text-muted);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rpdf-header-status.is-escalated {
-  color: var(--rpdf-chat-ok);
-}
-
-.rpdf-chat-close-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--rpdf-chat-text-mid);
-  width: 24px;
-  height: 24px;
-  border-radius: var(--rpdf-chat-r);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: color 0.1s ease, background-color 0.1s ease;
-  padding: 0;
-}
-
-.rpdf-chat-close-btn:hover {
-  color: var(--rpdf-chat-text);
-  background-color: var(--rpdf-chat-surface-hover);
-}
-
-/* Message Scroll Container */
 .rpdf-chat-messages {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
-  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--rpdf-chat-canvas);
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: var(--sb-thumb) transparent;
+  background: var(--bg-0);
 }
 
-/* Custom scrollbar */
-.rpdf-chat-messages::-webkit-scrollbar {
-  width: 6px;
-}
-
-.rpdf-chat-messages::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.rpdf-chat-messages::-webkit-scrollbar-thumb {
-  background: var(--sb-thumb, var(--rpdf-chat-border-strong));
-  border-radius: 0;
-}
-
-/* Message Bubbles */
 .rpdf-message {
   display: flex;
   flex-direction: column;
-  max-width: 88%;
-  animation: rpdf-message-in 0.14s ease-out;
-}
-
-@keyframes rpdf-message-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  gap: 3px;
+  max-width: 85%;
 }
 
 .rpdf-message-bot {
@@ -348,471 +72,69 @@
 
 .rpdf-message-user {
   align-self: flex-end;
-  max-width: 84%;
 }
 
 .rpdf-bubble {
   padding: 7px 10px;
-  font: 400 12px/1.45 var(--rpdf-chat-font);
-  word-break: break-word;
-  border-radius: var(--rpdf-chat-r2);
-}
-
-.rpdf-message-bot .rpdf-bubble {
-  background: var(--rpdf-chat-bg);
-  color: var(--rpdf-chat-text);
-  border: 1px solid var(--rpdf-chat-border);
+  border-radius: var(--r);
+  border: 1px solid var(--ln);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .rpdf-message-user .rpdf-bubble {
-  background: var(--rpdf-chat-primary);
-  color: var(--rpdf-chat-on-primary);
-  border: 1px solid var(--rpdf-chat-primary);
-  font-weight: 450;
-}
-
-/* Markdown formatting inside bot bubble */
-.rpdf-bubble p {
-  margin: 0 0 6px 0;
-}
-
-.rpdf-bubble p:last-child {
-  margin-bottom: 0;
-}
-
-.rpdf-bubble strong {
-  font-weight: 600;
-  color: inherit;
-}
-
-.rpdf-message-bot .rpdf-bubble strong {
-  color: var(--rpdf-chat-text);
-}
-
-.rpdf-bubble a {
-  color: var(--rpdf-chat-primary-fg);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.rpdf-bubble a:hover {
-  opacity: 0.85;
-}
-
-.rpdf-message-user .rpdf-bubble a {
-  color: var(--rpdf-chat-on-primary);
-}
-
-.rpdf-bubble code {
-  font-family: var(--rpdf-chat-mono);
-  font-size: 11px;
-  background: var(--rpdf-chat-canvas);
-  border: 1px solid var(--rpdf-chat-border);
-  padding: 1px 4px;
-  border-radius: var(--rpdf-chat-r);
-  color: var(--rpdf-chat-primary-fg);
-}
-
-.rpdf-bubble pre {
-  margin: 6px 0;
-  padding: 6px 8px;
-  background: var(--rpdf-chat-canvas);
-  border: 1px solid var(--rpdf-chat-border);
-  border-radius: var(--rpdf-chat-r);
-  overflow-x: auto;
-  font: 400 11px/1.45 var(--rpdf-chat-mono);
-  color: var(--rpdf-chat-text-mid);
-}
-
-.rpdf-bubble pre code {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: inherit;
-}
-
-.rpdf-bubble ul, .rpdf-bubble ol {
-  margin: 4px 0;
-  padding-left: 18px;
-}
-
-.rpdf-bubble li {
-  margin-bottom: 3px;
+  background: var(--ac-bg);
+  border-color: var(--ac);
 }
 
 .rpdf-message-time {
-  font: 400 10px/1 var(--rpdf-chat-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--rpdf-chat-text-muted);
-  margin-top: 3px;
-  align-self: flex-start;
+  font-size: 10px;
+  font-family: var(--f-mono);
+  color: var(--fg-2);
 }
 
-.rpdf-message-user .rpdf-message-time {
-  align-self: flex-end;
-}
-
-/* Typing Indicator */
-.rpdf-typing-indicator {
+.rpdf-email-banner {
+  border-top: 1px solid var(--ln);
+  background: var(--bg-2);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rpdf-suggestions {
+  padding: 6px 10px;
+  border-top: 1px solid var(--ln);
+  background: var(--bg-1);
+}
+
+.rpdf-chat-composer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.rpdf-composer-input {
+  flex: 1 1 auto;
+  resize: none;
+  min-height: var(--ctl-h);
+}
+
+.rpdf-typing-indicator {
+  display: inline-flex;
   gap: 4px;
-  padding: 7px 10px;
-  background: var(--rpdf-chat-bg);
-  border: 1px solid var(--rpdf-chat-border);
-  border-radius: var(--rpdf-chat-r2);
-  width: fit-content;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--ln);
+  background: var(--bg-2);
   align-self: flex-start;
 }
 
-.rpdf-typing-dot {
+.rpdf-typing-indicator span {
   width: 5px;
   height: 5px;
-  background-color: var(--rpdf-chat-primary-fg);
   border-radius: 50%;
-  animation: rpdf-bounce 1.4s infinite ease-in-out both;
-}
-
-.rpdf-typing-dot:nth-child(1) {
-  animation-delay: -0.32s;
-}
-
-.rpdf-typing-dot:nth-child(2) {
-  animation-delay: -0.16s;
-}
-
-@keyframes rpdf-bounce {
-  0%, 80%, 100% {
-    transform: scale(0.6);
-    opacity: 0.4;
-  }
-  40% {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-}
-
-/* Suggestion Chips */
-.rpdf-suggestions {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 6px 10px;
-  background: var(--rpdf-chat-bg);
-  border-top: 1px solid var(--rpdf-chat-border);
-  flex-shrink: 0;
-  scrollbar-width: none;
-}
-
-.rpdf-suggestions::-webkit-scrollbar {
-  display: none;
-}
-
-.rpdf-chip {
-  height: 22px;
-  padding: 0 7px;
-  display: inline-flex;
-  align-items: center;
-  background: var(--rpdf-chat-surface);
-  border: 1px solid var(--rpdf-chat-border-strong);
-  border-radius: var(--rpdf-chat-r);
-  color: var(--rpdf-chat-text-mid);
-  font: 500 11px/1 var(--rpdf-chat-font);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.rpdf-chip:hover {
-  background: var(--rpdf-chat-surface-hover);
-  color: var(--rpdf-chat-text);
-  border-color: var(--rpdf-chat-border-hover);
-}
-
-/* Inline Email Banner */
-.rpdf-email-banner {
-  padding: 8px 10px;
-  background: var(--rpdf-chat-primary-bg);
-  border-top: 1px solid var(--rpdf-chat-border);
-  border-left: 2px solid var(--rpdf-chat-primary);
-  font-size: 11.5px;
-  color: var(--rpdf-chat-text);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.rpdf-email-banner-text {
-  font-weight: 500;
-  color: var(--rpdf-chat-text);
-  line-height: 1.35;
-}
-
-.rpdf-email-form {
-  display: flex;
-  gap: 6px;
-}
-
-.rpdf-email-input {
-  flex: 1;
-  min-width: 0;
-  height: 24px;
-  background: var(--rpdf-chat-canvas);
-  border: 1px solid var(--rpdf-chat-border-strong);
-  color: var(--rpdf-chat-text);
-  font: 400 12px/1 var(--rpdf-chat-font);
-  padding: 0 6px;
-  border-radius: var(--rpdf-chat-r);
-  outline: none;
-}
-
-.rpdf-email-input:focus {
-  border-color: var(--rpdf-chat-primary-fg);
-  box-shadow: 0 0 0 1px var(--rpdf-chat-primary-fg);
-}
-
-.rpdf-email-submit {
-  height: 24px;
-  padding: 0 8px;
-  background: var(--rpdf-chat-primary);
-  color: var(--rpdf-chat-on-primary);
-  border: 1px solid var(--rpdf-chat-primary);
-  border-radius: var(--rpdf-chat-r);
-  font: 500 11.5px/1 var(--rpdf-chat-font);
-  cursor: pointer;
-  transition: background-color 0.1s ease;
-}
-
-.rpdf-email-submit:hover {
-  background: color-mix(in srgb, var(--rpdf-chat-primary) 86%, #fff);
-}
-
-/* Composer Area */
-.rpdf-chat-composer {
-  padding: 8px 10px 6px;
-  background: var(--rpdf-chat-surface);
-  border-top: 1px solid var(--rpdf-chat-border);
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.rpdf-composer-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--rpdf-chat-canvas);
-  border: 1px solid var(--rpdf-chat-border-strong);
-  border-radius: var(--rpdf-chat-r);
-  padding: 3px 3px 3px 8px;
-  transition: border-color 0.1s ease, box-shadow 0.1s ease;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.rpdf-composer-row:focus-within {
-  border-color: var(--rpdf-chat-primary-fg);
-  outline: none !important;
-  box-shadow: 0 0 0 1px var(--rpdf-chat-primary-fg) !important;
-}
-
-#rpdf-chat-window .rpdf-composer-input,
-#rpdf-chat-window textarea#rpdf-chat-input,
-.rpdf-chat-composer textarea,
-.rpdf-composer-row textarea,
-.rpdf-composer-input {
-  flex: 1;
-  background: transparent !important;
-  border: none !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  outline: none !important;
-  outline-width: 0 !important;
-  outline-style: none !important;
-  outline-color: transparent !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  color: var(--rpdf-chat-text) !important;
-  font-family: var(--rpdf-chat-font) !important;
-  font-size: 12px !important;
-  line-height: 18px !important;
-  resize: none !important;
-  min-height: 24px !important;
-  max-height: 84px !important;
-  height: 24px !important;
-  padding: 3px 0 !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-}
-
-#rpdf-chat-window .rpdf-composer-input:focus,
-#rpdf-chat-window .rpdf-composer-input:focus-visible,
-#rpdf-chat-window .rpdf-composer-input:active,
-#rpdf-chat-window textarea#rpdf-chat-input:focus,
-#rpdf-chat-window textarea#rpdf-chat-input:focus-visible,
-#rpdf-chat-window textarea#rpdf-chat-input:active,
-.rpdf-chat-composer textarea:focus,
-.rpdf-chat-composer textarea:focus-visible,
-.rpdf-composer-row textarea:focus,
-.rpdf-composer-row textarea:focus-visible,
-.rpdf-composer-input:focus,
-.rpdf-composer-input:focus-visible {
-  background: transparent !important;
-  border: none !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  outline: none !important;
-  outline-width: 0 !important;
-  outline-style: none !important;
-  outline-color: transparent !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-}
-
-.rpdf-composer-input::placeholder {
-  color: var(--rpdf-chat-text-muted);
-}
-
-.rpdf-send-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--rpdf-chat-r);
-  background: var(--rpdf-chat-primary);
-  color: var(--rpdf-chat-on-primary);
-  border: 1px solid var(--rpdf-chat-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.1s ease, opacity 0.1s ease;
-  padding: 0;
-}
-
-.rpdf-send-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--rpdf-chat-primary) 86%, #fff);
-  border-color: color-mix(in srgb, var(--rpdf-chat-primary) 86%, #fff);
-}
-
-.rpdf-send-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.rpdf-send-btn.is-processing,
-.rpdf-send-btn[aria-busy="true"] {
-  opacity: 0.85;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* Suppress base.css global button.is-processing::before so only ::after spinner renders */
-.rpdf-send-btn.is-processing::before,
-.rpdf-send-btn[aria-busy="true"]::before {
-  display: none !important;
-}
-
-.rpdf-send-btn.is-processing svg,
-.rpdf-send-btn[aria-busy="true"] svg {
-  display: none;
-}
-
-.rpdf-send-btn.is-processing::after,
-.rpdf-send-btn[aria-busy="true"]::after {
-  content: "";
-  display: block;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--rpdf-chat-on-primary) 35%, transparent);
-  border-top-color: var(--rpdf-chat-on-primary);
-  border-radius: 50%;
-  animation: rpdf-button-spin 0.65s linear infinite;
-}
-
-@keyframes rpdf-button-spin {
-  to { transform: rotate(360deg); }
-}
-
-.rpdf-send-btn svg {
-  width: 13px;
-  height: 13px;
-}
-
-.rpdf-composer-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font: 500 10px/1.2 var(--rpdf-chat-cond);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--rpdf-chat-text-muted);
-}
-
-.rpdf-composer-footer svg {
-  width: 10px;
-  height: 10px;
-  color: var(--rpdf-chat-primary-fg);
-}
-
-/* Mobile Responsive Drawer (< 640px) */
-@media (max-width: 640px) {
-  #rpdf-chat-trigger {
-    bottom: 12px;
-    right: 12px;
-  }
-
-  .rpdf-trigger-tooltip {
-    display: none;
-  }
-
-  #rpdf-chat-window {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    right: 0;
-    left: 0;
-    width: 100%;
-    max-width: 100%;
-    height: 85dvh;
-    max-height: 85dvh;
-    border-radius: var(--rpdf-chat-r2) var(--rpdf-chat-r2) 0 0;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    transform: translateY(100%);
-    transform-origin: bottom center;
-  }
-
-  #rpdf-chat-window.is-open {
-    transform: translateY(0);
-  }
-
-  #rpdf-chat-window .rpdf-composer-input,
-  #rpdf-chat-window textarea#rpdf-chat-input,
-  .rpdf-composer-input,
-  .rpdf-email-input {
-    font-size: 16px !important;
-  }
-
-  .rpdf-send-btn,
-  .rpdf-chat-close-btn,
-  .rpdf-email-submit {
-    min-width: 32px;
-    height: 32px;
-  }
-
-  .rpdf-email-input {
-    height: 32px;
-  }
+  background: var(--fg-2);
 }

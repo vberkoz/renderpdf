@@ -1,122 +1,105 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ds-doc" data-preset="violet">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ds-scheme')||'dark';}catch(e){}</script>
+    <script>(function(){try{var s=localStorage.getItem('ds-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}var p=localStorage.getItem('ds-preset');if(p)document.documentElement.dataset.preset=p;}catch(e){}})();</script>
     <meta name="description" content="Sign in to RenderPDF to create API keys and manage your PDF workflow.">
     <title>RenderPDF | Sign in</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="/styles/base.css" rel="stylesheet">
-    <link href="/styles/auth.css" rel="stylesheet">
-
-    <script src="/theme.js" defer></script>
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="/styles/app-overrides.css">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
-<body class="auth-page">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="auth-shell">
-        <div><header class="auth-topbar">
-            <a class="auth-brand" href="/" aria-label="RenderPDF home">
-                <span class="auth-brand-mark" aria-hidden="true"></span>
-                <span>RenderPDF</span>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="RenderPDF home">
+                <span class="rail-logo" aria-hidden="true">RP</span>
+                <span class="brand-t">RENDER<span>PDF</span></span>
             </a>
-            <nav id="auth-primary-navigation" class="auth-nav" data-carbon-header-nav aria-label="Primary navigation">
-                <a href="/">Home</a>
-                <a href="/#pricing">Pricing</a>
-                <a href="/docs/api/">API docs</a>
-                <a href="/app/">Dashboard</a>
-                <a href="https://github.com/vberkoz/renderpdf">GitHub</a>
+            <div class="spacer"></div>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                    <i data-lucide="menu"></i>
+                    <span>Menu</span>
+                </button>
+                <ul class="site-menu">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/docs/api/">API docs</a></li>
+                    <li><a href="/app/">Dashboard</a></li>
+                    <li><a href="https://github.com/vberkoz/renderpdf">GitHub</a></li>
+                </ul>
             </nav>
-            <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme"><svg class="lucide when-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="lucide when-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-        </header></div>
+            <button type="button" class="btn btn-ghost btn-ic" data-action="theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                <i data-lucide="sun" class="when-dark"></i>
+                <i data-lucide="moon" class="when-light"></i>
+            </button>
+        </div>
+    </header>
 
-        <main id="main-content" class="auth-main" tabindex="-1">
-            <section class="auth-intro" aria-labelledby="auth-title">
-                <p class="auth-eyebrow">Developer dashboard</p>
-                <h1 id="auth-title">Manage your PDF workflow.</h1>
-                <p class="auth-lead">Create API keys, test authenticated requests, and review usage from one workspace.</p>
-            </section>
+    <main id="main-content" class="wrap site-main" tabindex="-1">
+        <section class="ds-stack" aria-labelledby="auth-title">
+            <span class="t-label t-dim">Developer dashboard</span>
+            <h1 id="auth-title" class="t-h1">Manage your PDF workflow.</h1>
+            <p class="t-meta">Create API keys, test authenticated requests, and review usage from one workspace.</p>
+        </section>
 
-            <section class="auth-card" aria-labelledby="sign-in-title">
-                <div class="auth-card-heading">
-                    <p class="auth-eyebrow"><svg class="lucide lucide-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Account access</p>
-                    <h2 id="sign-in-title">Sign in to RenderPDF</h2>
-                </div>
-
-                <button id="loginBtn" class="google-button" type="button">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.38a4.6 4.6 0 0 1-2 3.02v2.53h3.24c1.9-1.75 2.98-4.33 2.98-7.39Z"/>
-                        <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.38l-3.24-2.53c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.61A10 10 0 0 0 12 22Z"/>
-                        <path fill="#FBBC05" d="M6.39 13.92A6.02 6.02 0 0 1 6.08 12c0-.67.11-1.32.31-1.92V7.47H3.04A10 10 0 0 0 2 12c0 1.61.39 3.14 1.04 4.53l3.35-2.61Z"/>
-                        <path fill="#EA4335" d="M12 5.95c1.47 0 2.79.51 3.83 1.5l2.87-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.47l3.35 2.61C7.18 7.71 9.39 5.95 12 5.95Z"/>
-                    </svg>
-                    Continue with Google
-                </button>
-
-                <div class="auth-divider"><span>or</span></div>
-
-                <button id="emailLoginBtn" class="button button-secondary email-button" type="button">
-                    <svg class="lucide lucide-mail" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                    </svg>
-                    Continue with Email &amp; Password
-                </button>
-
-                <div class="auth-alternate-action">
-                    <span>Need an account?</span>
-                    <button id="emailSignUpBtn" class="auth-text-link" type="button">Sign up with email <svg class="lucide lucide-arrow-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-                </div>
-
-                <p id="loginError" class="notice notice-error" role="status" aria-live="polite" hidden></p>
-
-                <p class="auth-fineprint"><svg class="lucide lucide-shield-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Sign in with your Google account or email and password. Supports corporate email (Microsoft 365, Google Workspace, custom domains) and privacy providers (Proton, Fastmail).</p>
-            </section>
-        </main>
-
-        <footer class="auth-footer">
-            <div class="footer-top">
-                <div class="footer-brand-section">
-                    <div class="footer-brand">
-                        <span class="brand-mark" aria-hidden="true"></span>
-                        <span>RenderPDF</span>
-                    </div>
-                    <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</p>
-                    <p class="footer-address">Chernivtsi, Ukraine</p>
-                    <p class="footer-contact">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
-                </div>
-                <div class="footer-links-grid">
-                    <div class="footer-col">
-                        <span class="footer-col-title">Navigation</span>
-                        <nav aria-label="Footer navigation">
-                            <a href="/">Home</a>
-                            <a href="/#pricing">Pricing</a>
-                            <a href="/docs/api/">API docs</a>
-                            <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
-                        </nav>
-                    </div>
-                    <div class="footer-col">
-                        <span class="footer-col-title">Legal &amp; Compliance</span>
-                        <nav aria-label="Legal navigation">
-                            <a href="/terms/">Terms of Service</a>
-                            <a href="/privacy/">Privacy Policy</a>
-                            <a href="/refund/">Refund Policy</a>
-                            <a href="/cancellation/">Cancellation</a>
-                        </nav>
-                    </div>
-                </div>
+        <section class="panel" aria-labelledby="sign-in-title">
+            <div class="panel-h">
+                <h2 id="sign-in-title" class="panel-t"><i data-lucide="lock"></i> Sign in to RenderPDF</h2>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</p>
+            <div class="panel-b ds-stack">
+                <button id="loginBtn" class="btn btn-pri" type="button">
+                    <i data-lucide="globe"></i> Continue with Google
+                </button>
+                <div class="hr"></div>
+                <button id="emailLoginBtn" class="btn" type="button">
+                    <i data-lucide="mail"></i> Continue with Email &amp; Password
+                </button>
+                <div class="ds-row">
+                    <span class="t-meta">Need an account?</span>
+                    <button id="emailSignUpBtn" class="btn btn-ghost btn-sm" type="button">Sign up with email <i data-lucide="arrow-right"></i></button>
+                </div>
+                <p id="loginError" class="c-er t-meta" role="status" aria-live="polite" hidden></p>
+                <p class="t-meta"><i data-lucide="shield-check"></i> Sign in with your Google account or email and password. Supports corporate email (Microsoft 365, Google Workspace, custom domains) and privacy providers (Proton, Fastmail).</p>
             </div>
-        </footer>
-    </div>
+        </section>
+    </main>
 
+    <footer class="ds-public-foot">
+        <div>
+            <strong>RenderPDF</strong> · Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.), Chernivtsi, Ukraine · <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a>
+        </div>
+        <nav aria-label="Legal navigation">
+            <a href="/terms/">Terms</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/refund/">Refund</a>
+            <a href="/cancellation/">Cancellation</a>
+        </nav>
+    </footer>
 
+    <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
+        <div class="dlg-h">
+            <span class="dlg-t">RENDERPDF</span>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close navigation"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b">
+            <nav class="mob-nav" aria-label="Mobile navigation">
+                <a class="nav-i" href="/" data-close><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/#pricing" data-close><i data-lucide="credit-card"></i><span class="nav-t">Pricing</span></a>
+                <a class="nav-i" href="/docs/api/" data-close><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+                <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+            </nav>
+        </div>
+    </dialog>
 
     <script>
         const COGNITO_DOMAIN = 'https://renderpdf-auth-653268860643.auth.us-east-1.amazoncognito.com';

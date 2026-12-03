@@ -196,11 +196,9 @@
     if (buyOverageBtn) {
       buyOverageBtn.hidden = false;
       if (isExhausted) {
-        buyOverageBtn.classList.remove('dashboard-button-secondary');
-        buyOverageBtn.classList.add('dashboard-button-primary');
+        buyOverageBtn.classList.add('btn-pri');
       } else {
-        buyOverageBtn.classList.remove('dashboard-button-primary');
-        buyOverageBtn.classList.add('dashboard-button-secondary');
+        buyOverageBtn.classList.remove('btn-pri');
       }
     }
 

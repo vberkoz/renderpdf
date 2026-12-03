@@ -55,10 +55,10 @@
     }
 
     const table = document.createElement('table');
-    table.className = 'dashboard-table';
+    table.className = 'dt clip';
     if (caption) {
       const tableCaption = document.createElement('caption');
-      tableCaption.className = 'visually-hidden';
+      tableCaption.className = 'vh';
       tableCaption.textContent = caption;
       table.appendChild(tableCaption);
     }
@@ -93,7 +93,7 @@
     });
     table.appendChild(tbody);
     const wrap = document.createElement('div');
-    wrap.className = 'dashboard-table-wrap';
+    wrap.className = 'tbl-wrap no-x';
     wrap.tabIndex = 0;
     wrap.setAttribute('role', 'region');
     wrap.setAttribute('aria-label', caption || 'Data table');
