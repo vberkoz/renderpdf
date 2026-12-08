@@ -66,7 +66,7 @@
 
     const aside = document.createElement('aside');
     aside.id = 'renderpdfCookieConsent';
-    aside.className = 'panel ds-cookie-banner';
+    aside.className = 'panel rpdf-cookie-banner';
     aside.setAttribute('role', 'dialog');
     aside.setAttribute('aria-modal', 'false');
     aside.setAttribute('aria-labelledby', 'cookieConsentTitle');
@@ -81,7 +81,7 @@
           We use strictly necessary cookies to ensure site security and core functionality. With your permission, we also collect privacy-preserving analytics and performance telemetry to improve our PDF engine. Read our <a href="/privacy/" class="link">Privacy Policy</a>.
         </p>
       </div>
-      <div class="panel-f ds-row">
+      <div class="panel-f row">
         <div class="spacer"></div>
         <button type="button" id="cookieConsentDeclineBtn" class="btn btn-sm">Decline</button>
         <button type="button" id="cookieConsentAcceptBtn" class="btn btn-pri btn-sm">Accept cookies</button>

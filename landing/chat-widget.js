@@ -161,7 +161,7 @@
     win.innerHTML = `
       <header class="panel-h rpdf-chat-header">
         <span class="dot ok pulse" aria-hidden="true"></span>
-        <div class="ds-stack" style="gap:1px">
+        <div class="stack" style="gap:1px">
           <span class="panel-t">RenderPDF Support</span>
           <span id="rpdf-header-status-text" class="t-meta">AI Support &middot; Usually replies in 1s</span>
         </div>
@@ -175,13 +175,13 @@
 
       <div id="rpdf-email-banner" class="panel-b rpdf-email-banner" style="display: none;">
         <span class="t-meta">Leave your email so our engineering team can follow up with you:</span>
-        <form id="rpdf-email-form" class="ds-row">
+        <form id="rpdf-email-form" class="row">
           <input id="rpdf-email-input" class="inp inp-sm" style="flex:1 1 auto" type="email" placeholder="you@company.com" required>
           <button class="btn btn-pri btn-sm" type="submit">Submit</button>
         </form>
       </div>
 
-      <div class="rpdf-suggestions ds-row" aria-label="Suggested quick questions">
+      <div class="rpdf-suggestions row" aria-label="Suggested quick questions">
         <button class="btn btn-xs rpdf-chip" type="button" data-question="What are your starter plan limits and pricing?">Pricing</button>
         <button class="btn btn-xs rpdf-chip" type="button" data-question="How do I authenticate with the API?">API Docs</button>
         <button class="btn btn-xs rpdf-chip" type="button" data-question="Can you give me a curl code example to render a PDF?">Code Example</button>
@@ -189,13 +189,13 @@
       </div>
 
       <footer class="panel-f rpdf-chat-composer">
-        <div class="ds-row" style="width:100%">
+        <div class="row" style="width:100%">
           <textarea id="rpdf-chat-input" class="inp rpdf-composer-input" rows="1" placeholder="Ask about API, pricing, formats..." aria-label="Your message"></textarea>
           <button id="rpdf-chat-send" class="btn btn-pri btn-ic" type="button" aria-label="Send message" disabled>
             <i data-lucide="send"></i>
           </button>
         </div>
-        <div class="t-meta ds-row">
+        <div class="t-meta row">
           <i data-lucide="sparkles"></i>
           <span>Powered by AWS Bedrock AI</span>
         </div>

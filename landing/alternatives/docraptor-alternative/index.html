@@ -31,6 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
 
     <!-- JSON-LD Structured Data -->
@@ -80,10 +81,10 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="seo-shell ds-public-wrap">
+        <main id="main-content" tabindex="-1" class="wrap site-main">
             <!-- Hero Section -->
-            <section class="seo-hero" aria-labelledby="docraptor-alt-heading">
-                <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+            <section  class="panel" aria-labelledby="docraptor-alt-heading"><div class="panel-b stack">
+                <nav class="crumbs" aria-label="Breadcrumb">
                     <a href="/">Home</a>
                     <span aria-hidden="true">/</span>
                     <a href="/alternatives/docraptor-alternative/">Alternatives</a>
@@ -93,44 +94,44 @@
                 <h1 id="docraptor-alt-heading">The Modern Headless Chrome Alternative to DocRaptor</h1>
                 <p class="lead">DocRaptor relies on PrinceXML with proprietary print styling and steep pricing curves. RenderPDF gives engineering teams standard Chromium rendering, automatic serverless scaling, and predictable developer pricing.</p>
                 
-                <div class="seo-hero-actions">
+                <div class="row">
                     <a class="btn btn-pri" href="/#playground">Try the live playground</a>
                     <a class="btn" href="/docs/api/">View API docs</a>
                 </div>
 
-                <div class="seo-pill-group">
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Headless Chromium (chromedp)</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Standard CSS Grid &amp; Flexbox</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>AES-256 PDF Encryption</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>3 Free Daily Renders Without API Key</span>
+                <div class="row">
+                    <span class="badge">Headless Chromium (chromedp)</span>
+                    <span class="badge">Standard CSS Grid &amp; Flexbox</span>
+                    <span class="badge">AES-256 PDF Encryption</span>
+                    <span class="badge">3 Free Daily Renders Without API Key</span>
                 </div>
-            </section>
+            </div></section>
 
             <!-- Why Switch Overview -->
-            <section class="seo-grid-3" aria-label="Key Advantages">
-                <div class="seo-card">
+            <section class="grid-3" aria-label="Key Advantages">
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Native Web Standards</h2>
                     <p>DocRaptor uses PrinceXML, which requires learning vendor-specific CSS extensions and frequently breaks standard web layouts. RenderPDF renders with genuine headless Chromium—if it renders in Chrome, it renders in your PDF.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Over 80% Cost Savings</h2>
                     <p>DocRaptor plans start at $15/month for only 125 documents ($0.12/document). RenderPDF provides 1,000 PDFs for $19/month ($0.019/document) and $5 on-demand packs for 1,000 additional documents.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Modern Cloud Infrastructure</h2>
                     <p>Built serverless on AWS Lambda with presigned S3 delivery, asynchronous webhooks, and durable batch processing queues. No maintenance, no cold starts, and zero infrastructure overhead.</p>
-                </div>
+                </div></div>
             </section>
 
             <!-- Detailed Comparison Table -->
             <section aria-labelledby="comparison-table-heading">
-                <div class="faq-header" style="margin-bottom: 16px;">
+                <div class="stack" style="gap:4px" style="margin-bottom: 16px;">
                     <h2 id="comparison-table-heading">Feature by Feature: DocRaptor vs RenderPDF</h2>
                     <p>See how RenderPDF compares to DocRaptor for developer workloads and production applications.</p>
                 </div>
 
                 <div class="comparison-table-wrap">
-                    <div class="tbl-wrap"><table class="dt comparison-table">
+                    <div class="tbl-wrap"><table class="dt comparison-table" data-static>
                         <thead>
                             <tr>
                                 <th scope="col">Feature</th>
@@ -186,18 +187,18 @@
 
             <!-- Migration Code Comparison -->
             <section class="step-card" aria-labelledby="migration-guide-heading">
-                <div class="step-header">
-                    <span class="step-num" aria-hidden="true">&rarr;</span>
+                <div class="row">
+                    <span class="badge b-ac" aria-hidden="true">&rarr;</span>
                     <h2 id="migration-guide-heading">Simple Migration from DocRaptor to RenderPDF</h2>
                 </div>
-                <p class="step-description">Migrating from DocRaptor requires only updating your endpoint and JSON payload. Here is a direct comparison using cURL:</p>
+                <p class="t-meta">Migrating from DocRaptor requires only updating your endpoint and JSON payload. Here is a direct comparison using cURL:</p>
 
                 <div class="seo-grid-2">
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>DocRaptor Request</span>
                         </div>
-                        <pre><code>curl -X POST https://docraptor.com/docs \
+                        <pre class="code"><code>curl -X POST https://docraptor.com/docs \
   -u YOUR_API_KEY: \
   -H "Content-Type: application/json" \
   -d '{
@@ -209,12 +210,12 @@
   }'</code></pre>
                     </div>
 
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>RenderPDF Request (Modern &amp; Clean)</span>
                             <button type="button" class="btn btn-sm copy-button" data-copy-target="renderpdf-code" aria-label="Copy RenderPDF snippet">Copy</button>
                         </div>
-                        <pre id="renderpdf-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
+                        <pre class="code" id="renderpdf-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -234,7 +235,7 @@
 
             <!-- FAQ Section -->
             <section class="faq-section" aria-labelledby="docraptor-faq-heading">
-                <div class="faq-header">
+                <div class="stack" style="gap:4px">
                     <h2 id="docraptor-faq-heading">Frequently Asked Questions</h2>
                     <p>Common questions from developers migrating from DocRaptor to RenderPDF.</p>
                 </div>

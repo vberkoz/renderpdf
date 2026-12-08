@@ -13,13 +13,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
 <link rel="stylesheet" href="/styles/app-overrides.css">
+<style>
+  #stats-frame[data-auth="gate"] { grid-template-columns: minmax(0, 1fr); }
+  #stats-frame[data-auth="gate"] :is(.rail, .scrim, [data-action="nav"]) { display: none; }
+</style>
 <script src="https://unpkg.com/lucide@latest" defer></script>
 <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
 </head>
 <body>
   <div class="app" id="stats-frame" data-auth="gate">
     <div class="scrim" data-action="nav-close" aria-hidden="true"></div>
-    <aside class="rail" aria-label="Stats navigation">
+    <aside id="stats-rail" class="rail" aria-label="Stats navigation" hidden>
       <div class="rail-brand">
         <div class="rail-logo">RP</div>
         <div class="rail-name">RENDERPDF<span>//STATS</span></div>
@@ -50,7 +54,7 @@
 
     <div class="main">
       <header class="topbar" aria-label="RenderPDF stats header">
-        <button type="button" class="btn btn-ghost btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false">
+        <button id="stats-nav-toggle" type="button" class="btn btn-ghost btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false" hidden>
           <i data-lucide="panel-left"></i>
         </button>
         <nav class="crumbs" aria-label="Breadcrumb">
@@ -66,15 +70,15 @@
       </header>
 
       <main class="content" id="main-content" tabindex="-1">
-        <section id="login-gate" class="ds-stack" style="margin:auto;width:100%;max-width:360px">
+        <section id="login-gate" class="stack" style="margin:auto;width:100%;max-width:360px">
           <div class="panel">
             <div class="panel-h">
               <h1 class="panel-t"><i data-lucide="lock"></i> Private Telemetry Access</h1>
             </div>
-            <div class="panel-b ds-stack">
+            <div class="panel-b stack">
               <span class="t-meta mono">AUTHENTICATION REQUIRED</span>
               <div class="c-er t-meta mono" id="gate-err" role="alert" hidden></div>
-              <form class="ds-stack" id="login-form">
+              <form class="stack" id="login-form">
                 <div class="field">
                   <label for="inp-user">Login</label>
                   <input id="inp-user" name="username" type="text" class="inp mono" autocomplete="username" required>
@@ -89,9 +93,9 @@
           </div>
         </section>
 
-        <div class="ds-stack" id="stats-app" style="flex:1 1 auto;min-height:0" hidden>
+        <div class="stack" id="stats-app" style="flex:1 1 auto;min-height:0" hidden>
           <!-- VIEW: STATS -->
-          <div id="view-stats" class="ds-stack">
+          <div id="view-stats" class="stack">
             <section class="panel" aria-label="Telemetry Controls">
               <div class="panel-h">
                 <h1 class="panel-t">RenderPDF Telemetry</h1>
@@ -112,7 +116,7 @@
               </div>
             </section>
 
-            <div class="panel panel-b ds-row" id="stats-error" role="alert" hidden>
+            <div class="panel panel-b row" id="stats-error" role="alert" hidden>
               <span class="c-er mono" id="stats-error-msg">Unable to reach telemetry API.</span>
               <div class="spacer"></div>
               <button type="button" class="btn btn-xs" id="btn-retry">Retry</button>
@@ -162,7 +166,7 @@
               </div>
             </section>
 
-            <section class="ds-grid-3" aria-label="Telemetry Breakdown">
+            <section class="grid-3" aria-label="Telemetry Breakdown">
               <article class="panel" aria-labelledby="lbl-plans">
                 <div class="panel-h">
                   <h2 class="panel-t" id="lbl-plans">Plans &amp; Latency</h2>
@@ -170,7 +174,7 @@
                   <span class="t-meta mono" id="cnt-plans">0</span>
                 </div>
                 <div class="tbl-wrap no-x" style="max-height:150px">
-                  <table class="dt clip">
+                  <table class="dt clip" data-static>
                     <thead>
                       <tr>
                         <th>Plan</th>
@@ -181,7 +185,7 @@
                     <tbody id="tbody-plans"></tbody>
                   </table>
                 </div>
-                <div class="panel-b ds-stack" id="latency-box">
+                <div class="panel-b stack" id="latency-box">
                   <div class="t-label">Latency Buckets</div>
                 </div>
               </article>
@@ -193,7 +197,7 @@
                   <span class="t-meta mono" id="cnt-countries">0</span>
                 </div>
                 <div class="tbl-wrap no-x" style="max-height:260px">
-                  <table class="dt clip">
+                  <table class="dt clip" data-static>
                     <thead>
                       <tr>
                         <th>Country</th>
@@ -213,7 +217,7 @@
                   <span class="t-meta mono" id="cnt-events">0</span>
                 </div>
                 <div class="tbl-wrap no-x" style="max-height:130px">
-                  <table class="dt clip">
+                  <table class="dt clip" data-static>
                     <thead>
                       <tr>
                         <th>Event</th>
@@ -225,7 +229,7 @@
                   </table>
                 </div>
                 <div class="tbl-wrap no-x" style="max-height:130px;border-top:1px solid var(--ln)">
-                  <table class="dt clip">
+                  <table class="dt clip" data-static>
                     <thead>
                       <tr>
                         <th>Path</th>
@@ -251,7 +255,7 @@
                 </div>
               </div>
               <div class="tbl-wrap no-x" style="max-height:380px">
-                <table class="dt clip">
+                <table class="dt clip" data-static>
                   <thead>
                     <tr>
                       <th>UTC Time</th>
@@ -271,7 +275,7 @@
           </div>
 
           <!-- VIEW: CHATS -->
-          <div id="view-chats" class="ds-stack" style="flex:1 1 0;min-height:0" hidden>
+          <div id="view-chats" class="stack" style="flex:1 1 0;min-height:0" hidden>
             <section class="panel" aria-label="Chatbot Inbox Controls">
               <div class="panel-h">
                 <h2 class="panel-t">Support Chatbot Inbox</h2>
@@ -291,27 +295,27 @@
               </div>
             </section>
 
-            <div class="panel panel-b ds-row" id="chats-error" role="alert" hidden>
+            <div class="panel panel-b row" id="chats-error" role="alert" hidden>
               <span class="c-er mono" id="chats-error-msg">Unable to reach chatbot API.</span>
               <div class="spacer"></div>
               <button type="button" class="btn btn-xs" id="btn-chats-retry">Retry</button>
             </div>
 
-            <section class="ds-inbox-split" aria-label="Chat Sessions and Transcript">
-              <article class="panel ds-inbox-pane">
+            <section class="rpdf-inbox-split" aria-label="Chat Sessions and Transcript">
+              <article class="panel rpdf-inbox-pane">
                 <div class="panel-h">
                   <h3 class="panel-t">Sessions</h3>
                   <div class="spacer"></div>
                   <span class="t-meta mono" id="chat-list-count">0</span>
                 </div>
-                <div class="ds-inbox-scroll" id="chat-sessions-list">
+                <div class="rpdf-inbox-scroll" id="chat-sessions-list">
                   <div class="panel-b t-meta mono">No chat sessions found.</div>
                 </div>
               </article>
 
-              <article class="panel ds-inbox-pane" id="chat-detail-panel">
+              <article class="panel rpdf-inbox-pane" id="chat-detail-panel">
                 <div class="panel-b t-meta mono" id="chat-detail-empty">Select a chat session to inspect transcript and reply.</div>
-                <div id="chat-detail-content" class="ds-inbox-pane" style="flex:1 1 0" hidden>
+                <div id="chat-detail-content" class="rpdf-inbox-pane" style="flex:1 1 0" hidden>
                   <div class="panel-h">
                     <span class="panel-t mono" id="chat-detail-id">—</span>
                     <span class="badge b-mu" id="chat-detail-status">—</span>
@@ -322,9 +326,9 @@
                       <button type="button" class="btn btn-xs" data-set-status="resolved" id="btn-status-resolved">Resolved</button>
                     </div>
                   </div>
-                  <div class="panel-b ds-row t-meta mono" id="chat-detail-meta" style="border-bottom:1px solid var(--ln);flex-shrink:0"></div>
-                  <div class="panel-b ds-inbox-scroll ds-stack" id="chat-transcript"></div>
-                  <form class="panel-f ds-row" id="chat-reply-form" style="flex-shrink:0">
+                  <div class="panel-b row t-meta mono" id="chat-detail-meta" style="border-bottom:1px solid var(--ln);flex-shrink:0"></div>
+                  <div class="panel-b rpdf-inbox-scroll stack" id="chat-transcript"></div>
+                  <form class="panel-f row" id="chat-reply-form" style="flex-shrink:0">
                     <textarea id="chat-reply-input" class="inp" style="flex:1 1 auto;height:auto;min-height:40px;padding:6px 8px" placeholder="Write operator reply… (Ctrl/Cmd+Enter to send)" rows="2" required></textarea>
                     <button type="submit" class="btn btn-pri btn-sm" id="btn-chat-send">Send Reply</button>
                   </form>
@@ -334,10 +338,10 @@
           </div>
 
           <!-- VIEW: SETTINGS -->
-          <div id="view-settings" class="ds-stack" hidden>
+          <div id="view-settings" class="stack" hidden>
             <section class="panel">
               <div class="panel-h"><h2 class="panel-t"><i data-lucide="sun"></i> Color Scheme</h2></div>
-              <div class="panel-b ds-stack">
+              <div class="panel-b stack">
                 <p class="t-meta">Switch between dark and light interface themes.</p>
                 <div id="statsSchemeSeg" class="seg" data-seg role="group" aria-label="Color scheme">
                   <button type="button" value="dark" aria-pressed="true">Dark</button>
@@ -347,9 +351,9 @@
             </section>
             <section class="panel">
               <div class="panel-h"><h2 class="panel-t"><i data-lucide="palette"></i> Visual Preset</h2></div>
-              <div class="panel-b ds-stack">
+              <div class="panel-b stack">
                 <p class="t-meta">Select an accent and surface tint preset.</p>
-                <div id="statsPresetGrid" class="ds-preset-grid"></div>
+                <div id="statsPresetGrid" class="rpdf-preset-grid"></div>
               </div>
             </section>
           </div>
@@ -456,6 +460,8 @@
         $id('btn-auto').setAttribute('aria-pressed', 'false');
         $id('auto-dot').className = 'dot';
         $id('stats-frame').dataset.auth = 'gate';
+        $id('stats-rail').hidden = true;
+        $id('stats-nav-toggle').hidden = true;
         $id('login-gate').hidden = false;
         $id('stats-app').hidden = true;
         $id('btn-logout').hidden = true;
@@ -465,6 +471,8 @@
 
       const showApp = () => {
         $id('stats-frame').dataset.auth = 'app';
+        $id('stats-rail').hidden = false;
+        $id('stats-nav-toggle').hidden = false;
         $id('login-gate').hidden = true;
         $id('stats-app').hidden = false;
         $id('btn-logout').hidden = false;
@@ -550,7 +558,7 @@
         const nodes = [title];
         for (const [label, count] of rows) {
           const pct = total > 0 ? (count / total) * 100 : 0;
-          const row = el('div', 'ds-row');
+          const row = el('div', 'row');
           const lbl = el('span', 't-meta mono', label);
           lbl.style.width = '90px';
           const meter = el('div', 'meter');
@@ -761,12 +769,12 @@
         }
         const frag = document.createDocumentFragment();
         for (const c of filtered) {
-          const btn = el('button', 'panel-b ds-stack');
+          const btn = el('button', 'panel-b stack');
           btn.type = 'button';
           btn.style.cssText = 'width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ln);cursor:pointer;gap:4px';
           if (c.sessionId === state.selectedChatId) btn.style.background = 'var(--ac-bg)';
           btn.dataset.sessionId = c.sessionId;
-          const top = el('div', 'ds-row');
+          const top = el('div', 'row');
           if (c.unreadByAdmin) top.append(el('span', 'dot er'));
           const who = el('span', 'mono ellip', c.visitorEmail || c.sessionId);
           who.style.flex = '1 1 auto';
@@ -814,7 +822,7 @@
           const frag = document.createDocumentFragment();
           for (const m of msgs) {
             const sender = m.sender || (m.role === 'operator' ? 'operator' : m.role === 'assistant' ? 'assistant' : 'visitor');
-            const box = el('div', 'ds-chat-msg');
+            const box = el('div', 'rpdf-chat-msg');
             box.dataset.role = sender;
             const head = el('div', 't-meta mono', `${sender === 'operator' ? 'Operator' : sender === 'assistant' ? 'Nova Micro AI' : 'Visitor'} · ${fmtUtcShort(m.timestamp)}`);
             const body = el('div', '', m.content || '');

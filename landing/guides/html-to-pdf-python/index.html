@@ -31,6 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
 
     <!-- JSON-LD Structured Data -->
@@ -80,10 +81,10 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="seo-shell ds-public-wrap">
+        <main id="main-content" tabindex="-1" class="wrap site-main">
             <!-- Hero Section -->
-            <section class="seo-hero" aria-labelledby="python-heading">
-                <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+            <section  class="panel" aria-labelledby="python-heading"><div class="panel-b stack">
+                <nav class="crumbs" aria-label="Breadcrumb">
                     <a href="/">Home</a>
                     <span aria-hidden="true">/</span>
                     <a href="/guides/html-to-pdf-python/">Guides</a>
@@ -93,56 +94,56 @@
                 <h1 id="python-heading">How to Convert HTML to PDF in Python (Fast &amp; Modern)</h1>
                 <p class="lead">Struggling with WeasyPrint's system C-dependencies in Docker, deprecated wkhtmltopdf vulnerabilities, or heavyweight Playwright containers? RenderPDF lets Python engineers convert HTML to PDF with a simple <code>requests</code> call.</p>
                 
-                <div class="seo-hero-actions">
+                <div class="row">
                     <a class="btn btn-pri" href="/#playground">Try the playground</a>
                     <a class="btn" href="/docs/api/quick-start/">Quick start guide</a>
                 </div>
 
-                <div class="seo-pill-group">
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Zero System C Dependencies (No Cairo/Pango)</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Clean Docker &amp; Alpine Builds</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>FastAPI, Django &amp; Flask Ready</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>AES-256 PDF Encryption</span>
+                <div class="row">
+                    <span class="badge">Zero System C Dependencies (No Cairo/Pango)</span>
+                    <span class="badge">Clean Docker &amp; Alpine Builds</span>
+                    <span class="badge">FastAPI, Django &amp; Flask Ready</span>
+                    <span class="badge">AES-256 PDF Encryption</span>
                 </div>
-            </section>
+            </div></section>
 
             <!-- Why Python Developers Avoid Legacy Tools -->
-            <section class="seo-grid-3" aria-label="Python PDF Challenges">
-                <div class="seo-card">
+            <section class="grid-3" aria-label="Python PDF Challenges">
+                <div  class="panel"><div class="panel-b stack">
                     <h2>No Cairo or Pango C-Libs</h2>
                     <p>WeasyPrint requires <code>libcairo2</code>, <code>libpango-1.0</code>, and <code>libgdk-pixbuf</code>. In minimal Docker images, maintaining these native packages causes bloat and compilation failures.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Goodbye Abandoned wkhtmltopdf</h2>
                     <p>wkhtmltopdf is officially archived and relies on an unpatched 2012 WebKit fork. It lacks modern CSS Grid, Flexbox, and modern web fonts, and introduces serious SSRF risks.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Instant Cloud Scale</h2>
                     <p>Running headless Chrome via Pyppeteer or Playwright consumes 500MB+ RAM per process. RenderPDF offloads browser rendering to serverless Lambda workers automatically.</p>
-                </div>
+                </div></div>
             </section>
 
             <!-- Step-by-Step Code Tutorial -->
-            <section class="step-container" aria-labelledby="python-tutorial-heading">
-                <div class="faq-header">
+            <section class="stack" aria-labelledby="python-tutorial-heading">
+                <div class="stack" style="gap:4px">
                     <h2 id="python-tutorial-heading">Step-by-Step: Converting HTML to PDF in Python</h2>
                     <p>A complete walkthrough using Python and the standard <code>requests</code> library.</p>
                 </div>
 
                 <!-- Step 1 -->
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">1</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">1</span>
                         <h3>Basic Conversion with Requests (Zero System Libs)</h3>
                     </div>
-                    <p class="step-description">Install requests via <code>pip install requests</code> and generate your first PDF in less than 20 lines of code:</p>
+                    <p class="t-meta">Install requests via <code>pip install requests</code> and generate your first PDF in less than 20 lines of code:</p>
 
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>render_pdf.py</span>
                             <button type="button" class="btn btn-sm copy-button" data-copy-target="python-basic-code" aria-label="Copy Python basic snippet">Copy</button>
                         </div>
-                        <pre id="python-basic-code"><code>import os
+                        <pre class="code" id="python-basic-code"><code>import os
 import requests
 
 def html_to_pdf(html_content: str, output_filename: str):
@@ -185,22 +186,22 @@ def html_to_pdf(html_content: str, output_filename: str):
 # Example usage
 html_to_pdf("&lt;h1&gt;Invoice #4029&lt;/h1&gt;&lt;p&gt;Client: Wayne Enterprises&lt;/p&gt;", "invoice.pdf")</code></pre>
                     </div>
-                </div>
+                </div></div>
 
                 <!-- Step 2 -->
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">2</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">2</span>
                         <h3>Structured Data Interpolation (No Jinja2 Needed)</h3>
                     </div>
-                    <p class="step-description">Instead of managing Jinja2 string interpolation and escaping manually, pass structured <code>data</code> in your request. RenderPDF safely binds and escapes variables automatically:</p>
+                    <p class="t-meta">Instead of managing Jinja2 string interpolation and escaping manually, pass structured <code>data</code> in your request. RenderPDF safely binds and escapes variables automatically:</p>
 
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>structured_render.py</span>
                             <button type="button" class="btn btn-sm copy-button" data-copy-target="python-structured-code" aria-label="Copy Python structured code">Copy</button>
                         </div>
-                        <pre id="python-structured-code"><code>payload = {
+                        <pre class="code" id="python-structured-code"><code>payload = {
     "version": "1",
     "source": {
         "type": "html",
@@ -221,22 +222,22 @@ html_to_pdf("&lt;h1&gt;Invoice #4029&lt;/h1&gt;&lt;p&gt;Client: Wayne Enterprise
     }
 }</code></pre>
                     </div>
-                </div>
+                </div></div>
 
                 <!-- Step 3 -->
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">3</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">3</span>
                         <h3>FastAPI / Django Streaming Response</h3>
                     </div>
-                    <p class="step-description">Here is how to serve the generated PDF directly in a FastAPI endpoint without writing to local disk:</p>
+                    <p class="t-meta">Here is how to serve the generated PDF directly in a FastAPI endpoint without writing to local disk:</p>
 
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>main.py (FastAPI)</span>
                             <button type="button" class="btn btn-sm copy-button" data-copy-target="python-fastapi-code" aria-label="Copy FastAPI code">Copy</button>
                         </div>
-                        <pre id="python-fastapi-code"><code>from fastapi import FastAPI, HTTPException
+                        <pre class="code" id="python-fastapi-code"><code>from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 import httpx
 import os
@@ -268,12 +269,12 @@ async def download_report(title: str):
             headers={"Content-Disposition": "attachment; filename=report.pdf"}
         )</code></pre>
                     </div>
-                </div>
+                </div></div>
             </section>
 
             <!-- FAQ Section -->
             <section class="faq-section" aria-labelledby="python-faq-heading">
-                <div class="faq-header">
+                <div class="stack" style="gap:4px">
                     <h2 id="python-faq-heading">Frequently Asked Questions</h2>
                     <p>Common questions about generating PDFs from Python applications.</p>
                 </div>

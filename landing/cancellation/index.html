@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,20 +47,20 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <section class="legal-hero" aria-labelledby="cancellation-title">
-                <p class="eyebrow">Subscription Management</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <section  class="panel" aria-labelledby="cancellation-title"><div class="panel-b stack">
+                <p class="t-label c-ac">Subscription Management</p>
                 <h1 id="cancellation-title">Cancellation Policy</h1>
-                <div class="legal-meta">
+                <div class="row">
                     <span>Effective Date: August 1, 2026</span>
                     <span>Last Updated: September 16, 2026</span>
                     <span class="badge">Self-Serve 24/7</span>
                 </div>
-            </section>
+            </div></section>
 
-            <div class="legal-layout">
-                <aside class="legal-sidebar" aria-label="Table of contents">
-                    <p class="legal-sidebar-title">Sections</p>
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav" aria-label="Table of contents">
+                    <p class="t-label t-dim">Sections</p>
                     <nav aria-label="Cancellation policy sections">
                         <a href="#how-to-cancel">1. How to Cancel</a>
                         <a href="#billing-cycle">2. Billing Cycle &amp; Quota</a>
@@ -70,11 +71,11 @@
                     </nav>
                 </aside>
 
-                <div class="legal-content">
-                    <section id="how-to-cancel" class="legal-section" aria-labelledby="how-to-cancel-heading">
+                <div class="stack">
+                    <section id="how-to-cancel"  class="panel" aria-labelledby="how-to-cancel-heading"><div class="panel-b stack">
                         <h2 id="how-to-cancel-heading">1. How to Cancel Your Subscription</h2>
                         <p>You may cancel your RenderPDF paid subscription at any time. There are no cancellation fees, no lock-in contracts, and no need to speak with sales agents. You can complete cancellation entirely self-serve in seconds:</p>
-                        <div class="legal-callout">
+                        <div class="panel" style="border-color:var(--wn);background:var(--wn-bg)"><div class="panel-b row" style="align-items:flex-start">
                             <div class="legal-callout-icon" aria-hidden="true"><i data-lucide="check"></i></div>
                             <div class="legal-callout-content">
                                 <strong>Step-by-Step Self-Serve Cancellation</strong>
@@ -84,12 +85,12 @@
                                 4. A secure portal tab opens to the <strong>Paddle Customer Portal</strong>.<br>
                                 5. Click <strong>"Cancel Subscription"</strong> under your active plan and confirm.</p>
                             </div>
-                        </div>
+                        </div></div>
                         <p>Upon cancellation, Paddle (our Merchant of Record) immediately sends an automated confirmation email to your registered address verifying that your recurring billing has stopped.</p>
                         <p>If you prefer assistance, you can also email us at <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a> from your registered account email, and our support team will execute the cancellation on your behalf within 24 hours.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="billing-cycle" class="legal-section" aria-labelledby="billing-cycle-heading">
+                    <section id="billing-cycle"  class="panel" aria-labelledby="billing-cycle-heading"><div class="panel-b stack">
                         <h2 id="billing-cycle-heading">2. What Happens to Your Access and Quota</h2>
                         <p>When you cancel a subscription:</p>
                         <ul>
@@ -98,25 +99,25 @@
                             <li><strong>Automatic Free Tier Transition:</strong> Once the billing period concludes, your account automatically transitions to our Free tier (25 PDFs per month). Your existing API keys remain valid and your stored templates are preserved.</li>
                             <li><strong>Reactivating Anytime:</strong> You can choose to reactivate or upgrade your subscription at any future time directly from the dashboard.</li>
                         </ul>
-                    </section>
+                    </div></section>
 
-                    <section id="refund-guarantee" class="legal-section" aria-labelledby="refund-guarantee-heading">
+                    <section id="refund-guarantee"  class="panel" aria-labelledby="refund-guarantee-heading"><div class="panel-b stack">
                         <h2 id="refund-guarantee-heading">3. 14-Day Money-Back Guarantee</h2>
                         <p>Cancelling stops future renewals. If you are unsatisfied and would like a full refund for your most recent payment, you are protected by our 14-day money-back guarantee:</p>
                         <p>Customers are eligible for a <strong>100% full refund</strong> within <strong>14 calendar days</strong> of payment if total PDF generation usage has not exceeded 10% of their plan's monthly quota (less than 500 PDFs for Starter, or less than 2,000 PDFs for Professional, on either monthly or annual subscriptions). To request a refund, see our <a href="/refund/">Refund Policy</a>.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="overage-packs" class="legal-section" aria-labelledby="overage-packs-heading">
+                    <section id="overage-packs"  class="panel" aria-labelledby="overage-packs-heading"><div class="panel-b stack">
                         <h2 id="overage-packs-heading">4. Overage Credit Packs</h2>
                         <p>Purchases of on-demand overage credit packs (1,000 PDFs for $5 USD) are one-time payments and do not recur. They remain on your account until consumed. If you have not used any portion of an overage pack, it is eligible for a full refund within 14 days of purchase upon request.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="mor-details" class="legal-section" aria-labelledby="mor-details-heading">
+                    <section id="mor-details"  class="panel" aria-labelledby="mor-details-heading"><div class="panel-b stack">
                         <h2 id="mor-details-heading">5. Merchant of Record Processing</h2>
                         <p>All subscription payments, customer portals, tax handling, and cancellations are conducted through our authorized Merchant of Record, <strong>Paddle.com Market Ltd</strong> (Judd House, 18-29 Mora Street, London, EC1V 8BT, UK). Paddle provides the secure self-serve billing portal accessible from your RenderPDF dashboard.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="contact" class="legal-section" aria-labelledby="contact-heading">
+                    <section id="contact"  class="panel" aria-labelledby="contact-heading"><div class="panel-b stack">
                         <h2 id="contact-heading">6. Contact Support</h2>
                         <p>For any questions or cancellation assistance, our support team is available:</p>
                         <div class="legal-card-grid">
@@ -131,7 +132,7 @@
                                 <p>Fast response within 24 business hours</p>
                             </div>
                         </div>
-                    </section>
+                    </div></section>
                 </div>
             </div>
         </main>

@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,20 +47,20 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <section class="legal-hero" aria-labelledby="terms-title">
-                <p class="eyebrow">Legal Agreement</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <section  class="panel" aria-labelledby="terms-title"><div class="panel-b stack">
+                <p class="t-label c-ac">Legal Agreement</p>
                 <h1 id="terms-title">Terms of Service</h1>
-                <div class="legal-meta">
+                <div class="row">
                     <span>Effective Date: August 1, 2026</span>
                     <span>Last Updated: September 16, 2026</span>
                     <span class="badge">Version 1.2</span>
                 </div>
-            </section>
+            </div></section>
 
-            <div class="legal-layout">
-                <aside class="legal-sidebar" aria-label="Table of contents">
-                    <p class="legal-sidebar-title">Sections</p>
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav" aria-label="Table of contents">
+                    <p class="t-label t-dim">Sections</p>
                     <nav aria-label="Terms of Service sections">
                         <a href="#acceptance">1. Acceptance</a>
                         <a href="#permitted-use">2. Permitted Use</a>
@@ -76,20 +77,20 @@
                     </nav>
                 </aside>
 
-                <div class="legal-content">
-                    <section id="acceptance" class="legal-section" aria-labelledby="acceptance-heading">
+                <div class="stack">
+                    <section id="acceptance"  class="panel" aria-labelledby="acceptance-heading"><div class="panel-b stack">
                         <h2 id="acceptance-heading">1. Acceptance of Terms</h2>
                         <p>These Terms of Service ("Terms") constitute a legally binding agreement between you ("Customer", "you", or "your") and Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз Василь Сергійович) trading as RenderPDF ("RenderPDF", "we", "us", or "our"), governing your access to and use of the RenderPDF website, APIs, developer dashboard, and associated document conversion services (collectively, the "Service").</p>
                         <p>By creating an account, generating an API key, sending requests to our API, or using any part of the Service, you confirm that you are at least 18 years old, possess full legal authority to enter into this agreement, and agree to be bound by these Terms. If you are accessing the Service on behalf of a company or other legal entity, you represent that you have authority to bind that entity to these Terms.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="permitted-use" class="legal-section" aria-labelledby="permitted-use-heading">
+                    <section id="permitted-use"  class="panel" aria-labelledby="permitted-use-heading"><div class="panel-b stack">
                         <h2 id="permitted-use-heading">2. Permitted Use</h2>
                         <p>RenderPDF grants you a limited, non-exclusive, non-transferable, revocable license to use our API and dashboard strictly for converting authorized HTML, Markdown, web pages, and uploaded document packages into portable document format (PDF) files for your internal business operations or customer-facing applications.</p>
                         <p>You agree to comply with all applicable local, state, national, and international laws and regulations when using the Service, including data protection, export control, and intellectual property laws.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="prohibited-content" class="legal-section" aria-labelledby="prohibited-content-heading">
+                    <section id="prohibited-content"  class="panel" aria-labelledby="prohibited-content-heading"><div class="panel-b stack">
                         <h2 id="prohibited-content-heading">3. Prohibited Content and Abusive Activities</h2>
                         <p>RenderPDF maintains a zero-tolerance policy for illegal, harmful, or abusive usage. You expressly agree not to submit, render, store, or distribute any content that:</p>
                         <ul>
@@ -101,16 +102,16 @@
                             <li><strong>Child exploitation:</strong> Contains child sexual abuse material (CSAM) or any form of unlawful child sexual exploitation. Any detected incident will be reported immediately to law enforcement and relevant authorities.</li>
                             <li><strong>Infrastructure interference:</strong> Probes, scans, or tests the vulnerability of our systems without authorization; circumvents rate limits, quotas, or authentication mechanisms; or performs denial-of-service (DoS/DDoS) attacks.</li>
                         </ul>
-                        <div class="legal-callout">
+                        <div class="panel" style="border-color:var(--wn);background:var(--wn-bg)"><div class="panel-b row" style="align-items:flex-start">
                             <div class="legal-callout-icon" aria-hidden="true"><i data-lucide="alert-triangle"></i></div>
                             <div class="legal-callout-content">
                                 <strong>Immediate Termination for Cause</strong>
                                 <p>Violation of these prohibited content provisions will result in immediate termination of all API keys, account revocation without notice, and forfeiture of all fees paid.</p>
                             </div>
-                        </div>
-                    </section>
+                        </div></div>
+                    </div></section>
 
-                    <section id="usage-limits" class="legal-section" aria-labelledby="usage-limits-heading">
+                    <section id="usage-limits"  class="panel" aria-labelledby="usage-limits-heading"><div class="panel-b stack">
                         <h2 id="usage-limits-heading">4. Usage Limits and Quotas</h2>
                         <p>To ensure system stability, fair resource sharing, and reliable performance across all customers, RenderPDF enforces specific technical and account-level limits:</p>
                         <ul>
@@ -122,9 +123,9 @@
                             <li><strong>Payload constraints:</strong> Maximum 1 MiB request JSON, 768 KiB HTML body, 128 KiB CSS, 256 KiB dynamic variable data, 10 data nesting levels, and 1 MiB final rendered input. Uploaded ZIP packages are limited to 25 MB compressed, 50 MB uncompressed, and 500 files.</li>
                             <li><strong>Template constraints:</strong> Up to 100 stored customer templates per account, with a maximum of 1 MiB per template.</li>
                         </ul>
-                    </section>
+                    </div></section>
 
-                    <section id="pricing-billing" class="legal-section" aria-labelledby="pricing-billing-heading">
+                    <section id="pricing-billing"  class="panel" aria-labelledby="pricing-billing-heading"><div class="panel-b stack">
                         <h2 id="pricing-billing-heading">5. Clear Pricing, Intervals, and Quota Exhaustion</h2>
                         <p>All prices for RenderPDF subscriptions and services are denominated and billed in <strong>United States Dollars ($ USD)</strong>.</p>
                         <ul>
@@ -143,21 +144,21 @@
                                 </ol>
                             </li>
                         </ul>
-                    </section>
+                    </div></section>
 
-                    <section id="mor-paddle" class="legal-section" aria-labelledby="mor-heading">
+                    <section id="mor-paddle"  class="panel" aria-labelledby="mor-heading"><div class="panel-b stack">
                         <h2 id="mor-heading">6. Merchant of Record (Paddle)</h2>
-                        <div class="legal-callout">
+                        <div class="panel" style="border-color:var(--wn);background:var(--wn-bg)"><div class="panel-b row" style="align-items:flex-start">
                             <div class="legal-callout-icon" aria-hidden="true"><i data-lucide="info"></i></div>
                             <div class="legal-callout-content">
                                 <strong>Paddle as Merchant of Record</strong>
                                 <p>Our order process and payment transactions are conducted by our Merchant of Record, <strong>Paddle.com Market Ltd</strong> (and its global affiliates, "Paddle"). Paddle is the Merchant of Record for all customer orders, billing inquiries, and invoicing.</p>
                             </div>
-                        </div>
+                        </div></div>
                         <p>When you subscribe to a paid plan or purchase overage credits, you enter into a commercial relationship with Paddle. Paddle processes your payment information, manages currency conversion, calculates and remits applicable sales taxes, Goods and Services Tax (GST), and Value Added Tax (VAT), and provides your official payment receipts and invoices. Paddle's terms and privacy policies govern the processing of your payment details.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="cancellation-refunds" class="legal-section" aria-labelledby="cancellation-refunds-heading">
+                    <section id="cancellation-refunds"  class="panel" aria-labelledby="cancellation-refunds-heading"><div class="panel-b stack">
                         <h2 id="cancellation-refunds-heading">7. Cancellation and Refund Policy</h2>
                         <p>We provide full transparency and self-serve flexibility for account cancellations and refunds:</p>
                         <ul>
@@ -165,9 +166,9 @@
                             <li><strong>14-Day Refund Policy:</strong> If you are unsatisfied with RenderPDF, you are eligible for a 100% refund within fourteen (14) calendar days of your initial purchase or renewal, provided your total PDF generation usage during that billing cycle has not exceeded 10% of your plan's monthly quota (less than 500 PDFs for Starter, or less than 2,000 PDFs for Professional).</li>
                         </ul>
                         <p>For complete details on refund eligibility, overage credit refunds, and processing timelines, please review our full <a href="/refund/">Refund &amp; Cancellation Policy</a>.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="uptime-sla" class="legal-section" aria-labelledby="uptime-heading">
+                    <section id="uptime-sla"  class="panel" aria-labelledby="uptime-heading"><div class="panel-b stack">
                         <h2 id="uptime-heading">8. Uptime Disclaimer and SLA Limitations</h2>
                         <p>RenderPDF is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis. While we employ automated cloud scaling, redundant regional infrastructure, and continuous monitoring to maximize availability, we do not warrant that the Service will be uninterrupted, continuous, timely, error-free, or entirely free of bugs.</p>
                         <ul>
@@ -175,16 +176,16 @@
                             <li><strong>Maintenance &amp; Upstream Cloud Dependencies:</strong> Service availability may be affected by scheduled maintenance, emergency security updates, internet transmission delays, and infrastructure outages of our upstream cloud infrastructure provider (Amazon Web Services, region us-east-1).</li>
                             <li><strong>System Status:</strong> Real-time operational uptime and scheduled maintenance alerts are publicly viewable at any time on our <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System Status Page</a>.</li>
                         </ul>
-                    </section>
+                    </div></section>
 
-                    <section id="liability" class="legal-section" aria-labelledby="liability-heading">
+                    <section id="liability"  class="panel" aria-labelledby="liability-heading"><div class="panel-b stack">
                         <h2 id="liability-heading">9. Limitation of Liability and Disclaimer of Warranties</h2>
                         <p>TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW, INDIVIDUAL ENTREPRENEUR VASYL BERKOZ (RENDERPDF), HIS AFFILIATES, AND AGENTS DISCLAIM ALL WARRANTIES, EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING WITHOUT LIMITATION WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.</p>
                         <p>IN NO EVENT SHALL INDIVIDUAL ENTREPRENEUR VASYL BERKOZ (RENDERPDF) BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, REVENUE, DATA, GOODWILL, REPUTATION, BUSINESS INTERRUPTION, OR PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, REGARDLESS OF THE THEORY OF LIABILITY (WHETHER IN CONTRACT, TORT, STRICT LIABILITY, OR OTHERWISE), EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.</p>
                         <p>OUR TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO THESE TERMS OR YOUR USE OF THE SERVICE SHALL UNDER NO CIRCUMSTANCES EXCEED THE GREATER OF: (A) FIFTY UNITED STATES DOLLARS ($50.00 USD), OR (B) THE TOTAL AMOUNT ACTUALLY PAID BY YOU TO RENDERPDF DURING THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="termination" class="legal-section" aria-labelledby="termination-heading">
+                    <section id="termination"  class="panel" aria-labelledby="termination-heading"><div class="panel-b stack">
                         <h2 id="termination-heading">10. Account Suspension and Termination</h2>
                         <p>You may terminate your account at any time by cancelling your subscription in the dashboard and discontinuing use of our APIs. We reserve the right to suspend or terminate your access, revoke API keys, and disable your account at our sole discretion, with or without notice, in the event of:</p>
                         <ul>
@@ -194,14 +195,14 @@
                             <li>Technical, infrastructure, or security issues threatening system integrity.</li>
                             <li>Fraudulent, chargeback, or unlawful payment activities.</li>
                         </ul>
-                    </section>
+                    </div></section>
 
-                    <section id="governing-law" class="legal-section" aria-labelledby="governing-law-heading">
+                    <section id="governing-law"  class="panel" aria-labelledby="governing-law-heading"><div class="panel-b stack">
                         <h2 id="governing-law-heading">11. Governing Law and Jurisdiction</h2>
                         <p>These Terms shall be governed by and construed in accordance with the laws of Ukraine, without regard to conflict of law principles. Any dispute, claim, or controversy arising out of or relating to these Terms or the breach, termination, enforcement, interpretation, or validity thereof shall be resolved by competent courts in Ukraine, or at the Customer's option, through binding international arbitration in accordance with UNCITRAL Arbitration Rules.</p>
-                    </section>
+                    </div></section>
 
-                    <section id="contact" class="legal-section" aria-labelledby="contact-heading">
+                    <section id="contact"  class="panel" aria-labelledby="contact-heading"><div class="panel-b stack">
                         <h2 id="contact-heading">12. Merchant Identity and Contact Information</h2>
                         <p>The Service is owned and operated by:</p>
                         <div class="legal-card-grid">
@@ -220,7 +221,7 @@
                                 <p>Response Time: Within 24-48 business hours</p>
                             </div>
                         </div>
-                    </section>
+                    </div></section>
                 </div>
             </div>
         </main>

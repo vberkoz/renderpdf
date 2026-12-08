@@ -31,6 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
 
     <!-- JSON-LD Structured Data -->
@@ -80,10 +81,10 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="seo-shell ds-public-wrap">
+        <main id="main-content" tabindex="-1" class="wrap site-main">
             <!-- Hero Section -->
-            <section class="seo-hero" aria-labelledby="invoices-heading">
-                <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+            <section  class="panel" aria-labelledby="invoices-heading"><div class="panel-b stack">
+                <nav class="crumbs" aria-label="Breadcrumb">
                     <a href="/">Home</a>
                     <span aria-hidden="true">/</span>
                     <a href="/use-cases/generate-invoices-pdf-api/">Use Cases</a>
@@ -93,63 +94,63 @@
                 <h1 id="invoices-heading">Automated Invoice PDF Generation API for Developers</h1>
                 <p class="lead">Generate branded, multi-page, pixel-perfect invoice PDFs programmatically. Combine HTML/CSS templates with dynamic customer data, automated pagination, and AES-256 encryption.</p>
                 
-                <div class="seo-hero-actions">
+                <div class="row">
                     <a class="btn btn-pri" href="/#playground">Test invoice rendering</a>
                     <a class="btn" href="/docs/api/render-document/">Document JSON docs</a>
                 </div>
 
-                <div class="seo-pill-group">
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Dynamic Page Counters (Page X of Y)</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>AES-256 PDF Password Encryption</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Clean Table Page Breaks</span>
-                    <span class="seo-pill"><span class="seo-pill-dot" aria-hidden="true"></span>Asynchronous Billing Batches</span>
+                <div class="row">
+                    <span class="badge">Dynamic Page Counters (Page X of Y)</span>
+                    <span class="badge">AES-256 PDF Password Encryption</span>
+                    <span class="badge">Clean Table Page Breaks</span>
+                    <span class="badge">Asynchronous Billing Batches</span>
                 </div>
-            </section>
+            </div></section>
 
             <!-- Key Features for Invoicing -->
-            <section class="seo-grid-3" aria-label="Invoicing Solutions">
-                <div class="seo-card">
+            <section class="grid-3" aria-label="Invoicing Solutions">
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Multi-Page Tables &amp; Breaks</h2>
                     <p>Prevent ugly table breaks across page boundaries. RenderPDF honors CSS <code>break-inside: avoid;</code> and repeating <code>&lt;thead&gt;</code> headers on multi-page itemized invoices.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>Dynamic Headers &amp; Footers</h2>
                     <p>Embed native Chromium running headers and footers with zero layout shifts. Easily inject dynamic page counters, dates, and payment instructions on every page.</p>
-                </div>
-                <div class="seo-card">
+                </div></div>
+                <div  class="panel"><div class="panel-b stack">
                     <h2>AES-256 PDF Encryption</h2>
                     <p>Send financial statements and sensitive customer invoices securely. Apply 128-bit or 256-bit password protection and restrict printing or copying permissions with one API parameter.</p>
-                </div>
+                </div></div>
             </section>
 
             <!-- Step by Step Implementation -->
-            <section class="step-container" aria-labelledby="implementation-steps-heading">
-                <div class="faq-header">
+            <section class="stack" aria-labelledby="implementation-steps-heading">
+                <div class="stack" style="gap:4px">
                     <h2 id="implementation-steps-heading">How It Works: 3 Steps to Automated Invoicing</h2>
                     <p>Integrate automated invoice generation into your SaaS billing workflow in minutes.</p>
                 </div>
 
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">1</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">1</span>
                         <h3>Define Structure &amp; Data Bindings</h3>
                     </div>
-                    <p class="step-description">Use standard HTML and CSS for layout. Mark dynamic values like customer names, amounts, and item tables with double-brace placeholders such as <code>{{invoice.number}}</code> and <code>{{customer.name}}</code>. All bindings are automatically HTML-escaped for security.</p>
-                </div>
+                    <p class="t-meta">Use standard HTML and CSS for layout. Mark dynamic values like customer names, amounts, and item tables with double-brace placeholders such as <code>{{invoice.number}}</code> and <code>{{customer.name}}</code>. All bindings are automatically HTML-escaped for security.</p>
+                </div></div>
 
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">2</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">2</span>
                         <h3>Send Render Request with Separated JSON</h3>
                     </div>
-                    <p class="step-description">Submit your template and structured invoice values in a single clean JSON payload. RenderPDF compiles the document and renders it using headless Chromium in under two seconds.</p>
+                    <p class="t-meta">Submit your template and structured invoice values in a single clean JSON payload. RenderPDF compiles the document and renders it using headless Chromium in under two seconds.</p>
 
-                    <div class="code-block">
-                        <div class="code-header">
+                    <div class="panel">
+                        <div class="panel-h">
                             <span>POST /api/v1/render &mdash; Invoice Render Example</span>
                             <button type="button" class="btn btn-sm copy-button" data-copy-target="invoice-curl-code" aria-label="Copy invoice render request">Copy</button>
                         </div>
-                        <pre id="invoice-curl-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
+                        <pre class="code" id="invoice-curl-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -172,15 +173,15 @@
     }
   }'</code></pre>
                     </div>
-                </div>
+                </div></div>
 
-                <div class="step-card">
-                    <div class="step-header">
-                        <span class="step-num">3</span>
+                <div  class="panel"><div class="panel-b stack">
+                    <div class="row">
+                        <span class="badge b-ac">3</span>
                         <h3>Download or Deliver via Webhook</h3>
                     </div>
-                    <p class="step-description">RenderPDF saves the generated PDF to encrypted Amazon S3 storage and returns a 15-minute presigned download URL. For asynchronous billing batches, provide a <code>webhookUrl</code> to receive a signed callback when the invoice is ready.</p>
-                </div>
+                    <p class="t-meta">RenderPDF saves the generated PDF to encrypted Amazon S3 storage and returns a 15-minute presigned download URL. For asynchronous billing batches, provide a <code>webhookUrl</code> to receive a signed callback when the invoice is ready.</p>
+                </div></div>
             </section>
 
             <!-- Month-End Batching Feature -->
@@ -191,7 +192,7 @@
 
             <!-- FAQ Section -->
             <section class="faq-section" aria-labelledby="invoices-faq-heading">
-                <div class="faq-header">
+                <div class="stack" style="gap:4px">
                     <h2 id="invoices-faq-heading">Frequently Asked Questions</h2>
                     <p>Common questions about generating invoices with RenderPDF.</p>
                 </div>

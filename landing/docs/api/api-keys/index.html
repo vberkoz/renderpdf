@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,19 +47,19 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <div class="ds-docs-grid">
-                <aside class="panel panel-b ds-docs-nav">
-                    <p class="sidebar-title">Documentation</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav">
+                    <p class="t-label t-dim">Documentation</p>
                     <nav aria-label="Documentation sections">
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Get started</summary>
                             <a href="/docs/api/">Quick start</a>
                             <a href="/docs/api/trial/">Anonymous trial</a>
                             <a href="/docs/api/request-basics/">Request basics</a>
                             <a href="/docs/api/authentication/">Authentication</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Render inputs</summary>
                             <a href="/docs/api/render/">Render HTML</a>
                             <a href="/docs/api/render-document/">Document JSON</a>
@@ -68,7 +69,7 @@
                             <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Templates & batches</summary>
                             <a href="/docs/api/templates/">Templates</a>
                             <a href="/docs/api/render-template/">Render a template</a>
@@ -77,32 +78,32 @@
                             <a href="/docs/api/batches/">Batch rendering</a>
                             <a href="/docs/api/merge/">Merge PDFs</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Delivery & errors</summary>
                             <a href="/docs/api/webhooks/">Webhooks</a>
                             <a href="/docs/api/response/">Response</a>
                             <a href="/docs/api/errors/">Errors</a>
                         </details>
-                        <details class="sidebar-group" open>
+                        <details class="docs-group sidebar-group" open>
                             <summary>API keys</summary>
                             <a href="/docs/api/api-keys/" class="is-active" aria-current="page">Manage API keys</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Code examples</summary>
                             <a href="/docs/api/examples/">Examples</a>
                         </details>
                     </nav>
-                    <div class="sidebar-note">
+                    <div class="stack" style="padding-top:8px;border-top:1px solid var(--ln);gap:4px">
                         <strong>Need an API key?</strong>
                         <p>Create and revoke keys from the dashboard.</p>
                         <a href="/app/">Open dashboard</a>
                     </div>
                 </aside>
 
-                <div class="content">
-                    <section class="doc-section" id="api-keys">
+                <div class="stack">
+                    <section  class="panel" id="api-keys"><div class="panel-b stack">
 <div class="section-heading">
-                            <p class="eyebrow">API key management</p>
+                            <p class="t-label c-ac">API key management</p>
                             <h1>API keys</h1>
                             <p>Authenticated dashboard users can create, list, and revoke keys through the management API.</p>
                         </div>
@@ -115,16 +116,16 @@
 
                         <h2>Create a key</h2>
                         <p class="section-copy"><code>POST /api-keys</code> accepts an optional JSON body with a <code>name</code> label (e.g. <code>{"name": "Production"}</code>). The plaintext key is returned only in this <code>200 OK</code> response, so store it securely.</p>
-                        <div class="code-block">
-                            <div class="code-header"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="create-key-code">Copy</button></div>
-                            <pre id="create-key-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/api-keys \
+                        <div class="panel">
+                            <div class="panel-h"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="create-key-code">Copy</button></div>
+                            <pre class="code" id="create-key-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/api-keys \
   -H "Authorization: Bearer YOUR_COGNITO_ID_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name": "Production Backend"}'</code></pre>
                         </div>
-                        <div class="code-block">
-                            <div class="code-header"><span>200 / application/json</span></div>
-                            <pre><code class="language-json">{
+                        <div class="panel">
+                            <div class="panel-h"><span>200 / application/json</span></div>
+                            <pre class="code"><code class="language-json">{
   "keyId": "key_5d1d...",
   "apiKey": "rpdf_live_...",
   "name": "Production Backend"
@@ -132,14 +133,14 @@
                         </div>
 
                         <h2>List keys</h2>
-                        <div class="code-block">
-                            <div class="code-header"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="list-keys-code">Copy</button></div>
-                            <pre id="list-keys-code"><code class="language-bash">curl https://renderpdf.vberkoz.com/api/v1/api-keys \
+                        <div class="panel">
+                            <div class="panel-h"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="list-keys-code">Copy</button></div>
+                            <pre class="code" id="list-keys-code"><code class="language-bash">curl https://renderpdf.vberkoz.com/api/v1/api-keys \
   -H "Authorization: Bearer YOUR_COGNITO_ID_TOKEN"</code></pre>
                         </div>
-                        <div class="code-block">
-                            <div class="code-header"><span>200 / application/json</span></div>
-                            <pre><code class="language-json">{
+                        <div class="panel">
+                            <div class="panel-h"><span>200 / application/json</span></div>
+                            <pre class="code"><code class="language-json">{
   "keys": [
     {
       "keyId": "5d1d...",
@@ -153,9 +154,9 @@
                         <p class="section-footnote"><code>createdAt</code> and <code>lastUsed</code> are Unix timestamps in seconds. <code>lastUsed</code> is omitted until the key is used.</p>
 
                         <h2>Revoke a key</h2>
-                        <div class="code-block">
-                            <div class="code-header"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="delete-key-code">Copy</button></div>
-                            <pre id="delete-key-code"><code class="language-bash">curl -X DELETE https://renderpdf.vberkoz.com/api/v1/api-keys/KEY_ID \
+                        <div class="panel">
+                            <div class="panel-h"><span>cURL</span><button type="button" class="btn btn-sm copy-button" data-copy-target="delete-key-code">Copy</button></div>
+                            <pre class="code" id="delete-key-code"><code class="language-bash">curl -X DELETE https://renderpdf.vberkoz.com/api/v1/api-keys/KEY_ID \
   -H "Authorization: Bearer YOUR_COGNITO_ID_TOKEN"</code></pre>
                         </div>
                         <p class="section-footnote">A successful revoke returns <code>204 No Content</code>. The key remains in the list with <code>isActive: false</code> and can no longer authorize PDF generation.</p>
@@ -163,7 +164,7 @@
                             <span class="callout-mark" aria-hidden="true">i</span>
                             <p>API-key management uses the dashboard login session, not an API key.</p>
                         </div>
-                    </section>
+                    </div></section>
                     <nav class="docs-pagination" aria-label="Documentation pagination">
                         <a class="pagination-link pagination-prev" href="/docs/api/errors/">
                             <span class="pagination-label">&larr; Previous</span>

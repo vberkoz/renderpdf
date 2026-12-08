@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,19 +47,19 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <div class="ds-docs-grid">
-                <aside class="panel panel-b ds-docs-nav">
-                    <p class="sidebar-title">Documentation</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav">
+                    <p class="t-label t-dim">Documentation</p>
                     <nav aria-label="Documentation sections">
-                        <details class="sidebar-group" open>
+                        <details class="docs-group sidebar-group" open>
                             <summary>Get started</summary>
                             <a href="/docs/api/">Quick start</a>
                             <a href="/docs/api/trial/">Anonymous trial</a>
                             <a href="/docs/api/request-basics/">Request basics</a>
                             <a href="/docs/api/authentication/" class="is-active" aria-current="page">Authentication</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Render inputs</summary>
                             <a href="/docs/api/render/">Render HTML</a>
                             <a href="/docs/api/render-document/">Document JSON</a>
@@ -68,7 +69,7 @@
                             <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Templates & batches</summary>
                             <a href="/docs/api/templates/">Templates</a>
                             <a href="/docs/api/render-template/">Render a template</a>
@@ -77,32 +78,32 @@
                             <a href="/docs/api/batches/">Batch rendering</a>
                             <a href="/docs/api/merge/">Merge PDFs</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Delivery & errors</summary>
                             <a href="/docs/api/webhooks/">Webhooks</a>
                             <a href="/docs/api/response/">Response</a>
                             <a href="/docs/api/errors/">Errors</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>API keys</summary>
                             <a href="/docs/api/api-keys/">Manage API keys</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Code examples</summary>
                             <a href="/docs/api/examples/">Examples</a>
                         </details>
                     </nav>
-                    <div class="sidebar-note">
+                    <div class="stack" style="padding-top:8px;border-top:1px solid var(--ln);gap:4px">
                         <strong>Need an API key?</strong>
                         <p>Create and revoke keys from the dashboard.</p>
                         <a href="/app/">Open dashboard</a>
                     </div>
                 </aside>
 
-                <div class="content">
-                    <section class="doc-section" id="authentication">
+                <div class="stack">
+                    <section  class="panel" id="authentication"><div class="panel-b stack">
 <div class="section-heading">
-                            <p class="eyebrow">Get started</p>
+                            <p class="t-label c-ac">Get started</p>
                             <h1>Authentication</h1>
                             <p>The production endpoints require an API key in the <code>Authorization: Bearer</code> request header.</p>
                         </div>
@@ -112,17 +113,17 @@
                             <p><code>Bearer</code> followed by your active RenderPDF API key, for example <code>sk_live_...</code>.</p>
                         </div>
                         <div class="code-block compact">
-                            <div class="code-header">
+                            <div class="panel-h">
                                 <span>Header</span>
                                 <button type="button" class="btn btn-sm copy-button" data-copy-target="auth-code">Copy</button>
                             </div>
-                            <pre id="auth-code"><code class="language-http">Authorization: Bearer YOUR_API_KEY</code></pre>
+                            <pre class="code" id="auth-code"><code class="language-http">Authorization: Bearer YOUR_API_KEY</code></pre>
                         </div>
                         <h2>Checking account quota (<code>GET /quota</code>)</h2>
                         <p class="section-copy">Query your monthly allowance without consuming a render via <code>GET /quota</code>. Authenticated responses also expose <code>X-Quota-Limit</code> and <code>X-Quota-Remaining</code> headers.</p>
                         <div class="code-block compact">
-                            <div class="code-header"><span>200 / application/json</span></div>
-                            <pre><code class="language-json">{
+                            <div class="panel-h"><span>200 / application/json</span></div>
+                            <pre class="code"><code class="language-json">{
   "limit": 25,
   "used": 4,
   "remaining": 21,
@@ -130,7 +131,7 @@
 }</code></pre>
                         </div>
                         <p class="section-footnote">Do not expose production API keys in client-side code or public repositories.</p>
-                    </section>
+                    </div></section>
                     <nav class="docs-pagination" aria-label="Documentation pagination">
                         <a class="pagination-link pagination-prev" href="/docs/api/request-basics/">
                             <span class="pagination-label">&larr; Previous</span>

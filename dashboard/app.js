@@ -117,7 +117,12 @@ browserWindow.setSelectOptions = function setSelectOptions(selectId, groups, sel
     })
   );
   if (selectedValue !== undefined && selectedValue !== null) select.value = selectedValue;
-  if (typeof window !== 'undefined' && window.DS?.upgradeSelects && select.parentElement) {
+  if (
+    !select.hasAttribute('data-no-custom') &&
+    typeof window !== 'undefined' &&
+    window.DS?.upgradeSelects &&
+    select.parentElement
+  ) {
     window.DS.upgradeSelects(select.parentElement);
   }
 };
@@ -430,9 +435,21 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
           return og;
         })
       );
-      if (selectedValue) templatePickerInput.value = selectedValue;
-      templatePickerInput.dispatchEvent(new Event('change', { bubbles: true }));
-      if (window.DS?.upgradeSelects) DS.upgradeSelects(templatePickerInput.parentElement);
+      if (selectedValue && templatePickerInput.value !== selectedValue) {
+        window._syncingTemplatePicker = true;
+        try {
+          templatePickerInput.value = selectedValue;
+        } finally {
+          window._syncingTemplatePicker = false;
+        }
+      }
+      if (
+        !templatePickerInput.hasAttribute('data-no-custom') &&
+        window.DS?.upgradeSelects &&
+        templatePickerInput.parentElement
+      ) {
+        DS.upgradeSelects(templatePickerInput.parentElement);
+      }
       setNotice(templatesStatus);
     } catch (error) {
       setNotice(templatesStatus, `Could not load templates. ${error.message}`, 'error');
@@ -576,26 +593,33 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
   }
 
   if (templatePickerInput) {
+    let isHandlingTemplateChange = false;
     templatePickerInput.addEventListener('change', async () => {
-      const [kind, value] = templatePickerInput.value.split(':', 2);
-      if (kind === 'new') {
-        if (typeof resetTemplateEditor === 'function') resetTemplateEditor();
-        setNotice(templatesStatus);
-      } else if (kind === 'starter') {
-        const starter = starterTemplates.get(value);
-        if (starter) {
-          if (typeof populateTemplateEditor === 'function') {
-            populateTemplateEditor({ ...starter, id: '' }, templatePickerInput.value);
+      if (window._syncingTemplatePicker || isHandlingTemplateChange) return;
+      isHandlingTemplateChange = true;
+      try {
+        const [kind, value] = templatePickerInput.value.split(':', 2);
+        if (kind === 'new') {
+          if (typeof resetTemplateEditor === 'function') resetTemplateEditor();
+          setNotice(templatesStatus);
+        } else if (kind === 'starter') {
+          const starter = starterTemplates.get(value);
+          if (starter) {
+            if (typeof populateTemplateEditor === 'function') {
+              populateTemplateEditor({ ...starter, id: '' }, templatePickerInput.value);
+            }
+            setNotice(
+              templatesStatus,
+              `Loaded the ${starter.name} starter. Save it to create your editable copy.`,
+              'success'
+            );
           }
-          setNotice(
-            templatesStatus,
-            `Loaded the ${starter.name} starter. Save it to create your editable copy.`,
-            'success'
-          );
+        } else if (kind === 'saved') {
+          const template = savedTemplates.get(value);
+          if (template) await openStoredTemplate(template);
         }
-      } else if (kind === 'saved') {
-        const template = savedTemplates.get(value);
-        if (template) await openStoredTemplate(template);
+      } finally {
+        isHandlingTemplateChange = false;
       }
     });
   }

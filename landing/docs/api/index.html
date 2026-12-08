@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,41 +47,41 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <section class="docs-hero">
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <section  class="panel"><div class="panel-b stack">
                 <div class="docs-hero-copy">
-                    <p class="eyebrow">Developer reference / v1</p>
+                    <p class="t-label c-ac">Developer reference / v1</p>
                     <h1>RenderPDF API</h1>
                     <p class="lead">Turn HTML into downloadable PDFs with one request. Start with the no-key trial endpoint, then move to authenticated generation when you’re ready.</p>
-                    <div class="docs-hero-meta" aria-label="API characteristics">
+                    <div class="row" aria-label="API characteristics">
                         <span>REST</span><span>JSON</span><span>Private PDF delivery</span>
                     </div>
                 </div>
-                <div class="base-url-card" aria-label="API connection details">
-                    <div class="base-url-heading"><span><i data-lucide="server"></i> Base URL</span><a href="https://renderpdf.vberkoz.com/api/v1/">API status <i data-lucide="arrow-up-right"></i></a></div>
+                <div  class="panel" aria-label="API connection details"><div class="panel-b stack">
+                    <div class="row"><span><i data-lucide="server"></i> Base URL</span><a href="https://renderpdf.vberkoz.com/api/v1/">API status <i data-lucide="arrow-up-right"></i></a></div>
                     <code>https://renderpdf.vberkoz.com/api/v1</code>
-                    <div class="quickstart-call">
-                        <span class="method-badge">POST</span>
+                    <div class="row">
+                        <span class="badge b-ac">POST</span>
                         <code>/trial/render</code>
-                        <span class="trial-badge"><i data-lucide="sparkles"></i> No key needed</span>
+                        <span class="badge b-ok"><i data-lucide="sparkles"></i> No key needed</span>
                     </div>
                     <p>Render your first PDF before creating an account.</p>
                     <p style="margin-top:0.5rem;font-size:0.875rem;">Machine-readable specs: <a href="/openapi.yaml">OpenAPI 3.1 YAML</a> · <a href="/llms.txt">llms.txt</a></p>
-                </div>
-            </section>
+                </div></div>
+            </div></section>
 
-            <div class="ds-docs-grid">
-                <aside class="panel panel-b ds-docs-nav">
-                    <p class="sidebar-title">Documentation</p>
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav">
+                    <p class="t-label t-dim">Documentation</p>
                     <nav aria-label="Documentation sections">
-                        <details class="sidebar-group" open>
+                        <details class="docs-group sidebar-group" open>
                             <summary>Get started</summary>
                             <a href="/docs/api/" class="is-active" aria-current="page">Quick start</a>
                             <a href="/docs/api/trial/">Anonymous trial</a>
                             <a href="/docs/api/request-basics/">Request basics</a>
                             <a href="/docs/api/authentication/">Authentication</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Render inputs</summary>
                             <a href="/docs/api/render/">Render HTML</a>
                             <a href="/docs/api/render-document/">Document JSON</a>
@@ -90,7 +91,7 @@
                             <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Templates & batches</summary>
                             <a href="/docs/api/templates/">Templates</a>
                             <a href="/docs/api/render-template/">Render a template</a>
@@ -99,64 +100,64 @@
                             <a href="/docs/api/batches/">Batch rendering</a>
                             <a href="/docs/api/merge/">Merge PDFs</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Delivery & errors</summary>
                             <a href="/docs/api/webhooks/">Webhooks</a>
                             <a href="/docs/api/response/">Response</a>
                             <a href="/docs/api/errors/">Errors</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>API keys</summary>
                             <a href="/docs/api/api-keys/">Manage API keys</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Code examples</summary>
                             <a href="/docs/api/examples/">Examples</a>
                         </details>
                     </nav>
-                    <div class="sidebar-note">
+                    <div class="stack" style="padding-top:8px;border-top:1px solid var(--ln);gap:4px">
                         <strong>Need an API key?</strong>
                         <p>Create and revoke keys from the dashboard.</p>
                         <a href="/app/">Open dashboard</a>
                     </div>
                 </aside>
 
-                <div class="content">
-                    <section class="doc-section" id="quick-start">
+                <div class="stack">
+                    <section  class="panel" id="quick-start"><div class="panel-b stack">
 <div class="section-heading">
-                            <p class="eyebrow">Get started</p>
+                            <p class="t-label c-ac">Get started</p>
                             <h2>Quick start</h2>
                             <p>Run one request to try RenderPDF without an account, then use the authenticated request below when you have an API key.</p>
                         </div>
-                        <div class="code-block">
-                            <div class="code-header">
+                        <div class="panel">
+                            <div class="panel-h">
                                 <span>Terminal</span>
                                 <button type="button" class="btn btn-sm copy-button" data-copy-target="quick-start-code"><i data-lucide="copy"></i> Copy</button>
                             </div>
-                            <pre id="quick-start-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/trial/render \
+                            <pre class="code" id="quick-start-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/trial/render \
   -H "Content-Type: application/json" \
   -d '{"html":"&lt;h1&gt;Hello World&lt;/h1&gt;"}'</code></pre>
                         </div>
                         <h3>Render with an API key</h3>
                         <p class="section-copy">Create a key in the <a href="/app/">dashboard</a>, then use the production endpoint.</p>
-                        <div class="code-block">
-                            <div class="code-header">
+                        <div class="panel">
+                            <div class="panel-h">
                                 <span>Terminal</span>
                                 <button type="button" class="btn btn-sm copy-button" data-copy-target="quick-start-auth-code"><i data-lucide="copy"></i> Copy</button>
                             </div>
-                            <pre id="quick-start-auth-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
+                            <pre class="code" id="quick-start-auth-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -d '{"version":"1","source":{"type":"html","content":"&lt;h1&gt;Hello World&lt;/h1&gt;"},"data":{}}'</code></pre>
                         </div>
                         <h3>Render an HTML file</h3>
                         <p class="section-copy">From this repository, use <code>jq</code> to read an HTML file as a JSON string before posting it.</p>
-                        <div class="code-block">
-                            <div class="code-header">
+                        <div class="panel">
+                            <div class="panel-h">
                                 <span>Terminal</span>
                                 <button type="button" class="btn btn-sm copy-button" data-copy-target="file-example-code"><i data-lucide="copy"></i> Copy</button>
                             </div>
-                            <pre id="file-example-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/trial/render \
+                            <pre class="code" id="file-example-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/trial/render \
   -H "Content-Type: application/json" \
   --data "$(jq -Rs '{html: .}' invoice.html)"</code></pre>
                         </div>
@@ -167,17 +168,17 @@
                         <p class="section-footnote">When you are ready for production, create an API key in the <a href="/app/">dashboard</a>, switch the path to <code>/render</code>, and send the key in the <code>Authorization</code> header.</p>
                         <h3 id="ai-agents">Use with AI agents</h3>
                         <p class="section-copy">Point your coding agent or LLM tool-calling setup to <a href="/llms.txt"><code>/llms.txt</code></a> for compact context and <a href="/openapi.yaml"><code>/openapi.yaml</code></a> for full OpenAPI 3.1 schemas.</p>
-                        <div class="code-block">
-                            <div class="code-header">
+                        <div class="panel">
+                            <div class="panel-h">
                                 <span>Prompt</span>
                                 <button type="button" class="btn btn-sm copy-button" data-copy-target="ai-agent-prompt-code"><i data-lucide="copy"></i> Copy</button>
                             </div>
-                            <pre id="ai-agent-prompt-code"><code class="language-text">Read https://renderpdf.vberkoz.com/llms.txt and https://renderpdf.vberkoz.com/openapi.yaml.
+                            <pre class="code" id="ai-agent-prompt-code"><code class="language-text">Read https://renderpdf.vberkoz.com/llms.txt and https://renderpdf.vberkoz.com/openapi.yaml.
 Use POST https://renderpdf.vberkoz.com/api/v1/render with Authorization: Bearer $RENDERPDF_API_KEY
 (or POST /api/v1/trial/render without a key). Include Idempotency-Key on retries.</code></pre>
                         </div>
                         <p class="section-copy">Agent-safe primitives built into the API: zero-key testing via <code>POST /trial/render</code>, 24-hour <code>Idempotency-Key</code> replay, structured error JSON (<code>field</code>, <code>retryable</code>, <code>Retry-After</code>), and <code>options.zeroRetention: true</code> for inline PDF delivery with zero storage writes.</p>
-                    </section>
+                    </div></section>
                     <nav class="docs-pagination" aria-label="Documentation pagination">
                         <a class="pagination-link pagination-next" href="/docs/api/trial/">
                             <span class="pagination-label">Next &rarr;</span>

@@ -24,7 +24,10 @@
     const height = Math.round(
       payload.getBoundingClientRect().bottom - stage.getBoundingClientRect().top
     );
-    if (height > 0) stage.style.height = `${height}px`;
+    const currentHeight = parseInt(stage.style.height, 10) || 0;
+    if (height > 0 && Math.abs(height - currentHeight) > 1) {
+      stage.style.height = `${height}px`;
+    }
   }
 
   if (typeof window !== 'undefined') {
@@ -38,8 +41,12 @@
         .find((frame) => frame?.contentWindow === event.source);
       if (!preview) return;
 
-      preview.style.height = `${Math.max(1, Math.ceil(data.height))}px`;
-      if (preview.id === 'documentJsonPreview') syncDocumentPreviewStageHeight();
+      const nextPx = Math.max(1, Math.ceil(data.height));
+      const currentPx = parseInt(preview.style.height, 10) || 0;
+      if (Math.abs(nextPx - currentPx) > 1) {
+        preview.style.height = `${nextPx}px`;
+        if (preview.id === 'documentJsonPreview') syncDocumentPreviewStageHeight();
+      }
     });
 
     window.addEventListener('resize', () =>

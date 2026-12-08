@@ -590,3 +590,46 @@ test('documentRequestFromEditor populates compliance and zeroRetention from form
     global.document = prevDoc;
   }
 });
+
+test('resetTemplateEditor and populateTemplateEditor do not dispatch change or recurse', () => {
+  const prevDoc = global.document;
+  const prevDOMParser = global.DOMParser;
+  try {
+    global.DOMParser = undefined;
+    let changeEvents = 0;
+    const picker = {
+      value: 'starter:invoice',
+      dispatchEvent() {
+        changeEvents += 1;
+        templates.resetTemplateEditor();
+      },
+    };
+    const elements = {
+      templateForm: { reset() {} },
+      templateId: { value: '' },
+      templateNameInput: { value: '', disabled: false },
+      templateTypeInput: { value: 'custom', disabled: false },
+      templateHtmlInput: { value: '', disabled: false },
+      templateVariablesInput: { value: '{}' },
+      templatePickerInput: picker,
+      deleteTemplateBtn: { hidden: false },
+      saveTemplateBtn: { disabled: false },
+    };
+    global.document = { getElementById: (id) => elements[id] || null };
+
+    const templates = require('./features/templates.js');
+    templates.resetTemplateEditor();
+    assert.strictEqual(picker.value, 'new');
+    assert.strictEqual(changeEvents, 0);
+
+    templates.populateTemplateEditor(
+      { id: 'tpl_1', name: 'Invoice', type: 'invoice', html: '<h1>Hi</h1>', variables: {} },
+      'saved:tpl_1'
+    );
+    assert.strictEqual(picker.value, 'saved:tpl_1');
+    assert.strictEqual(changeEvents, 0);
+  } finally {
+    global.document = prevDoc;
+    global.DOMParser = prevDOMParser;
+  }
+});

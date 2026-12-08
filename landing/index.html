@@ -32,9 +32,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <link rel="stylesheet" href="/styles/codemirror.min.css">
     <link rel="stylesheet" href="/chat-widget.css?v=6">
+    <style>
+      .rpdf-pg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .rpdf-pg-col > .row { min-height: var(--ctl-h); }
+      .rpdf-pg-box { position: relative; height: 340px; border: 1px solid var(--ln-2); border-radius: var(--r); overflow: hidden; background: var(--bg-0); transition: border-color .15s, box-shadow .15s; }
+      .rpdf-pg-box:hover, .rpdf-pg-box:focus-within { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac); }
+      .rpdf-pg-code { height: 100%; margin: 0; border: 0; overflow: hidden; pointer-events: none; }
+      .rpdf-pg-box .rpdf-preview-frame { height: 100%; border: 0; pointer-events: none; }
+      .rpdf-pg-hit { position: absolute; inset: 0; z-index: 2; background: transparent; border: 0; padding: 0; cursor: pointer; }
+      .rpdf-pg-modal { width: calc(100vw - 24px); max-width: none; height: calc(100dvh - 24px); max-height: none; }
+      .rpdf-pg-modal .dlg-b { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow: hidden; }
+      .rpdf-pg-pane { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+      .rpdf-pg-pane .rpdf-cm-host { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+      .rpdf-pg-pane .rpdf-cm-host .CodeMirror { flex: 1 1 0; height: auto; min-height: 0; }
+      .rpdf-pg-pane .rpdf-preview-frame { flex: 1 1 0; height: auto; min-height: 0; }
+      @media (min-width: 768px) {
+        .rpdf-pg-grid, .rpdf-pg-modal .dlg-b { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+      }
+      @media (max-width: 767.98px) {
+        .rpdf-pg-modal[data-mobile-pane="code"] [data-pane="preview"],
+        .rpdf-pg-modal[data-mobile-pane="preview"] [data-pane="code"] { display: none; }
+      }
+    </style>
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
@@ -198,12 +221,12 @@
                         <span id="quotaRemaining">3</span>&nbsp;<span id="quotaLabel">free PDFs left today</span>
                     </span>
                 </div>
-                <div class="panel-b ds-stack">
+                <div class="panel-b stack">
                     <p class="t-meta">The preview updates in your browser as you type and never uses your trial quota. When it looks right, render the same HTML as a PDF—no account or API key required.</p>
-                    <form id="pdfForm" class="ds-stack">
-                        <div class="ds-grid-2">
-                            <div class="ds-stack">
-                                <div class="ds-row">
+                    <form id="pdfForm" class="stack">
+                        <div class="rpdf-pg-grid">
+                            <div class="stack rpdf-pg-col">
+                                <div class="row">
                                     <label class="t-label" for="htmlInput">HTML input</label>
                                     <div class="spacer"></div>
                                     <select id="templateSelect" class="inp inp-sm" aria-label="Template">
@@ -214,19 +237,22 @@
                                         <option value="certificate">Certificate</option>
                                     </select>
                                 </div>
-                                <div class="ds-cm-host">
-                                    <textarea id="htmlInput" placeholder="Enter HTML content..." rows="11" aria-describedby="htmlInputHelp"></textarea>
+                                <div class="rpdf-pg-box">
+                                    <textarea id="htmlInput" placeholder="Enter HTML content..." rows="11" aria-describedby="htmlInputHelp" hidden></textarea>
+                                    <pre class="code rpdf-pg-code"><code id="htmlCodePreview"></code></pre>
+                                    <button type="button" class="rpdf-pg-hit" data-open-pg="code" aria-label="Open fullscreen HTML code editor"></button>
                                 </div>
-                                <span id="htmlInputHelp" class="t-meta">The preview stays in your browser. Trial renders accept up to 1 MB of HTML.</span>
+                                <span id="htmlInputHelp" class="t-meta">Click to edit fullscreen. Trial renders accept up to 1 MB of HTML.</span>
                             </div>
-                            <div class="ds-stack">
-                                <div class="ds-row"><span class="t-label">Document preview</span><div class="spacer"></div><span class="t-meta">Local only</span></div>
-                                <div class="ds-preview-stage">
-                                    <iframe id="htmlPreview" class="ds-preview-frame" title="Local HTML document preview" sandbox="allow-scripts"></iframe>
+                            <div class="stack rpdf-pg-col">
+                                <div class="row"><span class="t-label">Document preview</span><div class="spacer"></div><span class="t-meta">Click to expand</span></div>
+                                <div class="rpdf-pg-box">
+                                    <iframe id="htmlPreview" class="rpdf-preview-frame" title="Local HTML document preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                    <button type="button" class="rpdf-pg-hit" data-open-pg="preview" aria-label="Open fullscreen document preview"></button>
                                 </div>
                             </div>
                         </div>
-                        <div class="ds-row">
+                        <div class="row">
                             <button type="submit" id="generateBtn" class="btn btn-pri">
                                 <i data-lucide="sparkles"></i>
                                 <span id="generateBtnLabel">Render PDF</span>
@@ -238,66 +264,66 @@
                 </div>
             </section>
 
-            <section class="ds-stack" id="features" aria-labelledby="features-title">
+            <section class="stack" id="features" aria-labelledby="features-title">
                 <div class="sec-head">
                     <h2 id="features-title" class="sec-title">Engineered for invoices, compliance, and scale.</h2>
                     <span class="sec-sub">ENTERPRISE-GRADE CAPABILITIES</span>
                 </div>
                 <p class="t-meta">Turn HTML into production-ready documents with built-in European e-invoicing compliance, zero-JS vector barcodes, AES-256 password encryption, and automated batch queues.</p>
 
-                <div class="ds-grid-2">
+                <div class="grid-2">
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="file-check"></i> Factur-X &amp; EU E-Invoicing</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Meet European 2024–2026 e-invoicing mandates (EN 16931) and accessibility standards. Embed cross-industry XML alongside ISO 19005 (PDF/A-1b/2b/3b) and ISO 14289-1 (PDF/UA-1) compliance profiles automatically.</p>
                             <a class="link" href="/docs/api/compliance/">E-invoicing docs <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="qr-code"></i> Vector Barcodes &amp; QR Codes</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Render crisp server-side vector SVGs directly from HTML tags (<code>&lt;barcode&gt;</code>, <code>&lt;qrcode&gt;</code>) or template helpers with zero client-side JavaScript.</p>
                             <a class="link" href="/docs/api/render-template/#barcodes">Barcode syntax <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="key-round"></i> AES-256 Encryption &amp; Permissions</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Lock confidential PDFs with standard AES-256 user and owner passwords while enforcing granular printing and text-copying permissions.</p>
                             <a class="link" href="/docs/api/pdf-security/#encryption">Security options <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="layers"></i> Native PDF Merging</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Concatenate up to 100 PDFs or 50 MB into a unified document with continuous page numbering, custom watermarking, and synchronized encryption in one API call.</p>
                             <a class="link" href="/docs/api/merge/">Merge API docs <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="workflow"></i> Bulk Batches &amp; Webhooks</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Queue high-throughput rendering jobs backed by AWS SQS and DynamoDB. Receive HMAC-signed <code>pdf.completed</code> webhooks and download unified PDFs or ZIPs.</p>
                             <a class="link" href="/docs/api/batches/">Batch queueing <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="timer"></i> Smart Triggers &amp; JS Charts</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Wait for client-side JavaScript charts (D3, Chart.js), DOM selectors (<code>#ready</code>), web fonts, or network idle before capturing the final document snapshot.</p>
                             <a class="link" href="/docs/api/render/">Render options <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><h3 class="panel-t"><i data-lucide="archive"></i> Asset Packages &amp; Markdown</h3></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Upload self-contained ZIP packages containing HTML, web fonts, CSS, and high-res imagery, or render GitHub-flavored Markdown strings with zero setup.</p>
                             <a class="link" href="/docs/api/render-upload/">Asset packages <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </article>
                     <article class="panel">
                         <div class="panel-h"><div class="panel-t"><i data-lucide="bot"></i><h3>Built for AI Agents</h3></div></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-meta">Give coding agents and LLMs instant context with <code>llms.txt</code> and OpenAPI 3.1. Supports <code>Idempotency-Key</code> retries and structured <code>retryable</code> and <code>field</code> errors.</p>
                             <a class="link" href="/docs/api/#ai-agents">AI agent guide <i data-lucide="arrow-up-right"></i></a>
                         </div>
@@ -315,7 +341,7 @@
                         <span>Copy</span>
                     </button>
                 </div>
-                <div class="panel-b ds-stack">
+                <div class="panel-b stack">
                     <p class="t-meta">Standard HTTP REST API with zero proprietary SDK lock-in. Works seamlessly with fetch, cURL, Python requests, or any modern HTTP client.</p>
                     <div class="tabs" role="tablist" aria-label="Programming languages">
                         <button type="button" class="tab" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">cURL</button>
@@ -324,7 +350,7 @@
                         <button type="button" class="tab" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">AI Agent</button>
                     </div>
 
-                    <div id="panel-curl" class="code-panel ds-stack" role="tabpanel" aria-labelledby="tab-curl">
+                    <div id="panel-curl" class="code-panel stack" role="tabpanel" aria-labelledby="tab-curl">
                         <pre class="code" aria-label="cURL code example"><code><span class="code-key">curl</span> -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H <span class="code-string">"Authorization: Bearer $RENDERPDF_API_KEY"</span> \
   -H <span class="code-string">"Content-Type: application/json"</span> \
@@ -343,14 +369,14 @@
       }
     }
   }'</span></code></pre>
-                        <div class="ds-row t-meta">
+                        <div class="row t-meta">
                             <span>Direct JSON endpoint returning 15-minute signed S3 download URL.</span>
                             <div class="spacer"></div>
                             <a href="/docs/api/render/" class="link">API reference <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </div>
 
-                    <div id="panel-node" class="code-panel ds-stack" role="tabpanel" aria-labelledby="tab-node" hidden>
+                    <div id="panel-node" class="code-panel stack" role="tabpanel" aria-labelledby="tab-node" hidden>
                         <pre class="code" aria-label="Node.js code example"><code><span class="code-key">const</span> res = <span class="code-key">await</span> fetch(<span class="code-string">'https://renderpdf.vberkoz.com/api/v1/render'</span>, {
   method: <span class="code-string">'POST'</span>,
   headers: {
@@ -371,14 +397,14 @@
 
 <span class="code-key">const</span> { url } = <span class="code-key">await</span> res.json();
 console.log(<span class="code-string">'Download PDF:'</span>, url);</code></pre>
-                        <div class="ds-row t-meta">
+                        <div class="row t-meta">
                             <span>Step-by-step tutorial with error handling and retry logic.</span>
                             <div class="spacer"></div>
                             <a href="/guides/html-to-pdf-node-js/" class="link">Read Node.js guide <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </div>
 
-                    <div id="panel-python" class="code-panel ds-stack" role="tabpanel" aria-labelledby="tab-python" hidden>
+                    <div id="panel-python" class="code-panel stack" role="tabpanel" aria-labelledby="tab-python" hidden>
                         <pre class="code" aria-label="Python code example"><code><span class="code-key">import</span> os
 <span class="code-key">import</span> requests
 
@@ -402,19 +428,19 @@ response = requests.post(
 
 download_url = response.json()[<span class="code-string">"url"</span>]
 print(f<span class="code-string">"Generated PDF: {download_url}"</span>)</code></pre>
-                        <div class="ds-row t-meta">
+                        <div class="row t-meta">
                             <span>Complete tutorial with async webhook support and bulk batching.</span>
                             <div class="spacer"></div>
                             <a href="/guides/html-to-pdf-python/" class="link">Read Python guide <i data-lucide="arrow-up-right"></i></a>
                         </div>
                     </div>
 
-                    <div id="panel-ai" class="code-panel ds-stack" role="tabpanel" aria-labelledby="tab-ai" hidden>
+                    <div id="panel-ai" class="code-panel stack" role="tabpanel" aria-labelledby="tab-ai" hidden>
                         <pre class="code" aria-label="AI Agent prompt example"><code>Read https://renderpdf.vberkoz.com/llms.txt (and https://renderpdf.vberkoz.com/openapi.yaml if you need full schemas).
 Use POST https://renderpdf.vberkoz.com/api/v1/render with Authorization: Bearer $RENDERPDF_API_KEY
 (or POST https://renderpdf.vberkoz.com/api/v1/trial/render for unauthenticated testing).
 Send an Idempotency-Key header on billable requests and respect retryable + Retry-After on errors.</code></pre>
-                        <div class="ds-row t-meta">
+                        <div class="row t-meta">
                             <span>Paste into Claude, Cursor, Codex, or any LLM tool-use prompt.</span>
                             <div class="spacer"></div>
                             <a href="/llms.txt" class="link">Read llms.txt <i data-lucide="arrow-up-right"></i></a>
@@ -423,14 +449,14 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                 </div>
             </section>
 
-            <section class="ds-stack" id="pricing" aria-labelledby="pricing-title">
+            <section class="stack" id="pricing" aria-labelledby="pricing-title">
                 <div class="sec-head">
                     <h2 id="pricing-title" class="sec-title">Start free. Scale when your documents do.</h2>
                     <span class="sec-sub">SIMPLE, USAGE-BASED PLANS</span>
                 </div>
                 <p class="t-meta">Every plan includes the same Chromium renderer, secure delivery, and API-key access. Create a free account first; upgrade in the dashboard after sign-in.</p>
 
-                <div class="ds-row">
+                <div class="row">
                     <div class="seg" data-seg role="group" aria-label="Billing frequency">
                         <button type="button" data-billing="monthly" aria-pressed="true">Billed monthly</button>
                         <button type="button" data-billing="annual" aria-pressed="false">Billed annually (2 months free)</button>
@@ -438,10 +464,10 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                     <span class="t-meta">Get 2 months free with annual billing (~17% off Starter and Professional plans).</span>
                 </div>
 
-                <div class="ds-grid-4">
+                <div class="grid-4">
                     <article class="panel">
                         <div class="panel-h"><span class="panel-t">Free</span></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-h1 mono"><strong>$0 USD</strong> <small class="t-meta">/ month</small></p>
                             <p class="t-meta"><i data-lucide="check"></i> 25 PDFs each month</p>
                             <a class="btn" href="/app/">Create free account</a>
@@ -449,7 +475,7 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                     </article>
                     <article class="panel" data-tier="starter">
                         <div class="panel-h"><span class="panel-t">Starter</span></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-h1 mono"><strong class="pricing-amount">$19 USD</strong> <small class="pricing-period t-meta">/ month</small></p>
                             <p class="pricing-savings t-meta" hidden>Billed annually at $190/yr · <span class="savings-text">Saves $38</span></p>
                             <p class="t-meta"><i data-lucide="check"></i> 5,000 PDFs each month</p>
@@ -459,7 +485,7 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                     </article>
                     <article class="panel" data-tier="pro">
                         <div class="panel-h"><span class="panel-t">Professional</span><div class="spacer"></div><span class="badge b-ac">Popular</span></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-h1 mono"><strong class="pricing-amount">$49 USD</strong> <small class="pricing-period t-meta">/ month</small></p>
                             <p class="pricing-savings t-meta" hidden>Billed annually at $490/yr · <span class="savings-text">Saves $98</span></p>
                             <p class="t-meta"><i data-lucide="check"></i> 20,000 PDFs each month</p>
@@ -469,7 +495,7 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                     </article>
                     <article class="panel">
                         <div class="panel-h"><span class="panel-t">Business</span></div>
-                        <div class="panel-b ds-stack">
+                        <div class="panel-b stack">
                             <p class="t-h1 mono"><strong>Custom USD</strong> <small class="t-meta">pricing</small></p>
                             <p class="t-meta"><i data-lucide="check"></i> High-volume and tailored plans</p>
                             <p class="t-meta">Invoiced monthly or annually</p>
@@ -480,7 +506,7 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
 
                 <div class="panel" aria-labelledby="quota-exhaustion-heading">
                     <div class="panel-h"><h3 id="quota-exhaustion-heading" class="panel-t">What happens when your quota is exhausted?</h3></div>
-                    <div class="panel-b ds-stack">
+                    <div class="panel-b stack">
                         <p class="t-meta">When you reach 100% of your plan's monthly PDF allowance, subsequent render requests return an <code>HTTP 429 Too Many Requests</code> status code. This hard limit prevents unexpected bill shocks or surge charges. Monthly allowances reset automatically at the start of your next billing cycle.</p>
                         <p class="t-meta"><strong>Need more PDFs immediately?</strong> Buy an on-demand overage pack of 1,000 PDFs for $5 USD at any time without changing plans, or upgrade to Professional anytime with instant prorated billing.</p>
                         <p class="t-meta">Subscriptions recur monthly or annually and can be cancelled self-serve anytime. Payments are securely managed by Paddle, our Merchant of Record. Covered by our <a class="link" href="/refund/">14-day refund policy</a>.</p>
@@ -488,14 +514,14 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                 </div>
             </section>
 
-            <section class="ds-stack" id="faq" aria-labelledby="faq-title">
+            <section class="stack" id="faq" aria-labelledby="faq-title">
                 <div class="sec-head">
                     <h2 id="faq-title" class="sec-title">Everything you need to know before signing up.</h2>
                     <span class="sec-sub">FREQUENTLY ASKED QUESTIONS</span>
                 </div>
                 <p class="t-meta">Clear answers on document rendering fidelity, data privacy, quotas, and cancellation.</p>
 
-                <div class="ds-stack">
+                <div class="stack">
                     <details class="panel" name="faq" open>
                         <summary class="faq-question"><h3>How does RenderPDF handle custom CSS and web fonts?</h3></summary>
                         <div class="faq-answer">
@@ -539,11 +565,11 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
             </section>
 
             <section class="panel" aria-labelledby="cta-title">
-                <div class="panel-b ds-stack">
+                <div class="panel-b stack">
                     <span class="t-label t-dim">Start in minutes</span>
                     <h2 id="cta-title" class="t-h1">Ready to automate your PDF generation?</h2>
                     <p>Turn HTML into production-ready PDFs without managing headless Chrome, background queues, or font rendering bugs. 25 free renders every month, no credit card required.</p>
-                    <div class="ds-row">
+                    <div class="row">
                         <a class="btn btn-pri" href="/app/">Create free account</a>
                         <a class="btn" href="/docs/api/">Explore the API docs</a>
                     </div>
@@ -552,15 +578,16 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
             </section>
         </main>
 
-        <footer class="ds-public-foot">
-            <div class="ds-foot-grid">
-                <div class="ds-foot-col">
+        <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-col">
                     <strong class="cond" style="color:var(--fg-0);font-size:13px;letter-spacing:0.06em">RENDERPDF</strong>
                     <span>Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</span>
                     <span>Chernivtsi, Ukraine</span>
                     <span>Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></span>
                 </div>
-                <div class="ds-foot-col">
+                <div class="footer-col">
                     <span class="t-label">Product</span>
                     <nav aria-label="Product navigation">
                         <a href="#pricing">Pricing</a>
@@ -572,7 +599,7 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                         <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
                     </nav>
                 </div>
-                <div class="ds-foot-col">
+                <div class="footer-col">
                     <span class="t-label">Guides</span>
                     <nav aria-label="Solutions navigation">
                         <a href="/alternatives/docraptor-alternative/">DocRaptor Alternative</a>
@@ -581,21 +608,22 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                         <a href="/guides/html-to-pdf-python/">HTML to PDF in Python</a>
                     </nav>
                 </div>
-                <div class="ds-foot-col">
+                <div class="footer-col">
                     <span class="t-label">Legal &amp; Compliance</span>
                     <nav aria-label="Legal navigation">
                         <a href="/terms/">Terms of Service</a>
                         <a href="/privacy/">Privacy Policy</a>
                         <a href="/refund/">Refund Policy</a>
                         <a href="/cancellation/">Cancellation</a>
-                        <button type="button" class="ds-foot-link" id="openCookieSettingsBtn">Cookie Settings</button>
+                        <button type="button" class="btn btn-ghost btn-xs" id="openCookieSettingsBtn">Cookie Settings</button>
                     </nav>
                 </div>
             </div>
-            <div class="ds-foot-bottom">
+            <div class="footer-bottom">
                 &copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.
             </div>
-        </footer>
+        </div>
+    </footer>
 
     <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
         <div class="dlg-h">
@@ -610,6 +638,34 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                 <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
                 <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
+        </div>
+    </dialog>
+
+    <dialog id="playgroundDialog" class="modal rpdf-pg-modal" closedby="any" aria-labelledby="pgDialogTitle">
+        <div class="dlg-h">
+            <h2 id="pgDialogTitle" class="dlg-t">Playground</h2>
+            <div class="spacer"></div>
+            <select id="templateSelectFull" class="inp inp-sm" aria-label="Template">
+                <option value="agreement" selected>Services Agreement</option>
+                <option value="invoice">Invoice</option>
+                <option value="receipt">Receipt</option>
+                <option value="boarding-pass">Boarding Pass</option>
+                <option value="certificate">Certificate</option>
+            </select>
+            <button type="button" id="pgDialogRenderBtn" class="btn btn-pri btn-sm"><i data-lucide="sparkles"></i> Render PDF</button>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close playground"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b">
+            <div class="rpdf-pg-pane" data-pane="code">
+                <span class="t-label">HTML input</span>
+                <div class="rpdf-cm-host">
+                    <textarea id="htmlInputFull" spellcheck="false" aria-label="Fullscreen HTML code editor"></textarea>
+                </div>
+            </div>
+            <div class="rpdf-pg-pane" data-pane="preview">
+                <span class="t-label">Document preview</span>
+                <iframe id="htmlPreviewFull" class="rpdf-preview-frame" title="Fullscreen HTML document preview" sandbox="allow-scripts"></iframe>
+            </div>
         </div>
     </dialog>
 

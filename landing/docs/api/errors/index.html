@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,19 +47,19 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <div class="ds-docs-grid">
-                <aside class="panel panel-b ds-docs-nav">
-                    <p class="sidebar-title">Documentation</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav">
+                    <p class="t-label t-dim">Documentation</p>
                     <nav aria-label="Documentation sections">
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Get started</summary>
                             <a href="/docs/api/">Quick start</a>
                             <a href="/docs/api/trial/">Anonymous trial</a>
                             <a href="/docs/api/request-basics/">Request basics</a>
                             <a href="/docs/api/authentication/">Authentication</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Render inputs</summary>
                             <a href="/docs/api/render/">Render HTML</a>
                             <a href="/docs/api/render-document/">Document JSON</a>
@@ -68,7 +69,7 @@
                             <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Templates & batches</summary>
                             <a href="/docs/api/templates/">Templates</a>
                             <a href="/docs/api/render-template/">Render a template</a>
@@ -77,38 +78,38 @@
                             <a href="/docs/api/batches/">Batch rendering</a>
                             <a href="/docs/api/merge/">Merge PDFs</a>
                         </details>
-                        <details class="sidebar-group" open>
+                        <details class="docs-group sidebar-group" open>
                             <summary>Delivery & errors</summary>
                             <a href="/docs/api/webhooks/">Webhooks</a>
                             <a href="/docs/api/response/">Response</a>
                             <a href="/docs/api/errors/" class="is-active" aria-current="page">Errors</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>API keys</summary>
                             <a href="/docs/api/api-keys/">Manage API keys</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Code examples</summary>
                             <a href="/docs/api/examples/">Examples</a>
                         </details>
                     </nav>
-                    <div class="sidebar-note">
+                    <div class="stack" style="padding-top:8px;border-top:1px solid var(--ln);gap:4px">
                         <strong>Need an API key?</strong>
                         <p>Create and revoke keys from the dashboard.</p>
                         <a href="/app/">Open dashboard</a>
                     </div>
                 </aside>
 
-                <div class="content">
-                    <section class="doc-section" id="errors">
+                <div class="stack">
+                    <section  class="panel" id="errors"><div class="panel-b stack">
 <div class="section-heading">
-                            <p class="eyebrow">Delivery and errors</p>
+                            <p class="t-label c-ac">Delivery and errors</p>
                             <h1>Errors</h1>
                             <p>Error responses are JSON (including API Gateway <code>401</code>, <code>403</code>, and <code>429</code> responses) and include a human-readable <code>error</code> message, a stable <code>code</code>, <code>requestId</code>, and a <code>retryable</code> boolean. Decoding/validation failures also include <code>field</code> when tied to a specific attribute or header, and render failures may include bounded <code>details</code>.</p>
                         </div>
                         <div class="code-block compact">
-                            <div class="code-header"><span>400 / application/json</span></div>
-                            <pre><code class="language-json">{
+                            <div class="panel-h"><span>400 / application/json</span></div>
+                            <pre class="code"><code class="language-json">{
   "error": "Invalid render request: unknown field \"paperSize\"",
   "code": "render_request_invalid",
   "requestId": "7db7...",
@@ -117,7 +118,7 @@
 }</code></pre>
                         </div>
                         <div class="error-table" aria-label="API errors">
-                            <div class="tbl-wrap"><table class="dt">
+                            <div class="tbl-wrap"><table class="dt" data-static>
                             <caption>API errors</caption>
                             <thead><tr><th scope="col">Status</th><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
                             <tbody>
@@ -153,7 +154,7 @@
                             <div><code>500</code><span><code>retryable: true</code>. Retry once for a transient failure; if it persists, retain <code>requestId</code> for support.</span></div>
                         </div>
                         <p class="section-footnote">The renderer may log further diagnostic detail, but API responses deliberately omit page content, URLs, and browser internals.</p>
-                    </section>
+                    </div></section>
                     <nav class="docs-pagination" aria-label="Documentation pagination">
                         <a class="pagination-link pagination-prev" href="/docs/api/response/">
                             <span class="pagination-label">&larr; Previous</span>

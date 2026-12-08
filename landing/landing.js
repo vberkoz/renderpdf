@@ -19,9 +19,19 @@
             htmlInput.value = TEMPLATES.agreement;
         }
 
+        const htmlCodePreview = document.getElementById('htmlCodePreview');
+        const htmlInputFull = document.getElementById('htmlInputFull');
+        const htmlPreviewFull = document.getElementById('htmlPreviewFull');
+        const playgroundDialog = document.getElementById('playgroundDialog');
+        const pgDialogTitle = document.getElementById('pgDialogTitle');
+        const templateSelectFull = document.getElementById('templateSelectFull');
+        const pgDialogRenderBtn = document.getElementById('pgDialogRenderBtn');
+
         let htmlEditor = null;
-        if (window.CodeMirror) {
-            htmlEditor = window.CodeMirror.fromTextArea(htmlInput, {
+        const editorTarget = htmlInputFull || htmlInput;
+        if (window.CodeMirror && editorTarget) {
+            if (htmlInputFull) htmlInputFull.value = htmlInput.value;
+            htmlEditor = window.CodeMirror.fromTextArea(editorTarget, {
                 mode: 'htmlmixed',
                 lineNumbers: true,
                 lineWrapping: false,
@@ -29,11 +39,16 @@
                 tabSize: 2
             });
             htmlEditor.on('change', () => {
-                htmlEditor.save();
+                const val = htmlEditor.getValue();
+                htmlInput.value = val;
+                if (htmlInputFull) htmlInputFull.value = val;
                 htmlInput.dispatchEvent(new Event('input', { bubbles: true }));
             });
         }
         const playgroundHTML = () => htmlEditor ? htmlEditor.getValue() : htmlInput.value;
+        const syncCodePreview = () => {
+            if (htmlCodePreview) htmlCodePreview.textContent = playgroundHTML();
+        };
         const htmlPreview = document.getElementById('htmlPreview');
         const heroQuotaStatus = document.getElementById('heroQuotaStatus');
         const heroQuotaRemaining = document.getElementById('heroQuotaRemaining');
@@ -93,9 +108,11 @@
             }
         });
 
-        const previewHead = `
+        const buildPreviewHead = (scrollable) => `
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src data: https:; script-src 'unsafe-inline'">
-            <style>html { overflow-x: hidden; overflow-y: auto; } body { margin: 0; transform-origin: top left; }</style>
+            <style>html { overflow-x: hidden; overflow-y: ${scrollable ? 'auto' : 'hidden'}; } body { margin: 0; transform-origin: top left; }</style>`;
+
+        const previewHeadScript = `
             <script>
               function parsePageDimensions() {
                 var css = '';
@@ -177,19 +194,15 @@
                 }
                 document.body.style.zoom = '1';
                 var availableWidth = document.documentElement.clientWidth;
-                var availableHeight = window.innerHeight || document.documentElement.clientHeight;
                 var docWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
                 var docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+                var scale = 1;
                 if (availableWidth > 0 && docWidth > 0) {
-                  var scaleW = availableWidth / docWidth;
-                  var scale = scaleW;
-                  if (page && page.isLandscape && availableHeight > 0 && docHeight > 0) {
-                    var scaleH = availableHeight / docHeight;
-                    scale = Math.min(scaleW, scaleH);
-                  }
-                  scale = Math.min(1, Math.max(0.1, scale));
+                  scale = Math.min(1, Math.max(0.1, availableWidth / docWidth));
                   document.body.style.zoom = String(scale);
                 }
+                var scaledHeight = Math.ceil(Math.max(docHeight * scale, document.body.getBoundingClientRect().height));
+                return scaledHeight;
               }
 
               window.addEventListener('DOMContentLoaded', fitPreview);
@@ -204,7 +217,8 @@
             <\/script>`;
 
         const previewHTML = (html) => {
-            if (!htmlPreview) return;
+            syncCodePreview();
+            if (!htmlPreview && !htmlPreviewFull) return;
             const fallback = '<main>Start typing HTML to preview your document.</main>';
             const documentPreview = new DOMParser().parseFromString(html.trim() || fallback, 'text/html');
             documentPreview.querySelectorAll('script, iframe, object, embed, base').forEach((element) => element.remove());
@@ -216,8 +230,16 @@
                     }
                 });
             });
-            documentPreview.head.insertAdjacentHTML('afterbegin', previewHead);
-            htmlPreview.srcdoc = `<!doctype html>${documentPreview.documentElement.outerHTML}`;
+            if (documentPreview.body && documentPreview.head) {
+                const bodyHtml = documentPreview.body.innerHTML;
+                const headNodes = Array.from(documentPreview.head.children || []).map((el) => el.outerHTML).join('');
+                const makeDoc = (scrollable) => `<!doctype html><html><head>${buildPreviewHead(scrollable)}${headNodes}${previewHeadScript}</head><body>${bodyHtml}</body></html>`;
+                if (htmlPreview) htmlPreview.srcdoc = makeDoc(false);
+                if (htmlPreviewFull) htmlPreviewFull.srcdoc = makeDoc(true);
+            } else {
+                documentPreview.head.insertAdjacentHTML('afterbegin', buildPreviewHead(false) + previewHeadScript);
+                if (htmlPreview) htmlPreview.srcdoc = `<!doctype html>${documentPreview.documentElement.outerHTML}`;
+            }
         };
 
         let previewFrame;
@@ -229,19 +251,51 @@
         previewHTML(playgroundHTML());
 
         const templateSelect = document.getElementById('templateSelect');
+        const applyTemplate = (selected) => {
+            const tmpl = TEMPLATES[selected];
+            if (!tmpl) return;
+            if (templateSelect && templateSelect.value !== selected) templateSelect.value = selected;
+            if (templateSelectFull && templateSelectFull.value !== selected) templateSelectFull.value = selected;
+            if (htmlEditor) {
+                htmlEditor.setValue(tmpl);
+            } else {
+                htmlInput.value = tmpl;
+            }
+            schedulePreview();
+        };
 
         if (templateSelect) {
-            templateSelect.addEventListener('change', () => {
-                const selected = templateSelect.value;
-                const tmpl = TEMPLATES[selected];
-                if (tmpl) {
-                    if (htmlEditor) {
-                        htmlEditor.setValue(tmpl);
-                    } else {
-                        htmlInput.value = tmpl;
+            templateSelect.addEventListener('change', () => applyTemplate(templateSelect.value));
+        }
+        if (templateSelectFull) {
+            templateSelectFull.addEventListener('change', () => applyTemplate(templateSelectFull.value));
+        }
+
+        if (playgroundDialog && document.querySelectorAll) {
+            document.querySelectorAll('[data-open-pg]').forEach((trigger) => {
+                trigger.addEventListener('click', () => {
+                    const mode = trigger.dataset.openPg || 'code';
+                    playgroundDialog.dataset.mobilePane = mode;
+                    const isDesktop = window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+                    if (pgDialogTitle) {
+                        pgDialogTitle.textContent = isDesktop
+                            ? 'Playground'
+                            : (mode === 'preview' ? 'Document Preview' : 'HTML Code');
                     }
-                    schedulePreview();
+                    if (window.DS?.openDialog) window.DS.openDialog(playgroundDialog);
+                    else if (typeof playgroundDialog.showModal === 'function') playgroundDialog.showModal();
+                    if (htmlEditor) requestAnimationFrame(() => htmlEditor.refresh());
+                });
+            });
+        }
+        if (pgDialogRenderBtn && form) {
+            pgDialogRenderBtn.addEventListener('click', () => {
+                if (playgroundDialog) {
+                    if (window.DS?.closeDialog) window.DS.closeDialog(playgroundDialog);
+                    else if (typeof playgroundDialog.close === 'function') playgroundDialog.close();
                 }
+                if (typeof form.requestSubmit === 'function') form.requestSubmit();
+                else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             });
         }
 

@@ -41,7 +41,8 @@
                 localStorage.removeItem('id_token');
                 localStorage.removeItem('access_token');
                 var currentUrl = window.location.pathname + window.location.search + window.location.hash;
-                if (currentUrl && currentUrl !== '/app/' && currentUrl !== '/app') {
+                var currentPath = window.location.pathname;
+                if (currentUrl && currentPath !== '/app/' && currentPath !== '/app' && currentPath !== '/app/login' && currentPath !== '/app/callback') {
                     localStorage.setItem('post_login_redirect', currentUrl);
                 }
                 window.location.replace('/app/login');
@@ -105,9 +106,9 @@
             </header>
 
             <main id="main-content" class="content" tabindex="-1">
-                <div id="dashboard-content" class="ds-stack" tabindex="-1">
-                    <div class="ds-row">
-                        <div class="ds-stack" style="gap:2px">
+                <div id="dashboard-content" class="stack" tabindex="-1">
+                    <div class="row">
+                        <div class="stack" style="gap:2px">
                             <span id="dashboardPageKicker" class="t-label t-dim">Developer dashboard</span>
                             <h1 id="dashboardPageTitle" class="t-h1">Home</h1>
                             <p id="dashboardPageDescription" class="t-meta">Your PDF activity, capacity, and next steps.</p>
@@ -115,7 +116,7 @@
                     </div>
 
                     <!-- OVERVIEW -->
-                    <section class="ds-stack" data-dashboard-view="overview" aria-label="Dashboard overview">
+                    <section class="stack" data-dashboard-view="overview" aria-label="Dashboard overview">
                         <section id="overviewDefaultKeyCard" class="panel" aria-labelledby="overview-default-key-title" hidden>
                             <div class="panel-h">
                                 <div class="panel-t" id="overview-default-key-title"><i data-lucide="key-round"></i> Default API Key</div>
@@ -124,13 +125,13 @@
                                 <button id="quickstartOverviewDefaultKeyBtn" class="btn btn-sm" type="button">Quickstart Guide</button>
                                 <button id="dismissOverviewDefaultKeyBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Dismiss">Dismiss</button>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <p class="t-meta">Your API key has been automatically generated. Copy this key now—for security, the complete value is shown only once.</p>
                                 <pre class="code"><code id="overviewDefaultKeyValue"></code></pre>
                             </div>
                         </section>
 
-                        <section aria-labelledby="overview-usage-title" class="ds-stack">
+                        <section aria-labelledby="overview-usage-title" class="stack">
                             <h2 id="overview-usage-title" class="t-h2">Usage</h2>
                             <div class="kpis">
                                 <div class="tile">
@@ -146,9 +147,9 @@
                             </div>
                         </section>
 
-                        <section aria-labelledby="overview-actions-title" class="ds-stack">
+                        <section aria-labelledby="overview-actions-title" class="stack">
                             <h2 id="overview-actions-title" class="t-h2">Next actions</h2>
-                            <div class="ds-grid-3">
+                            <div class="grid-3">
                                 <a class="tile" data-interactive href="/app/?view=create-render" data-dashboard-view-link="create-render">
                                     <div class="tile-k"><i data-lucide="file-plus-2"></i> Render</div>
                                     <div class="t-h2">Create PDF</div>
@@ -174,13 +175,13 @@
                                 <a class="btn btn-sm" href="/app/?view=logs" data-dashboard-view-link="logs">View activity</a>
                             </div>
                             <div id="recentActivityList" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent activity...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent activity...</span></div>
                             </div>
                         </section>
                     </section>
 
                     <!-- BILLING -->
-                    <article class="ds-stack" data-dashboard-view="billing" hidden>
+                    <article class="stack" data-dashboard-view="billing" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <div class="panel-t"><i data-lucide="credit-card"></i> <h2 id="billingPlan" class="t-h2">Free</h2></div>
@@ -189,13 +190,13 @@
                                 <button id="buyOverageBtn" class="btn btn-sm" type="button">Buy 1,000 PDFs — $5 USD</button>
                                 <button id="manageBillingBtn" class="btn btn-pri btn-sm" type="button" hidden>Manage billing</button>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <p id="billingDetail">Free includes 25 PDFs each month. Upgrade for more capacity.</p>
                                 <p id="billingUsageDetail" class="t-meta mono">Current usage: <span class="skel skel-t w-25" aria-hidden="true"></span></p>
                                 <div id="billingStatus" class="panel-f" role="status" aria-live="polite" hidden></div>
                             </div>
                         </section>
-                        <div class="ds-grid-3">
+                        <div class="grid-3">
                             <section class="panel">
                                 <div class="panel-h"><h3 class="panel-t">Billing terms &amp; currency</h3></div>
                                 <div class="panel-b"><p>All plans are priced and billed in <strong>$ USD</strong> on a recurring <strong>monthly or annual</strong> basis (2 months free with annual plans: $190/yr Starter, $490/yr Professional). Manage payment methods, download invoices, or cancel anytime via <strong>Manage billing</strong>.</p></div>
@@ -212,7 +213,7 @@
                     </article>
 
                     <!-- API KEYS -->
-                    <article id="api-keys" class="ds-stack" data-dashboard-view="keys" hidden>
+                    <article id="api-keys" class="stack" data-dashboard-view="keys" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="key-round"></i> Server credentials</h2>
@@ -233,7 +234,7 @@
                                 <button id="copyNewKeyBtn" class="btn btn-pri btn-sm" type="button">Copy Key</button>
                                 <button id="quickstartNewKeyBtn" class="btn btn-sm" type="button">Quickstart Code</button>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <p class="t-meta">For security, the complete value is shown only once.</p>
                                 <pre class="code"><code id="newKeyValue"></code></pre>
                             </div>
@@ -246,20 +247,20 @@
                                 <span class="t-meta">Revoke keys you no longer use to stop requests immediately.</span>
                             </div>
                             <div id="keysList" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading API keys...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading API keys...</span></div>
                             </div>
                         </section>
                     </article>
 
                     <!-- CREATE PDF -->
-                    <article class="ds-stack" data-dashboard-view="create-render" hidden>
+                    <article class="stack" data-dashboard-view="create-render" hidden>
                         <div id="templatesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
 
                         <section class="panel" aria-labelledby="source-choice-title">
                             <div class="panel-h">
                                 <h2 id="source-choice-title" class="panel-t"><i data-lucide="layers"></i> Choose a source</h2>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <input id="createRenderModeInput" type="hidden" value="template">
                                 <div class="seg" data-seg role="group" aria-label="PDF source">
                                     <button type="button" data-source-choice="template" aria-pressed="true">Template</button>
@@ -272,19 +273,19 @@
                         </section>
 
                         <div id="templateWorkspace">
-                            <div class="ds-grid-2">
+                            <div class="grid-2">
                                 <section class="panel" aria-labelledby="template-editor-title">
                                     <div class="panel-h">
                                         <h2 id="template-editor-title" class="panel-t"><i data-lucide="code-2"></i> Edit your template</h2>
                                     </div>
                                     <div class="panel-b">
-                                        <form id="templateForm" class="ds-stack">
+                                        <form id="templateForm" class="stack">
                                             <input id="templateId" type="hidden">
                                             <input id="templateTypeInput" type="hidden" value="custom">
-                                            <div class="ds-grid-2">
+                                            <div class="grid-2">
                                                 <div class="field">
                                                     <label for="templatePickerInput">Template</label>
-                                                    <select id="templatePickerInput" class="inp">
+                                                    <select id="templatePickerInput" class="inp" data-no-custom>
                                                         <optgroup label="Custom templates">
                                                             <option value="new">Blank custom template</option>
                                                         </optgroup>
@@ -303,7 +304,7 @@
                                             </div>
                                             <div class="field">
                                                 <label for="templateHtmlInput">Template HTML <em>Required</em></label>
-                                                <div class="ds-cm-host">
+                                                <div class="rpdf-cm-host">
                                                     <textarea id="templateHtmlInput" rows="13" spellcheck="false" placeholder="Use {{customer.name}} for variable values." aria-describedby="template-html-help" required></textarea>
                                                 </div>
                                                 <span id="template-html-help" class="help">Use double curly braces, e.g. {{customer.name}}, for values supplied in the JSON data.</span>
@@ -312,7 +313,7 @@
                                                 <summary class="t-label">Template data</summary>
                                                 <div class="field" style="margin-top:8px">
                                                     <label for="templateVariablesInput">Variable JSON</label>
-                                                    <div class="ds-cm-host">
+                                                    <div class="rpdf-cm-host">
                                                         <textarea id="templateVariablesInput" rows="9" spellcheck="false">{}</textarea>
                                                     </div>
                                                 </div>
@@ -325,14 +326,14 @@
                                     <div class="panel-h">
                                         <h2 id="template-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
                                     </div>
-                                    <div class="panel-b ds-stack">
+                                    <div class="panel-b stack">
                                         <details id="templatePreviewDetails" open>
                                             <summary class="t-label">Live test data · paged A4 preview</summary>
-                                            <div class="ds-preview-stage" style="margin-top:8px">
-                                                <iframe id="templatePreview" class="ds-preview-frame" title="Template preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                            <div class="rpdf-preview-stage" style="margin-top:8px">
+                                                <iframe id="templatePreview" class="rpdf-preview-frame" title="Template preview" sandbox="allow-scripts" scrolling="no"></iframe>
                                             </div>
                                         </details>
-                                        <div class="ds-row">
+                                        <div class="row">
                                             <button id="previewTemplateBtn" class="btn" type="button">Preview</button>
                                             <button id="renderTemplateBtn" class="btn btn-pri" type="button">Render PDF</button>
                                             <button id="saveTemplateBtn" class="btn" type="submit" form="templateForm">Save template</button>
@@ -349,10 +350,10 @@
                                 <div class="panel-h">
                                     <h2 id="stored-source-title" class="panel-t"><i data-lucide="database"></i> Choose a saved source</h2>
                                 </div>
-                                <div class="panel-b ds-stack">
+                                <div class="panel-b stack">
                                     <p class="t-meta">Saved sources keep their document definition private and are rendered through the batch workflow.</p>
-                                    <div class="ds-row">
-                                        <select id="storedSourcePickerInput" class="inp" style="min-width:240px">
+                                    <div class="row">
+                                        <select id="storedSourcePickerInput" class="inp" data-no-custom style="min-width:240px">
                                             <option value="">Loading saved sources</option>
                                         </select>
                                         <button id="continueSavedSourceBtn" class="btn btn-pri" type="button">Continue to batch</button>
@@ -364,13 +365,13 @@
 
                         <div id="urlWorkspace" hidden>
                             <div id="urlStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
-                            <div class="ds-grid-2">
+                            <div class="grid-2">
                                 <section class="panel" aria-labelledby="url-editor-title">
                                     <div class="panel-h">
                                         <h2 id="url-editor-title" class="panel-t"><i data-lucide="globe"></i> Enter a public URL</h2>
                                     </div>
                                     <div class="panel-b">
-                                        <form id="urlForm" class="ds-stack">
+                                        <form id="urlForm" class="stack">
                                             <div class="field">
                                                 <label for="urlInput">Page URL <em>Required</em></label>
                                                 <input id="urlInput" class="inp mono" type="url" placeholder="https://example.com" spellcheck="false" required>
@@ -378,7 +379,7 @@
                                             </div>
                                             <details class="editor-secondary">
                                                 <summary class="t-label">Print options</summary>
-                                                <div class="ds-grid-2" style="margin-top:8px">
+                                                <div class="grid-2" style="margin-top:8px">
                                                     <div class="field">
                                                         <label for="urlFormatSelect">Page format</label>
                                                         <select id="urlFormatSelect" class="inp">
@@ -400,9 +401,9 @@
                                     <div class="panel-h">
                                         <h2 id="url-render-workflow-title" class="panel-t"><i data-lucide="file-down"></i> Render PDF</h2>
                                     </div>
-                                    <div class="panel-b ds-stack">
+                                    <div class="panel-b stack">
                                         <p class="t-meta">Convert the public webpage to a downloadable PDF.</p>
-                                        <div class="ds-row">
+                                        <div class="row">
                                             <button id="renderUrlBtn" class="btn btn-pri" type="submit" form="urlForm">Render PDF</button>
                                         </div>
                                         <div id="urlRenderResult" class="panel-f" role="status" aria-live="polite" hidden></div>
@@ -414,23 +415,23 @@
                         <div id="documentWorkspace" hidden>
                             <div id="documentJsonStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                             <input id="documentSourceTypeInput" type="hidden" value="html">
-                            <div class="ds-grid-2">
+                            <div class="grid-2">
                                 <section class="panel" aria-labelledby="document-editor-title">
                                     <div class="panel-h">
                                         <h2 id="document-editor-title" class="panel-t"><i data-lucide="file-code"></i> Edit your source</h2>
                                     </div>
-                                    <div class="panel-b ds-stack">
+                                    <div class="panel-b stack">
                                         <p id="documentEditorDescription" class="t-meta">Provide the complete, versioned HTML/CSS JSON request.</p>
                                         <div id="documentJsonField" class="field">
                                             <label for="documentJsonInput">JSON payload</label>
-                                            <div class="ds-cm-host">
+                                            <div class="rpdf-cm-host">
                                                 <textarea id="documentJsonInput" rows="20" spellcheck="false"></textarea>
                                             </div>
                                         </div>
-                                        <div id="documentMarkdownFields" class="ds-stack" hidden>
+                                        <div id="documentMarkdownFields" class="stack" hidden>
                                             <div class="field">
                                                 <label for="documentMarkdownInput">Markdown source</label>
-                                                <div class="ds-cm-host">
+                                                <div class="rpdf-cm-host">
                                                     <textarea id="documentMarkdownInput" rows="12" spellcheck="false"></textarea>
                                                 </div>
                                             </div>
@@ -438,7 +439,7 @@
                                                 <summary class="t-label">Data, CSS, and print settings</summary>
                                                 <div class="field" style="margin-top:8px">
                                                     <label for="documentMarkdownSettingsInput">Data, CSS, and options JSON</label>
-                                                    <div class="ds-cm-host">
+                                                    <div class="rpdf-cm-host">
                                                         <textarea id="documentMarkdownSettingsInput" rows="7" spellcheck="false"></textarea>
                                                     </div>
                                                 </div>
@@ -446,7 +447,7 @@
                                         </div>
                                         <details id="renderOptionsDetails" class="editor-secondary">
                                             <summary class="t-label">Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)</summary>
-                                            <div class="ds-stack" style="margin-top:8px">
+                                            <div class="stack" style="margin-top:8px">
                                                 <div class="field">
                                                     <label for="optionWatermarkText">Watermark text</label>
                                                     <input id="optionWatermarkText" class="inp" type="text" placeholder="e.g. DRAFT or CONFIDENTIAL" maxlength="100">
@@ -483,14 +484,14 @@
                                     <div class="panel-h">
                                         <h2 id="document-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
                                     </div>
-                                    <div class="panel-b ds-stack">
+                                    <div class="panel-b stack">
                                         <details id="documentPreviewDetails" open>
                                             <summary class="t-label">Bound values · network disabled</summary>
-                                            <div class="ds-preview-stage" style="margin-top:8px">
-                                                <iframe id="documentJsonPreview" class="ds-preview-frame" title="Document preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                            <div class="rpdf-preview-stage" style="margin-top:8px">
+                                                <iframe id="documentJsonPreview" class="rpdf-preview-frame" title="Document preview" sandbox="allow-scripts" scrolling="no"></iframe>
                                             </div>
                                         </details>
-                                        <div class="ds-row">
+                                        <div class="row">
                                             <button id="previewDocumentJsonBtn" class="btn" type="button">Preview</button>
                                             <button id="renderDocumentJsonBtn" class="btn btn-pri" type="button">Render PDF</button>
                                             <button class="btn" type="button" popovertarget="docMoreActionsMenu">More actions <i data-lucide="chevron-down"></i></button>
@@ -507,7 +508,7 @@
                     </article>
 
                     <!-- MERGE PDFs -->
-                    <article class="ds-stack" data-dashboard-view="merge" aria-labelledby="dashboardPageTitle" hidden>
+                    <article class="stack" data-dashboard-view="merge" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="copy-plus"></i> Concatenate PDF documents</h2>
@@ -519,13 +520,13 @@
                             </div>
                         </section>
                         <div id="mergeNotice" class="panel panel-b" role="status" aria-live="polite" hidden></div>
-                        <div class="ds-grid-2">
+                        <div class="grid-2">
                             <section class="panel" aria-labelledby="merge-files-list-title">
                                 <div class="panel-h">
                                     <h3 id="merge-files-list-title" class="panel-t">Select PDFs</h3>
                                 </div>
                                 <div id="mergeFilesContainer" class="panel-b" aria-live="polite">
-                                    <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading PDF files...</span></div>
+                                    <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading PDF files...</span></div>
                                 </div>
                             </section>
 
@@ -533,8 +534,8 @@
                                 <div class="panel-h">
                                     <h3 id="merge-options-title" class="panel-t">Merge options &amp; run</h3>
                                 </div>
-                                <div class="panel-b ds-stack">
-                                    <form id="mergeOptionsForm" class="ds-stack">
+                                <div class="panel-b stack">
+                                    <form id="mergeOptionsForm" class="stack">
                                         <div class="field">
                                             <label for="mergeWatermarkInput">Watermark text <em>Optional</em></label>
                                             <input id="mergeWatermarkInput" class="inp" type="text" placeholder="e.g. MERGED or CONFIDENTIAL" maxlength="100">
@@ -549,7 +550,7 @@
                                         </div>
                                     </form>
                                     <p class="t-meta">Advanced merge options (<code>compliance</code>, <code>ownerPassword</code>, <code>permissions</code>, <code>webhookUrl</code>) are supported via <code>POST /api/v1/merge</code> (<a class="link" href="/docs/api/merge/" target="_blank" rel="noopener">Merge API docs</a>).</p>
-                                    <div class="ds-row">
+                                    <div class="row">
                                         <button id="submitMergeBtn" class="btn btn-pri" type="button" disabled>Merge PDFs</button>
                                     </div>
                                     <div id="mergeResult" class="panel-f" role="status" aria-live="polite" hidden></div>
@@ -559,8 +560,8 @@
                     </article>
 
                     <!-- SAVED SOURCES -->
-                    <article class="ds-stack" data-dashboard-view="sources" hidden>
-                        <div class="ds-row">
+                    <article class="stack" data-dashboard-view="sources" hidden>
+                        <div class="row">
                             <div class="spacer"></div>
                             <button id="refreshSourcesBtn" class="btn btn-sm" type="button">Refresh</button>
                         </div>
@@ -572,7 +573,7 @@
                                 <span class="t-meta">Layouts with variable data.</span>
                             </div>
                             <div id="templatesManager" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading templates...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading templates...</span></div>
                             </div>
                         </section>
                         <section class="tbl-shell" aria-labelledby="saved-document-sources-title">
@@ -582,13 +583,13 @@
                                 <span class="t-meta">HTML and Markdown inputs for repeat renders and batches.</span>
                             </div>
                             <div id="sourcesManager" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading saved sources...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading saved sources...</span></div>
                             </div>
                         </section>
                     </article>
 
                     <!-- FILES -->
-                    <article class="ds-stack" data-dashboard-view="files" aria-labelledby="dashboardPageTitle" hidden>
+                    <article class="stack" data-dashboard-view="files" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="tbl-shell">
                             <div class="toolbar">
                                 <h2 class="panel-t">Private files</h2>
@@ -597,14 +598,14 @@
                                 <button id="packageUploadButton" class="btn btn-pri btn-sm" type="button">Upload ZIP</button>
                             </div>
                             <div id="filesManager" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading private files...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading private files...</span></div>
                             </div>
                         </section>
                         <div id="filesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                     </article>
 
                     <!-- BATCHES -->
-                    <article class="ds-stack" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle" hidden>
+                    <article class="stack" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="tbl-shell" aria-labelledby="batch-jobs-title">
                             <div class="toolbar">
                                 <h2 id="batch-jobs-title" class="panel-t">Existing jobs</h2>
@@ -612,7 +613,7 @@
                                 <button id="refreshBatchesBtn" class="btn btn-sm" type="button">Refresh jobs</button>
                             </div>
                             <div id="batchesManager" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading batch jobs...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading batch jobs...</span></div>
                             </div>
                         </section>
                         <div id="batchesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
@@ -622,16 +623,16 @@
                                 <div class="spacer"></div>
                                 <span class="t-meta">Select a saved source, provide item data, and submit.</span>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <div class="field">
                                     <label for="batchSourceSelect">Saved source</label>
-                                    <select id="batchSourceSelect" class="inp">
+                                    <select id="batchSourceSelect" class="inp" data-no-custom>
                                         <option value="">No saved sources</option>
                                     </select>
                                     <span class="help">Its document definition stays private; this batch provides only the item data.</span>
                                 </div>
                                 <div class="field">
-                                    <div class="ds-row">
+                                    <div class="row">
                                         <label for="batchItemsInput">Item data JSON array <em>Required</em></label>
                                         <div class="spacer"></div>
                                         <input id="batchDataUpload" type="file" accept="application/json,.json" hidden>
@@ -640,7 +641,7 @@
                                     <textarea id="batchItemsInput" class="inp mono" rows="6" spellcheck="false" aria-describedby="batch-items-help">[{"data":{"customer":{"name":"Ada"}}}]</textarea>
                                     <span id="batch-items-help" class="help">Provide 1–99 items matching the selected source. Uploading replaces the current JSON.</span>
                                 </div>
-                                <div class="ds-row">
+                                <div class="row">
                                     <label class="check" for="batchMergeOutput">
                                         <input type="checkbox" class="cb" id="batchMergeOutput">
                                         <span>Merge batch items into a single unified PDF (<code>mergeOutput: true</code>)</span>
@@ -654,7 +655,7 @@
                     </article>
 
                     <!-- LOGS -->
-                    <article class="ds-stack" data-dashboard-view="logs" aria-labelledby="dashboardPageTitle" hidden>
+                    <article class="stack" data-dashboard-view="logs" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="tbl-shell">
                             <div class="toolbar" aria-label="Request filters">
                                 <h2 class="panel-t">Request logs</h2>
@@ -670,7 +671,7 @@
                                 </select>
                             </div>
                             <div id="logsList" class="panel-b" aria-live="polite">
-                                <div class="ds-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent requests...</span></div>
+                                <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading recent requests...</span></div>
                             </div>
                             <nav id="logsPagination" class="tbl-foot" aria-label="Request log pages" hidden>
                                 <span id="logsPageStatus" class="mono" aria-live="polite"></span>
@@ -684,12 +685,12 @@
                     </article>
 
                     <!-- SETTINGS -->
-                    <article class="ds-stack" data-dashboard-view="settings" hidden>
+                    <article class="stack" data-dashboard-view="settings" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="sun"></i> Color Scheme</h2>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <p class="t-meta">Switch between dark and light interface themes. Saved locally.</p>
                                 <div id="settingsSchemeSeg" class="seg" data-seg role="group" aria-label="Color scheme">
                                     <button type="button" value="dark" aria-pressed="true">Dark</button>
@@ -701,9 +702,9 @@
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="palette"></i> Visual Preset</h2>
                             </div>
-                            <div class="panel-b ds-stack">
+                            <div class="panel-b stack">
                                 <p class="t-meta">Select an accent and surface tint preset.</p>
-                                <div id="settingsPresetGrid" class="ds-preset-grid"></div>
+                                <div id="settingsPresetGrid" class="rpdf-preset-grid"></div>
                             </div>
                         </section>
                     </article>
@@ -731,7 +732,7 @@
                 <div class="spacer"></div>
                 <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
             </div>
-            <div class="dlg-b ds-stack">
+            <div class="dlg-b stack">
                 <p id="dashboardDialogDescription" class="t-meta">Choose a name you will recognize when selecting it for a batch.</p>
                 <div id="dashboardDialogField" class="field">
                     <label id="dashboardDialogLabel" for="dashboardDialogInput">Source name</label>
@@ -754,13 +755,13 @@
             <div class="spacer"></div>
             <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
         </div>
-        <div class="dlg-b ds-stack">
+        <div class="dlg-b stack">
             <p class="t-meta">Changes are prorated today. All plans include private PDF storage and API-key access.</p>
             <div class="seg" data-seg role="group" aria-label="Billing interval">
                 <button type="button" data-dialog-interval="monthly" aria-pressed="true">Billed monthly</button>
                 <button type="button" data-dialog-interval="annual" aria-pressed="false">Billed annually (2 months free)</button>
             </div>
-            <div class="ds-grid-2" id="monthlyPlanOptions">
+            <div class="grid-2" id="monthlyPlanOptions">
                 <button class="tile" data-interactive type="button" data-plan="starter" aria-label="Choose Starter, 5,000 PDFs per month for $19 USD per month">
                     <div class="tile-k">Starter</div>
                     <div class="tile-v">$19 <small>USD / mo</small></div>
@@ -772,7 +773,7 @@
                     <div class="tile-f"><span class="t-meta">20,000 PDFs / month</span></div>
                 </button>
             </div>
-            <div class="ds-grid-2" id="annualPlanOptions" hidden>
+            <div class="grid-2" id="annualPlanOptions" hidden>
                 <button class="tile" data-interactive type="button" data-plan="starter_annual" aria-label="Choose Starter Annual, 5,000 PDFs per month for $190 USD per year (saves $38)">
                     <div class="tile-k">Starter Annual</div>
                     <div class="tile-v">$190 <small>USD / yr</small></div>
@@ -785,8 +786,8 @@
                 </button>
             </div>
             <div class="panel">
-                <div class="panel-b ds-row">
-                    <div class="ds-stack" style="gap:2px">
+                <div class="panel-b row">
+                    <div class="stack" style="gap:2px">
                         <strong class="t-h2">Need a one-time capacity boost?</strong>
                         <span class="t-meta">Add 1,000 PDFs to this month’s allowance anytime without changing plans.</span>
                     </div>
@@ -810,10 +811,10 @@
             <div class="spacer"></div>
             <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
         </div>
-        <div class="dlg-b ds-stack">
+        <div class="dlg-b stack">
             <p id="quickstartDialogDescription" class="t-meta">Send your first PDF request using your live API key pre-filled below.</p>
             <div class="panel">
-                <div class="panel-b ds-row">
+                <div class="panel-b row">
                     <span class="t-label t-dim">Active API Key</span>
                     <code id="quickstartKeyValue" class="mono">YOUR_API_KEY</code>
                     <div class="spacer"></div>
@@ -828,23 +829,23 @@
                 <button id="quickstartTabAi" class="tab" role="tab" type="button" aria-selected="false" aria-controls="quickstartPanelAi" tabindex="-1">AI Agent</button>
             </div>
             <div id="quickstartPanelCurl" role="tabpanel" aria-labelledby="quickstartTabCurl" tabindex="0">
-                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">cURL / bash</span><div class="spacer"></div><button id="quickstartCopyCurlBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <div class="row" style="margin-bottom:6px"><span class="badge b-mu">cURL / bash</span><div class="spacer"></div><button id="quickstartCopyCurlBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
                 <pre class="code"><code id="quickstartCodeCurl"></code></pre>
             </div>
             <div id="quickstartPanelNode" role="tabpanel" aria-labelledby="quickstartTabNode" tabindex="0" hidden>
-                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Node.js 18+ (Fetch)</span><div class="spacer"></div><button id="quickstartCopyNodeBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <div class="row" style="margin-bottom:6px"><span class="badge b-mu">Node.js 18+ (Fetch)</span><div class="spacer"></div><button id="quickstartCopyNodeBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
                 <pre class="code"><code id="quickstartCodeNode"></code></pre>
             </div>
             <div id="quickstartPanelPython" role="tabpanel" aria-labelledby="quickstartTabPython" tabindex="0" hidden>
-                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Python 3 (Requests)</span><div class="spacer"></div><button id="quickstartCopyPythonBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <div class="row" style="margin-bottom:6px"><span class="badge b-mu">Python 3 (Requests)</span><div class="spacer"></div><button id="quickstartCopyPythonBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
                 <pre class="code"><code id="quickstartCodePython"></code></pre>
             </div>
             <div id="quickstartPanelGo" role="tabpanel" aria-labelledby="quickstartTabGo" tabindex="0" hidden>
-                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">Go (net/http)</span><div class="spacer"></div><button id="quickstartCopyGoBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <div class="row" style="margin-bottom:6px"><span class="badge b-mu">Go (net/http)</span><div class="spacer"></div><button id="quickstartCopyGoBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
                 <pre class="code"><code id="quickstartCodeGo"></code></pre>
             </div>
             <div id="quickstartPanelAi" role="tabpanel" aria-labelledby="quickstartTabAi" tabindex="0" hidden>
-                <div class="ds-row" style="margin-bottom:6px"><span class="badge b-mu">AI Agent Prompt</span><div class="spacer"></div><button id="quickstartCopyAiBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
+                <div class="row" style="margin-bottom:6px"><span class="badge b-mu">AI Agent Prompt</span><div class="spacer"></div><button id="quickstartCopyAiBtn" class="btn btn-sm" type="button"><i data-lucide="copy"></i> Copy Code</button></div>
                 <pre class="code"><code id="quickstartCodeAi"></code></pre>
             </div>
         </div>

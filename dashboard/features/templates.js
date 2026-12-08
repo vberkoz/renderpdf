@@ -313,9 +313,13 @@
     setTemplateEditorValue('templateHtmlInput', '');
     setTemplateEditorValue('templateVariablesInput', '{}');
     const pickerEl = document.getElementById('templatePickerInput');
-    if (pickerEl) {
-      pickerEl.value = 'new';
-      pickerEl.dispatchEvent(new Event('change', { bubbles: true }));
+    if (pickerEl && pickerEl.value !== 'new') {
+      global._syncingTemplatePicker = true;
+      try {
+        pickerEl.value = 'new';
+      } finally {
+        global._syncingTemplatePicker = false;
+      }
     }
     previewTemplateHTML('');
   }
@@ -329,9 +333,13 @@
     if (typeEl) typeEl.value = template.type || 'custom';
     if (pickerValue) {
       const pickerEl = document.getElementById('templatePickerInput');
-      if (pickerEl) {
-        pickerEl.value = pickerValue;
-        pickerEl.dispatchEvent(new Event('change', { bubbles: true }));
+      if (pickerEl && pickerEl.value !== pickerValue) {
+        global._syncingTemplatePicker = true;
+        try {
+          pickerEl.value = pickerValue;
+        } finally {
+          global._syncingTemplatePicker = false;
+        }
       }
     }
     setTemplateEditorValue('templateHtmlInput', template.html || '');

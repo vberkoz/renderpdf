@@ -92,7 +92,7 @@
     });
 
     // Ensure group containing active page is open
-    const activeDocLink = document.querySelector('.sidebar nav a.is-active, .sidebar nav a[aria-current="page"]');
+    const activeDocLink = document.querySelector('.docs-nav nav a.is-active, .docs-nav nav a[aria-current="page"]');
     if (activeDocLink) {
         const parentGroup = activeDocLink.closest('.sidebar-group');
         if (parentGroup) {

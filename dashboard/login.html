@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -45,7 +46,7 @@
     </header>
 
     <main id="main-content" class="wrap site-main" tabindex="-1">
-        <section class="ds-stack" aria-labelledby="auth-title">
+        <section class="stack" aria-labelledby="auth-title">
             <span class="t-label t-dim">Developer dashboard</span>
             <h1 id="auth-title" class="t-h1">Manage your PDF workflow.</h1>
             <p class="t-meta">Create API keys, test authenticated requests, and review usage from one workspace.</p>
@@ -55,7 +56,7 @@
             <div class="panel-h">
                 <h2 id="sign-in-title" class="panel-t"><i data-lucide="lock"></i> Sign in to RenderPDF</h2>
             </div>
-            <div class="panel-b ds-stack">
+            <div class="panel-b stack">
                 <button id="loginBtn" class="btn btn-pri" type="button">
                     <i data-lucide="globe"></i> Continue with Google
                 </button>
@@ -63,7 +64,7 @@
                 <button id="emailLoginBtn" class="btn" type="button">
                     <i data-lucide="mail"></i> Continue with Email &amp; Password
                 </button>
-                <div class="ds-row">
+                <div class="row">
                     <span class="t-meta">Need an account?</span>
                     <button id="emailSignUpBtn" class="btn btn-ghost btn-sm" type="button">Sign up with email <i data-lucide="arrow-right"></i></button>
                 </div>
@@ -73,16 +74,18 @@
         </section>
     </main>
 
-    <footer class="ds-public-foot">
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
         <div>
             <strong>RenderPDF</strong> · Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.), Chernivtsi, Ukraine · <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a>
         </div>
-        <nav aria-label="Legal navigation">
+        <nav class="footer-links" aria-label="Legal navigation">
             <a href="/terms/">Terms</a>
             <a href="/privacy/">Privacy</a>
             <a href="/refund/">Refund</a>
             <a href="/cancellation/">Cancellation</a>
         </nav>
+    </div>
     </footer>
 
     <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">

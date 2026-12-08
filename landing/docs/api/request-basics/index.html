@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
@@ -46,19 +47,19 @@
         </div>
     </header>
 
-        <main id="main-content" tabindex="-1" class="ds-public-wrap">
-            <div class="ds-docs-grid">
-                <aside class="panel panel-b ds-docs-nav">
-                    <p class="sidebar-title">Documentation</p>
+        <main id="main-content" tabindex="-1" class="wrap site-main">
+            <div class="docs-grid">
+                <aside class="panel panel-b docs-nav">
+                    <p class="t-label t-dim">Documentation</p>
                     <nav aria-label="Documentation sections">
-                        <details class="sidebar-group" open>
+                        <details class="docs-group sidebar-group" open>
                             <summary>Get started</summary>
                             <a href="/docs/api/">Quick start</a>
                             <a href="/docs/api/trial/">Anonymous trial</a>
                             <a href="/docs/api/request-basics/" class="is-active" aria-current="page">Request basics</a>
                             <a href="/docs/api/authentication/">Authentication</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Render inputs</summary>
                             <a href="/docs/api/render/">Render HTML</a>
                             <a href="/docs/api/render-document/">Document JSON</a>
@@ -68,7 +69,7 @@
                             <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Templates & batches</summary>
                             <a href="/docs/api/templates/">Templates</a>
                             <a href="/docs/api/render-template/">Render a template</a>
@@ -77,32 +78,32 @@
                             <a href="/docs/api/batches/">Batch rendering</a>
                             <a href="/docs/api/merge/">Merge PDFs</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Delivery & errors</summary>
                             <a href="/docs/api/webhooks/">Webhooks</a>
                             <a href="/docs/api/response/">Response</a>
                             <a href="/docs/api/errors/">Errors</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>API keys</summary>
                             <a href="/docs/api/api-keys/">Manage API keys</a>
                         </details>
-                        <details class="sidebar-group">
+                        <details class="docs-group sidebar-group">
                             <summary>Code examples</summary>
                             <a href="/docs/api/examples/">Examples</a>
                         </details>
                     </nav>
-                    <div class="sidebar-note">
+                    <div class="stack" style="padding-top:8px;border-top:1px solid var(--ln);gap:4px">
                         <strong>Need an API key?</strong>
                         <p>Create and revoke keys from the dashboard.</p>
                         <a href="/app/">Open dashboard</a>
                     </div>
                 </aside>
 
-                <div class="content">
-                    <section class="doc-section request-basics" id="request-basics">
+                <div class="stack">
+                    <section  class="panel" id="request-basics"><div class="panel-b stack">
 <div class="section-heading">
-                            <p class="eyebrow">Get started</p>
+                            <p class="t-label c-ac">Get started</p>
                             <h1>Request basics</h1>
                             <p>All API routes are relative to <code>https://renderpdf.vberkoz.com/api/v1</code> and exchange JSON unless the route explicitly returns a presigned upload URL.</p>
                         </div>
@@ -118,7 +119,7 @@
                             <span class="callout-mark" aria-hidden="true">i</span>
                             <p>Keep API keys on a trusted server. Browser code should call your backend rather than embed a production key.</p>
                         </div>
-                    </section>
+                    </div></section>
                     <nav class="docs-pagination" aria-label="Documentation pagination">
                         <a class="pagination-link pagination-prev" href="/docs/api/trial/">
                             <span class="pagination-label">&larr; Previous</span>
