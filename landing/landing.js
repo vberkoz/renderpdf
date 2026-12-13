@@ -26,6 +26,106 @@
         const pgDialogTitle = document.getElementById('pgDialogTitle');
         const templateSelectFull = document.getElementById('templateSelectFull');
         const pgDialogRenderBtn = document.getElementById('pgDialogRenderBtn');
+        const pgDialogRenderBtnLabel = document.getElementById('pgDialogRenderBtnLabel');
+        const pgDialogQuota = document.getElementById('pgDialogQuota');
+        const pgDialogQuotaRemaining = document.getElementById('pgDialogQuotaRemaining');
+        const pgDialogQuotaLabel = document.getElementById('pgDialogQuotaLabel');
+        const pgDialogResult = document.getElementById('pgDialogResult');
+        const pgDialogError = document.getElementById('pgDialogError');
+        const pgSizeInline = document.getElementById('pgSizeInline');
+        const pgSizeFull = document.getElementById('pgSizeFull');
+        const pgPageBadgeInline = document.getElementById('pgPageBadgeInline');
+        const pgPageBadgeFull = document.getElementById('pgPageBadgeFull');
+        const pgWrapBtn = document.getElementById('pgWrapBtn');
+        const pgCopyBtn = document.getElementById('pgCopyBtn');
+        const pgResetBtn = document.getElementById('pgResetBtn');
+
+        const formatHtmlSize = (str) => {
+            const text = String(str || '');
+            const bytes = typeof TextEncoder !== 'undefined'
+                ? new TextEncoder().encode(text).length
+                : text.length;
+            if (bytes < 1024) return `${bytes} B / 1 MB`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB / 1 MB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB / 1 MB`;
+        };
+
+        const escapeHtmlText = (str) => String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        const highlightHtmlSnippet = (str) => {
+            const lines = String(str || '').split('\n').slice(0, 60).join('\n');
+            const snippet = lines.length > 4000 ? lines.slice(0, 4000) : lines;
+            const escaped = escapeHtmlText(snippet);
+            return escaped.replace(
+                /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w:-]*)([\s\S]*?)(\/?&gt;)/g,
+                (match, comment, openTag, attrs, closeTag) => {
+                    if (comment) return `<span class="rpdf-hl-comm">${comment}</span>`;
+                    const highlightedAttrs = attrs.replace(
+                        /([\s])([a-zA-Z_:][\w:.-]*)(\s*=\s*)(&quot;[^&]*&quot;|"[^"]*"|'[^']*'|[^\s"'=<>`]+)/g,
+                        '$1<span class="rpdf-hl-attr">$2</span>$3<span class="rpdf-hl-str">$4</span>'
+                    );
+                    return `<span class="rpdf-hl-tag">${openTag}</span>${highlightedAttrs}<span class="rpdf-hl-tag">${closeTag}</span>`;
+                }
+            );
+        };
+
+        const detectPageLabel = (html) => {
+            const source = String(html || '');
+            const match = source.match(/@page[^{]*\{[^}]*\bsize\s*:\s*([^;}]+)/i);
+            const raw = (match ? match[1] : '').trim();
+            const lower = raw.toLowerCase();
+            const tokens = lower.split(/\s+/).filter(Boolean);
+
+            const names = {
+                a4: 'A4',
+                letter: 'Letter',
+                legal: 'Legal',
+                a3: 'A3',
+                a5: 'A5',
+                ledger: 'Ledger'
+            };
+
+            let sizeLabel = 'A4';
+            let orientation = tokens.indexOf('landscape') !== -1 ? 'Landscape' : 'Portrait';
+            let matchedStandard = false;
+
+            for (let i = 0; i < tokens.length; i += 1) {
+                if (names[tokens[i]]) {
+                    sizeLabel = names[tokens[i]];
+                    matchedStandard = true;
+                    break;
+                }
+            }
+
+            if (!matchedStandard) {
+                const lengths = tokens.filter((t) => /^[\d.]+(mm|in|cm|px|pt)$/.test(t));
+                if (lengths.length >= 2) {
+                    const parseVal = (t) => {
+                        const n = parseFloat(t);
+                        if (t.indexOf('in') !== -1) return n * 25.4;
+                        if (t.indexOf('cm') !== -1) return n * 10;
+                        if (t.indexOf('px') !== -1) return n * (25.4 / 96);
+                        if (t.indexOf('pt') !== -1) return n * (25.4 / 72);
+                        return n;
+                    };
+                    sizeLabel = `${lengths[0]} × ${lengths[1]}`;
+                    if (tokens.indexOf('portrait') === -1 && tokens.indexOf('landscape') === -1) {
+                        orientation = parseVal(lengths[0]) > parseVal(lengths[1]) ? 'Landscape' : 'Portrait';
+                    }
+                }
+            }
+
+            return `${sizeLabel} · ${orientation}`;
+        };
+
+        const submitRenderFromDialog = () => {
+            if (!form) return;
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        };
 
         let htmlEditor = null;
         const editorTarget = htmlInputFull || htmlInput;
@@ -36,7 +136,11 @@
                 lineNumbers: true,
                 lineWrapping: false,
                 indentUnit: 2,
-                tabSize: 2
+                tabSize: 2,
+                extraKeys: {
+                    'Ctrl-Enter': submitRenderFromDialog,
+                    'Cmd-Enter': submitRenderFromDialog
+                }
             });
             htmlEditor.on('change', () => {
                 const val = htmlEditor.getValue();
@@ -46,8 +150,18 @@
             });
         }
         const playgroundHTML = () => htmlEditor ? htmlEditor.getValue() : htmlInput.value;
+        const updateMetaIndicators = (html) => {
+            const sizeText = formatHtmlSize(html);
+            if (pgSizeInline) pgSizeInline.textContent = sizeText;
+            if (pgSizeFull) pgSizeFull.textContent = sizeText;
+            const pageLabel = detectPageLabel(html);
+            if (pgPageBadgeInline) pgPageBadgeInline.textContent = pageLabel;
+            if (pgPageBadgeFull) pgPageBadgeFull.textContent = pageLabel;
+        };
         const syncCodePreview = () => {
-            if (htmlCodePreview) htmlCodePreview.textContent = playgroundHTML();
+            if (htmlCodePreview) {
+                htmlCodePreview.innerHTML = highlightHtmlSnippet(playgroundHTML());
+            }
         };
         const htmlPreview = document.getElementById('htmlPreview');
         const heroQuotaStatus = document.getElementById('heroQuotaStatus');
@@ -76,6 +190,13 @@
                     ? 'free PDF left today'
                     : 'free PDFs left today';
                 quotaStatus.classList.toggle('quota-empty', value === 0);
+            }
+            if (pgDialogQuotaRemaining && pgDialogQuotaLabel && pgDialogQuota) {
+                pgDialogQuotaRemaining.textContent = String(value);
+                pgDialogQuotaLabel.textContent = value === 1
+                    ? 'free PDF left today'
+                    : 'free PDFs left today';
+                pgDialogQuota.classList.toggle('quota-empty', value === 0);
             }
             if (heroQuotaRemaining && heroQuotaLabel && heroQuotaStatus) {
                 heroQuotaRemaining.textContent = String(value);
@@ -216,9 +337,16 @@
               }
             <\/script>`;
 
-        const previewHTML = (html) => {
+        const isDialogOpen = () => Boolean(
+            playgroundDialog && (playgroundDialog.open || playgroundDialog.hasAttribute?.('open'))
+        );
+
+        const previewHTML = (html, { target = 'auto' } = {}) => {
             syncCodePreview();
+            updateMetaIndicators(html);
             if (!htmlPreview && !htmlPreviewFull) return;
+            const updateInline = target === 'both' || target === 'inline' || (target === 'auto' && !isDialogOpen());
+            const updateFull = target === 'both' || target === 'full' || (target === 'auto' && isDialogOpen());
             const fallback = '<main>Start typing HTML to preview your document.</main>';
             const documentPreview = new DOMParser().parseFromString(html.trim() || fallback, 'text/html');
             documentPreview.querySelectorAll('script, iframe, object, embed, base').forEach((element) => element.remove());
@@ -234,26 +362,48 @@
                 const bodyHtml = documentPreview.body.innerHTML;
                 const headNodes = Array.from(documentPreview.head.children || []).map((el) => el.outerHTML).join('');
                 const makeDoc = (scrollable) => `<!doctype html><html><head>${buildPreviewHead(scrollable)}${headNodes}${previewHeadScript}</head><body>${bodyHtml}</body></html>`;
-                if (htmlPreview) htmlPreview.srcdoc = makeDoc(false);
-                if (htmlPreviewFull) htmlPreviewFull.srcdoc = makeDoc(true);
+                if (updateInline && htmlPreview) htmlPreview.srcdoc = makeDoc(false);
+                if (updateFull && htmlPreviewFull) htmlPreviewFull.srcdoc = makeDoc(true);
             } else {
                 documentPreview.head.insertAdjacentHTML('afterbegin', buildPreviewHead(false) + previewHeadScript);
-                if (htmlPreview) htmlPreview.srcdoc = `<!doctype html>${documentPreview.documentElement.outerHTML}`;
+                if (updateInline && htmlPreview) htmlPreview.srcdoc = `<!doctype html>${documentPreview.documentElement.outerHTML}`;
+                if (updateFull && htmlPreviewFull) htmlPreviewFull.srcdoc = `<!doctype html>${documentPreview.documentElement.outerHTML}`;
             }
         };
 
-        let previewFrame;
+        let previewTimer = null;
+        let previewFrame = null;
         const schedulePreview = () => {
-            cancelAnimationFrame(previewFrame);
-            previewFrame = requestAnimationFrame(() => previewHTML(playgroundHTML()));
+            if (typeof setTimeout === 'function' && typeof clearTimeout === 'function') {
+                clearTimeout(previewTimer);
+                previewTimer = setTimeout(() => {
+                    previewHTML(playgroundHTML(), { target: 'auto' });
+                }, 180);
+            } else if (typeof requestAnimationFrame === 'function') {
+                if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(previewFrame);
+                previewFrame = requestAnimationFrame(() => previewHTML(playgroundHTML(), { target: 'auto' }));
+            } else {
+                previewHTML(playgroundHTML(), { target: 'auto' });
+            }
         };
         htmlInput.addEventListener('input', schedulePreview);
-        previewHTML(playgroundHTML());
+        previewHTML(playgroundHTML(), { target: 'both' });
 
+        let currentTemplate = 'agreement';
         const templateSelect = document.getElementById('templateSelect');
+        const templateButtons = document.querySelectorAll ? Array.from(document.querySelectorAll('[data-template]')) : [];
+        const syncTemplateButtons = (selected) => {
+            templateButtons.forEach((btnEl) => {
+                const isActive = btnEl.dataset?.template === selected;
+                btnEl.classList.toggle('is-active', isActive);
+                btnEl.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+        };
         const applyTemplate = (selected) => {
             const tmpl = TEMPLATES[selected];
             if (!tmpl) return;
+            currentTemplate = selected;
+            syncTemplateButtons(selected);
             if (templateSelect && templateSelect.value !== selected) templateSelect.value = selected;
             if (templateSelectFull && templateSelectFull.value !== selected) templateSelectFull.value = selected;
             if (htmlEditor) {
@@ -261,42 +411,118 @@
             } else {
                 htmlInput.value = tmpl;
             }
-            schedulePreview();
+            if (typeof clearTimeout === 'function' && previewTimer) clearTimeout(previewTimer);
+            previewHTML(playgroundHTML(), { target: 'both' });
         };
 
+        templateButtons.forEach((btnEl) => {
+            btnEl.addEventListener('click', () => {
+                const selected = btnEl.dataset?.template;
+                if (selected) applyTemplate(selected);
+            });
+        });
         if (templateSelect) {
             templateSelect.addEventListener('change', () => applyTemplate(templateSelect.value));
         }
         if (templateSelectFull) {
             templateSelectFull.addEventListener('change', () => applyTemplate(templateSelectFull.value));
         }
+        if (pgResetBtn) {
+            pgResetBtn.addEventListener('click', () => applyTemplate(currentTemplate));
+        }
 
-        if (playgroundDialog && document.querySelectorAll) {
-            document.querySelectorAll('[data-open-pg]').forEach((trigger) => {
-                trigger.addEventListener('click', () => {
-                    const mode = trigger.dataset.openPg || 'code';
-                    playgroundDialog.dataset.mobilePane = mode;
-                    const isDesktop = window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
-                    if (pgDialogTitle) {
-                        pgDialogTitle.textContent = isDesktop
-                            ? 'Playground'
-                            : (mode === 'preview' ? 'Document Preview' : 'HTML Code');
-                    }
-                    if (window.DS?.openDialog) window.DS.openDialog(playgroundDialog);
-                    else if (typeof playgroundDialog.showModal === 'function') playgroundDialog.showModal();
-                    if (htmlEditor) requestAnimationFrame(() => htmlEditor.refresh());
-                });
+        const paneTabButtons = document.querySelectorAll ? Array.from(document.querySelectorAll('[data-pg-pane-tab]')) : [];
+        const setMobilePane = (mode) => {
+            const next = mode === 'preview' ? 'preview' : 'code';
+            if (playgroundDialog) playgroundDialog.dataset.mobilePane = next;
+            paneTabButtons.forEach((tab) => {
+                const isActive = tab.dataset?.pgPaneTab === next;
+                tab.classList.toggle('is-active', isActive);
+                tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            const isDesktop = window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+            if (pgDialogTitle) {
+                pgDialogTitle.textContent = isDesktop
+                    ? 'Playground'
+                    : (next === 'preview' ? 'Document Preview' : 'HTML Code');
+            }
+        };
+        paneTabButtons.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const next = tab.dataset?.pgPaneTab || 'code';
+                setMobilePane(next);
+                if (next === 'code' && htmlEditor) {
+                    const focusEditor = () => {
+                        htmlEditor.refresh();
+                        if (typeof htmlEditor.focus === 'function') htmlEditor.focus();
+                    };
+                    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusEditor);
+                    else focusEditor();
+                } else if (next === 'preview') {
+                    previewHTML(playgroundHTML(), { target: 'full' });
+                }
+            });
+        });
+
+        if (pgWrapBtn) {
+            pgWrapBtn.addEventListener('click', () => {
+                const next = pgWrapBtn.getAttribute('aria-pressed') !== 'true';
+                pgWrapBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+                pgWrapBtn.classList.toggle('is-active', next);
+                if (htmlEditor && typeof htmlEditor.setOption === 'function') {
+                    htmlEditor.setOption('lineWrapping', next);
+                }
             });
         }
-        if (pgDialogRenderBtn && form) {
-            pgDialogRenderBtn.addEventListener('click', () => {
-                if (playgroundDialog) {
-                    if (window.DS?.closeDialog) window.DS.closeDialog(playgroundDialog);
-                    else if (typeof playgroundDialog.close === 'function') playgroundDialog.close();
-                }
-                if (typeof form.requestSubmit === 'function') form.requestSubmit();
-                else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+        if (pgCopyBtn) {
+            pgCopyBtn.addEventListener('click', async () => {
+                const code = playgroundHTML();
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(code);
+                    }
+                    const span = pgCopyBtn.querySelector?.('span');
+                    if (span) {
+                        const prev = span.textContent;
+                        span.textContent = 'Copied!';
+                        if (typeof setTimeout === 'function') {
+                            setTimeout(() => { span.textContent = prev; }, 2000);
+                        }
+                    }
+                } catch (_) {}
             });
+        }
+
+        if (playgroundDialog) {
+            if (typeof playgroundDialog.addEventListener === 'function') {
+                playgroundDialog.addEventListener('close', () => {
+                    if (typeof clearTimeout === 'function' && previewTimer) clearTimeout(previewTimer);
+                    previewHTML(playgroundHTML(), { target: 'inline' });
+                });
+            }
+            if (document.querySelectorAll) {
+                document.querySelectorAll('[data-open-pg]').forEach((trigger) => {
+                    trigger.addEventListener('click', () => {
+                        const mode = trigger.dataset?.openPg || 'code';
+                        setMobilePane(mode);
+                        if (window.DS?.openDialog) window.DS.openDialog(playgroundDialog);
+                        else if (typeof playgroundDialog.showModal === 'function') playgroundDialog.showModal();
+                        previewHTML(playgroundHTML(), { target: 'full' });
+                        if (htmlEditor) {
+                            const refreshEditor = () => {
+                                htmlEditor.refresh();
+                                if (mode === 'code' && typeof htmlEditor.focus === 'function') htmlEditor.focus();
+                            };
+                            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(refreshEditor);
+                            else refreshEditor();
+                        }
+                    });
+                });
+            }
+        }
+        if (pgDialogRenderBtn && form) {
+            pgDialogRenderBtn.addEventListener('click', submitRenderFromDialog);
         }
 
         // Real-time speed and uptime counter animation
@@ -336,8 +562,16 @@
                 btn.setAttribute('aria-busy', 'true');
                 btn.classList.add('is-processing');
                 btnLabel.textContent = 'Rendering PDF';
+                if (pgDialogRenderBtn) {
+                    pgDialogRenderBtn.disabled = true;
+                    pgDialogRenderBtn.setAttribute('aria-busy', 'true');
+                    pgDialogRenderBtn.classList.add('is-processing');
+                }
+                if (pgDialogRenderBtnLabel) pgDialogRenderBtnLabel.textContent = 'Rendering PDF';
                 result.classList.add('hidden');
                 error.classList.add('hidden');
+                if (pgDialogResult) pgDialogResult.classList.add('hidden');
+                if (pgDialogError) pgDialogError.classList.add('hidden');
 
                 let hasRemainingHeader = false;
                 try {
@@ -385,6 +619,10 @@
                         <a href="${data.url}" target="_blank" rel="noopener">Download PDF</a>
                     `;
                     result.classList.remove('hidden');
+                    if (pgDialogResult) {
+                        pgDialogResult.innerHTML = result.innerHTML;
+                        pgDialogResult.classList.remove('hidden');
+                    }
                 } catch (err) {
                     const isLimitReached = err.status === 429 ||
                         err.code === 'rate_limited' ||
@@ -410,11 +648,21 @@
                         error.innerHTML = `<strong>Could not generate PDF</strong><span>${err.message}</span>`;
                     }
                     error.classList.remove('hidden');
+                    if (pgDialogError) {
+                        pgDialogError.innerHTML = error.innerHTML;
+                        pgDialogError.classList.remove('hidden');
+                    }
                 } finally {
                     btn.disabled = false;
                     btn.setAttribute('aria-busy', 'false');
                     btn.classList.remove('is-processing');
                     btnLabel.textContent = 'Render PDF';
+                    if (pgDialogRenderBtn) {
+                        pgDialogRenderBtn.disabled = false;
+                        pgDialogRenderBtn.setAttribute('aria-busy', 'false');
+                        pgDialogRenderBtn.classList.remove('is-processing');
+                    }
+                    if (pgDialogRenderBtnLabel) pgDialogRenderBtnLabel.textContent = 'Render PDF';
                 }
             });
         }

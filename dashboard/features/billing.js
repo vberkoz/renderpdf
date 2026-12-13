@@ -161,19 +161,50 @@
     if (typeof document === 'undefined') return;
 
     const billingPlanEl = document.getElementById('billingPlan');
+    const planLabel = billing.plan || 'Free';
     if (billingPlanEl) {
-      billingPlanEl.textContent = billing.plan || 'Free';
+      billingPlanEl.textContent = planLabel;
+    }
+
+    const topbarPlanLabel = document.getElementById('topbarPlanLabel');
+    if (topbarPlanLabel) {
+      topbarPlanLabel.textContent = planLabel;
+    }
+
+    const overviewPlanName = document.getElementById('overviewPlanName');
+    if (overviewPlanName) {
+      overviewPlanName.textContent = planLabel;
     }
 
     const billingDetailEl = document.getElementById('billingDetail');
+    const formattedDetail = formatBillingDetail(billing);
     if (billingDetailEl) {
-      billingDetailEl.textContent = formatBillingDetail(billing);
+      billingDetailEl.textContent = formattedDetail;
     }
+
+    const overviewPlanDetail = document.getElementById('overviewPlanDetail');
+    if (overviewPlanDetail) {
+      overviewPlanDetail.textContent = formattedDetail;
+    }
+
+    const used = Number(usage.usedThisMonth ?? 0);
+    const quota = Number(usage.quota ?? 0);
+    const fmt = new Intl.NumberFormat('en-US');
+    const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
 
     const billingUsageDetailEl = document.getElementById('billingUsageDetail');
     if (billingUsageDetailEl) {
       billingUsageDetailEl.textContent =
-        `Current usage: ${usage.usedThisMonth ?? 0} of ${usage.quota ?? 0} PDFs this month`;
+        `Current usage: ${fmt.format(used)} of ${fmt.format(quota)} PDFs this month`;
+    }
+
+    const billingQuotaBar = document.getElementById('billingQuotaBar');
+    if (billingQuotaBar) {
+      billingQuotaBar.max = 100;
+      billingQuotaBar.value = pct;
+      if (billingQuotaBar.dataset) {
+        billingQuotaBar.dataset.level = pct >= 100 ? 'full' : pct >= 80 ? 'warn' : '';
+      }
     }
 
     const subscribed = ['active', 'trialing', 'past_due'].includes(billing.status);

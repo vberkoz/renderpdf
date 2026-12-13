@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
+    <script src="/drawer-controls.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -26,9 +27,8 @@
             </a>
             <div class="spacer"></div>
             <nav class="site-nav" aria-label="Primary navigation">
-                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                <button type="button" class="btn btn-sm btn-ic menu-btn" data-open="site-drawer" aria-controls="site-drawer" aria-label="Open menu" title="Menu">
                     <i data-lucide="menu"></i>
-                    <span>Menu</span>
                 </button>
                 <ul class="site-menu">
                     <li><a href="/">Home</a></li>
@@ -45,8 +45,8 @@
         </div>
     </header>
 
-    <main id="main-content" class="wrap site-main" tabindex="-1">
-        <section id="callbackCard" class="panel" data-state="pending" aria-labelledby="statusTitle" aria-describedby="statusMessage" aria-live="polite">
+    <main id="main-content" class="wrap site-main rpdf-auth-main" tabindex="-1">
+        <section id="callbackCard" class="panel rpdf-auth-callback" data-state="pending" aria-labelledby="statusTitle" aria-describedby="statusMessage" aria-live="polite">
             <div class="panel-h">
                 <div id="callbackIcon" aria-hidden="true"><progress class="spin" aria-label="Signing in"></progress></div>
                 <h1 id="statusTitle" class="panel-t">Completing sign-in</h1>
@@ -89,6 +89,36 @@
                 <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
                 <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
+            <div class="sect site-drawer-appearance">
+                <div class="sect-t t-label">Visual preset</div>
+                <div class="site-drawer-presets" role="radiogroup" aria-label="Visual presets">
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cobalt">
+                        <span class="ds-swatch" style="--sw:#2563eb" aria-hidden="true"></span><span>Cobalt</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="emerald">
+                        <span class="ds-swatch" style="--sw:#059669" aria-hidden="true"></span><span>Emerald</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="amber">
+                        <span class="ds-swatch" style="--sw:#d97706" aria-hidden="true"></span><span>Amber</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="violet">
+                        <span class="ds-swatch" style="--sw:#7c3aed" aria-hidden="true"></span><span>Violet</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="rose">
+                        <span class="ds-swatch" style="--sw:#e11d48" aria-hidden="true"></span><span>Rose</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cyan">
+                        <span class="ds-swatch" style="--sw:#0891b2" aria-hidden="true"></span><span>Cyan</span>
+                    </button>
+                </div>
+                <div class="sect-t t-label" style="margin-top:10px">Theme</div>
+                <button type="button" class="btn btn-sm site-drawer-action" data-action="theme" data-no-preset>
+                    <i data-lucide="sun" class="when-dark"></i>
+                    <i data-lucide="moon" class="when-light"></i>
+                    <span class="when-dark">Light theme</span>
+                    <span class="when-light">Dark theme</span>
+                </button>
+            </div>
         </div>
     </dialog>
 

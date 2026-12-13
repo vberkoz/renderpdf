@@ -16,21 +16,25 @@
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
+    <script src="/drawer-controls.js" defer></script>
+    <script src="/cookie-consent.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="shell">
     <header class="site-header">
         <div class="header-inner">
+            <button type="button" class="btn btn-sm btn-ic docs-menu-btn" data-open="docs-drawer" aria-controls="docs-drawer" aria-label="Open sections menu" title="Sections menu">
+                <i data-lucide="panel-left"></i>
+            </button>
             <a class="brand" href="/" aria-label="RenderPDF home">
                 <span class="rail-logo" aria-hidden="true">RP</span>
                 <span class="brand-t">RENDER<span>PDF</span></span>
             </a>
             <div class="spacer"></div>
             <nav class="site-nav" aria-label="Primary navigation">
-                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                <button type="button" class="btn btn-sm btn-ic menu-btn" data-open="site-drawer" aria-controls="site-drawer" aria-label="Open menu" title="Menu">
                     <i data-lucide="menu"></i>
-                    <span>Menu</span>
                 </button>
                 <ul class="site-menu">
                     <li><a href="/">Home</a></li>
@@ -137,42 +141,69 @@
             </div>
         </main>
 
-        <footer class="footer">
-            <div class="footer-top">
-                <div class="footer-brand-section">
-                    <div class="footer-brand">
-                        <span class="brand-mark" aria-hidden="true"></span>
-                        <span>RenderPDF</span>
-                    </div>
-                    <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</p>
-                    <p class="footer-address">Chernivtsi, Ukraine</p>
-                    <p class="footer-contact">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
+        <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-col footer-col-brand">
+                    <a class="brand footer-brand" href="/" aria-label="RenderPDF home">
+                        <span class="brand-t">RENDER<span>PDF</span></span>
+                    </a>
+                    <p class="footer-tagline">Headless Chromium HTML-to-PDF API for invoices, compliance, and batch rendering.</p>
+                    <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (<span lang="uk">ФОП Беркоз В.&nbsp;С.</span>) &middot; Chernivtsi, Ukraine</p>
+                    <p class="footer-support">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
                 </div>
-                <div class="footer-links-grid">
-                    <div class="footer-col">
-                        <span class="footer-col-title">Product</span>
-                        <nav aria-label="Product navigation">
-                            <a href="/#pricing">Pricing</a>
-                            <a href="/docs/api/">API reference</a>
-                            <a href="/app/">Dashboard</a>
-                            <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
-                        </nav>
-                    </div>
-                    <div class="footer-col">
-                        <span class="footer-col-title">Legal &amp; Compliance</span>
-                        <nav aria-label="Legal navigation">
-                            <a href="/terms/">Terms of Service</a>
-                            <a href="/privacy/">Privacy Policy</a>
-                            <a href="/refund/">Refund Policy</a>
-                            <a href="/cancellation/">Cancellation</a>
-                        </nav>
-                    </div>
+                <div class="footer-col">
+                    <h2 class="t-label footer-heading" id="footer-product-heading">Product</h2>
+                    <nav aria-labelledby="footer-product-heading">
+                        <ul class="footer-list">
+                            <li><a href="/#pricing">Pricing</a></li>
+                            <li><a href="/#faq">FAQ</a></li>
+                            <li><a href="/app/">Dashboard</a></li>
+                            <li><a class="footer-status-link" href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer"><span class="dot ok" aria-hidden="true"></span>System Status<i data-lucide="arrow-up-right" class="footer-ext-icon" aria-hidden="true"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="footer-col">
+                    <h2 class="t-label footer-heading" id="footer-developers-heading">Developers</h2>
+                    <nav aria-labelledby="footer-developers-heading">
+                        <ul class="footer-list">
+                            <li><a href="/docs/api/">API Reference</a></li>
+                            <li><a href="/openapi.yaml">OpenAPI Spec</a></li>
+                            <li><a href="/llms.txt">llms.txt</a></li>
+                            <li><a href="https://github.com/vberkoz/renderpdf" target="_blank" rel="noopener noreferrer">GitHub<i data-lucide="arrow-up-right" class="footer-ext-icon" aria-hidden="true"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="footer-col">
+                    <h2 class="t-label footer-heading" id="footer-guides-heading">Guides</h2>
+                    <nav aria-labelledby="footer-guides-heading">
+                        <ul class="footer-list">
+                            <li><a href="/alternatives/docraptor-alternative/">DocRaptor Alternative</a></li>
+                            <li><a href="/use-cases/generate-invoices-pdf-api/">Invoice PDF API</a></li>
+                            <li><a href="/guides/html-to-pdf-node-js/">HTML to PDF in Node.js</a></li>
+                            <li><a href="/guides/html-to-pdf-python/">HTML to PDF in Python</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="footer-col">
+                    <h2 class="t-label footer-heading" id="footer-legal-heading">Legal &amp; Compliance</h2>
+                    <nav aria-labelledby="footer-legal-heading">
+                        <ul class="footer-list">
+                            <li><a href="/terms/">Terms of Service</a></li>
+                            <li><a href="/privacy/">Privacy Policy</a></li>
+                            <li><a href="/refund/">Refund Policy</a></li>
+                            <li><a href="/cancellation/">Cancellation</a></li>
+                            <li><button type="button" class="footer-link-btn" id="openCookieSettingsBtn" data-open-cookie-settings>Cookie Settings</button></li>
+                        </ul>
+                    </nav>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</p>
+                <span>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved.</span>
+                <span>Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</span>
             </div>
-        </footer>
+        </div>
+    </footer>
     </div>
     <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
         <div class="dlg-h">
@@ -187,7 +218,45 @@
                 <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
                 <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
+            <div class="sect site-drawer-appearance">
+                <div class="sect-t t-label">Visual preset</div>
+                <div class="site-drawer-presets" role="radiogroup" aria-label="Visual presets">
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cobalt">
+                        <span class="ds-swatch" style="--sw:#2563eb" aria-hidden="true"></span><span>Cobalt</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="emerald">
+                        <span class="ds-swatch" style="--sw:#059669" aria-hidden="true"></span><span>Emerald</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="amber">
+                        <span class="ds-swatch" style="--sw:#d97706" aria-hidden="true"></span><span>Amber</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="violet">
+                        <span class="ds-swatch" style="--sw:#7c3aed" aria-hidden="true"></span><span>Violet</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="rose">
+                        <span class="ds-swatch" style="--sw:#e11d48" aria-hidden="true"></span><span>Rose</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cyan">
+                        <span class="ds-swatch" style="--sw:#0891b2" aria-hidden="true"></span><span>Cyan</span>
+                    </button>
+                </div>
+                <div class="sect-t t-label" style="margin-top:10px">Theme</div>
+                <button type="button" class="btn btn-sm site-drawer-action" data-action="theme" data-no-preset>
+                    <i data-lucide="sun" class="when-dark"></i>
+                    <i data-lucide="moon" class="when-light"></i>
+                    <span class="when-dark">Light theme</span>
+                    <span class="when-light">Dark theme</span>
+                </button>
+            </div>
         </div>
     </dialog>
+    <dialog id="docs-drawer" class="drawer drawer-left" closedby="any" aria-label="Sections navigation">
+        <div class="dlg-h">
+            <span class="dlg-t">SECTIONS</span>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close sections navigation"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b docs-drawer-body"></div>
+    </dialog>
+    <script src="/docs.js" defer></script>
 </body>
 </html>

@@ -244,9 +244,14 @@
     const sourceSelect = document.getElementById('batchSourceSelect');
     const itemsInput = document.getElementById('batchItemsInput');
     const dataUpload = document.getElementById('batchDataUpload');
+    const dataUploadBtn = document.getElementById('batchDataUploadBtn');
     const mergeOutput = document.getElementById('batchMergeOutput');
     const submitBtn = document.getElementById('submitBatchBtn');
     const statusEl = document.getElementById('batchesStatus');
+
+    dataUploadBtn?.addEventListener('click', () => {
+      dataUpload?.click();
+    });
 
     refreshBtn?.addEventListener('click', async () => {
       callSetButtonPending(refreshBtn, true, 'Refreshing...');

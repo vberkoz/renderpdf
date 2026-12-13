@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+    <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
     <link rel="stylesheet" href="/styles/codemirror.min.css">
     <link rel="stylesheet" href="chat-widget.css?v=6">
@@ -55,8 +56,10 @@
     </script>
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
+    <script src="/drawer-controls.js" defer></script>
 </head>
 <body>
+    <a href="#dashboardPageTitle" class="vh rpdf-skip-link">Skip to main content</a>
     <div class="app" id="app">
         <div class="scrim" data-action="nav-close" aria-hidden="true"></div>
         <aside class="rail" aria-label="Dashboard sidebar">
@@ -78,7 +81,7 @@
                 <a class="nav-i" href="/app/?view=keys" data-dashboard-nav="keys" title="API Keys"><i data-lucide="key-round"></i><span class="nav-t">API Keys</span></a>
                 <a class="nav-i" href="/app/?view=billing" data-dashboard-nav="billing" title="Billing"><i data-lucide="credit-card"></i><span class="nav-t">Billing</span></a>
                 <div class="rail-h">Links</div>
-                <a class="nav-i" href="/" title="Home"><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/" title="Website"><i data-lucide="external-link"></i><span class="nav-t">Website</span></a>
                 <a class="nav-i" href="/docs/api/" title="API docs"><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
                 <a class="nav-i" href="https://github.com/vberkoz/renderpdf" title="GitHub"><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
@@ -90,30 +93,46 @@
 
         <div class="main">
             <header class="topbar" aria-label="RenderPDF application header">
-                <button type="button" class="btn btn-ghost btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false">
+                <button type="button" class="btn btn-sm btn-ic" data-action="nav" aria-label="Toggle navigation" aria-expanded="false" title="Toggle navigation">
                     <i data-lucide="panel-left"></i>
                 </button>
                 <nav class="crumbs" aria-label="Breadcrumb">
                     <a href="/" class="cond">RENDERPDF</a>
-                    <i data-lucide="chevron-right"></i>
-                    <span aria-current="page">Dashboard</span>
+                    <i data-lucide="chevron-right" aria-hidden="true"></i>
+                    <a href="/app/?view=overview" data-dashboard-view-link="overview">Dashboard</a>
+                    <i data-lucide="chevron-right" aria-hidden="true"></i>
+                    <span id="dashboardBreadcrumbView" aria-current="page">Home</span>
                 </nav>
                 <div class="spacer"></div>
-                <button id="sidebarQuickstartBtn" class="btn btn-sm" type="button">
-                    <i data-lucide="zap"></i>
-                    <span>Quickstart</span>
-                </button>
+                <a id="topbarPlanBadge" class="rpdf-plan-pill hide-sm" href="/app/?view=billing" data-dashboard-view-link="billing" title="Current plan"><span id="topbarPlanLabel">Free</span></a>
+                <nav class="site-nav" aria-label="Primary navigation">
+                    <button type="button" class="btn btn-sm btn-ic menu-btn" data-open="site-drawer" aria-controls="site-drawer" aria-label="Open menu" title="Menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <ul class="site-menu">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/#pricing">Pricing</a></li>
+                        <li><a href="/docs/api/">API docs</a></li>
+                        <li><a href="/app/" aria-current="page">Dashboard</a></li>
+                        <li><a href="https://github.com/vberkoz/renderpdf">GitHub</a></li>
+                    </ul>
+                </nav>
             </header>
 
             <main id="main-content" class="content" tabindex="-1">
                 <div id="dashboard-content" class="stack" tabindex="-1">
-                    <div class="row">
+                    <header class="rpdf-page-header">
                         <div class="stack" style="gap:2px">
-                            <span id="dashboardPageKicker" class="t-label t-dim">Developer dashboard</span>
-                            <h1 id="dashboardPageTitle" class="t-h1">Home</h1>
+                            <span id="dashboardPageKicker" class="t-label t-dim">Workspace</span>
+                            <h1 id="dashboardPageTitle" class="t-h1" tabindex="-1">Home</h1>
                             <p id="dashboardPageDescription" class="t-meta">Your PDF activity, capacity, and next steps.</p>
                         </div>
-                    </div>
+                        <div id="dashboardPageActions" class="rpdf-page-actions">
+                            <a class="btn btn-pri btn-sm" href="/app/?view=create-render" data-dashboard-view-link="create-render" data-header-for="overview"><i data-lucide="file-plus-2"></i> Create PDF</a>
+                            <a class="btn btn-pri btn-sm" href="/app/?view=create-render" data-dashboard-view-link="create-render" data-header-for="sources" hidden><i data-lucide="file-plus-2"></i> New template</a>
+                            <button id="refreshLogsBtn" class="btn btn-sm" type="button" data-header-for="logs" hidden><i data-lucide="refresh-cw"></i> Refresh</button>
+                        </div>
+                    </header>
 
                     <!-- OVERVIEW -->
                     <section class="stack" data-dashboard-view="overview" aria-label="Dashboard overview">
@@ -133,10 +152,11 @@
 
                         <section aria-labelledby="overview-usage-title" class="stack">
                             <h2 id="overview-usage-title" class="t-h2">Usage</h2>
-                            <div class="kpis">
+                            <div class="rpdf-kpi-grid">
                                 <div class="tile">
                                     <div class="tile-k"><i data-lucide="file-text"></i> This month</div>
                                     <div class="tile-v" id="monthlyUsage"><span class="skel skel-h w-50" aria-hidden="true"></span><span class="vh">Loading…</span></div>
+                                    <progress id="quotaProgressBar" class="rpdf-quota-bar" max="100" value="0" aria-label="Monthly quota used"></progress>
                                     <div class="tile-f"><span class="t-meta mono" id="quotaDetail"></span></div>
                                 </div>
                                 <div class="tile">
@@ -144,25 +164,44 @@
                                     <div class="tile-v" id="pdfsToday"><span class="skel skel-h w-25" aria-hidden="true"></span><span class="vh">Loading…</span></div>
                                     <div class="tile-f"><span class="t-meta mono" id="dailyActivityDetail"></span></div>
                                 </div>
+                                <div class="tile">
+                                    <div class="tile-k"><i data-lucide="credit-card"></i> Plan</div>
+                                    <div class="tile-v" id="overviewPlanName">Free</div>
+                                    <div class="tile-f"><span class="t-meta" id="overviewPlanDetail">Monthly capacity</span></div>
+                                </div>
+                                <div class="tile">
+                                    <div class="tile-k"><i data-lucide="key-round"></i> API keys</div>
+                                    <div class="tile-v" id="overviewKeyCount">—</div>
+                                    <div class="tile-f"><span class="t-meta" id="overviewKeyDetail">Active server keys</span></div>
+                                </div>
                             </div>
                         </section>
 
                         <section aria-labelledby="overview-actions-title" class="stack">
                             <h2 id="overview-actions-title" class="t-h2">Next actions</h2>
                             <div class="grid-3">
-                                <a class="tile" data-interactive href="/app/?view=create-render" data-dashboard-view-link="create-render">
-                                    <div class="tile-k"><i data-lucide="file-plus-2"></i> Render</div>
-                                    <div class="t-h2">Create PDF</div>
+                                <a class="tile rpdf-action-tile" data-interactive href="/app/?view=create-render" data-dashboard-view-link="create-render">
+                                    <div class="rpdf-action-head">
+                                        <div class="tile-k"><i data-lucide="file-plus-2"></i> Render</div>
+                                        <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                                    </div>
+                                    <strong class="t-h2">Create PDF</strong>
                                     <div class="tile-f"><span class="t-meta">Start from a template or document.</span></div>
                                 </a>
-                                <a id="overviewPlanAction" class="tile" data-interactive href="/app/?view=billing" data-dashboard-view-link="billing">
-                                    <div class="tile-k"><i data-lucide="credit-card"></i> Capacity</div>
-                                    <div class="t-h2">Upgrade plan</div>
+                                <a id="overviewPlanAction" class="tile rpdf-action-tile" data-interactive href="/app/?view=billing" data-dashboard-view-link="billing">
+                                    <div class="rpdf-action-head">
+                                        <div class="tile-k"><i data-lucide="credit-card"></i> Capacity</div>
+                                        <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                                    </div>
+                                    <strong class="t-h2">Upgrade plan</strong>
                                     <div class="tile-f"><span class="t-meta">Increase your monthly PDF capacity.</span></div>
                                 </a>
-                                <button id="overviewQuickstartAction" class="tile" data-interactive type="button" style="text-align:left">
-                                    <div class="tile-k"><i data-lucide="zap"></i> SDKs</div>
-                                    <div class="t-h2">Quickstart guide</div>
+                                <button id="overviewQuickstartAction" class="tile rpdf-action-tile" data-interactive type="button" style="text-align:left">
+                                    <div class="rpdf-action-head">
+                                        <div class="tile-k"><i data-lucide="zap"></i> SDKs</div>
+                                        <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                                    </div>
+                                    <strong class="t-h2">Quickstart guide</strong>
                                     <div class="tile-f"><span class="t-meta">Code snippets with your live API key.</span></div>
                                 </button>
                             </div>
@@ -181,10 +220,10 @@
                     </section>
 
                     <!-- BILLING -->
-                    <article class="stack" data-dashboard-view="billing" hidden>
+                    <article class="stack" data-dashboard-view="billing" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="panel">
                             <div class="panel-h">
-                                <div class="panel-t"><i data-lucide="credit-card"></i> <h2 id="billingPlan" class="t-h2">Free</h2></div>
+                                <h2 class="panel-t"><i data-lucide="credit-card"></i> <span id="billingPlan">Free</span></h2>
                                 <div class="spacer"></div>
                                 <button id="upgradePlanBtn" class="btn btn-pri btn-sm" type="button">Upgrade plan</button>
                                 <button id="buyOverageBtn" class="btn btn-sm" type="button">Buy 1,000 PDFs — $5 USD</button>
@@ -193,6 +232,7 @@
                             <div class="panel-b stack">
                                 <p id="billingDetail">Free includes 25 PDFs each month. Upgrade for more capacity.</p>
                                 <p id="billingUsageDetail" class="t-meta mono">Current usage: <span class="skel skel-t w-25" aria-hidden="true"></span></p>
+                                <progress id="billingQuotaBar" class="rpdf-quota-bar" max="100" value="0" aria-label="Monthly billing quota used"></progress>
                                 <div id="billingStatus" class="panel-f" role="status" aria-live="polite" hidden></div>
                             </div>
                         </section>
@@ -213,7 +253,7 @@
                     </article>
 
                     <!-- API KEYS -->
-                    <article id="api-keys" class="stack" data-dashboard-view="keys" hidden>
+                    <article id="api-keys" class="stack" data-dashboard-view="keys" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="key-round"></i> Server credentials</h2>
@@ -253,7 +293,7 @@
                     </article>
 
                     <!-- CREATE PDF -->
-                    <article class="stack" data-dashboard-view="create-render" hidden>
+                    <article class="stack" data-dashboard-view="create-render" aria-labelledby="dashboardPageTitle" hidden>
                         <div id="templatesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
 
                         <section class="panel" aria-labelledby="source-choice-title">
@@ -330,7 +370,7 @@
                                         <details id="templatePreviewDetails" open>
                                             <summary class="t-label">Live test data · paged A4 preview</summary>
                                             <div class="rpdf-preview-stage" style="margin-top:8px">
-                                                <iframe id="templatePreview" class="rpdf-preview-frame" title="Template preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                                <iframe id="templatePreview" class="rpdf-preview-frame" title="Template preview" sandbox="allow-scripts"></iframe>
                                             </div>
                                         </details>
                                         <div class="row">
@@ -488,7 +528,7 @@
                                         <details id="documentPreviewDetails" open>
                                             <summary class="t-label">Bound values · network disabled</summary>
                                             <div class="rpdf-preview-stage" style="margin-top:8px">
-                                                <iframe id="documentJsonPreview" class="rpdf-preview-frame" title="Document preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                                <iframe id="documentJsonPreview" class="rpdf-preview-frame" title="Document preview" sandbox="allow-scripts"></iframe>
                                             </div>
                                         </details>
                                         <div class="row">
@@ -560,7 +600,7 @@
                     </article>
 
                     <!-- SAVED SOURCES -->
-                    <article class="stack" data-dashboard-view="sources" hidden>
+                    <article class="stack" data-dashboard-view="sources" aria-labelledby="dashboardPageTitle" hidden>
                         <div class="row">
                             <div class="spacer"></div>
                             <button id="refreshSourcesBtn" class="btn btn-sm" type="button">Refresh</button>
@@ -590,6 +630,7 @@
 
                     <!-- FILES -->
                     <article class="stack" data-dashboard-view="files" aria-labelledby="dashboardPageTitle" hidden>
+                        <div id="filesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                         <section class="tbl-shell">
                             <div class="toolbar">
                                 <h2 class="panel-t">Private files</h2>
@@ -601,11 +642,11 @@
                                 <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading private files...</span></div>
                             </div>
                         </section>
-                        <div id="filesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                     </article>
 
                     <!-- BATCHES -->
                     <article class="stack" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle" hidden>
+                        <div id="batchesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                         <section class="tbl-shell" aria-labelledby="batch-jobs-title">
                             <div class="toolbar">
                                 <h2 id="batch-jobs-title" class="panel-t">Existing jobs</h2>
@@ -616,7 +657,6 @@
                                 <div class="row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading batch jobs...</span></div>
                             </div>
                         </section>
-                        <div id="batchesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="layers"></i> New batch</h2>
@@ -636,7 +676,7 @@
                                         <label for="batchItemsInput">Item data JSON array <em>Required</em></label>
                                         <div class="spacer"></div>
                                         <input id="batchDataUpload" type="file" accept="application/json,.json" hidden>
-                                        <label for="batchDataUpload" class="btn btn-sm" role="button" tabindex="0">Upload JSON file</label>
+                                        <button id="batchDataUploadBtn" class="btn btn-sm" type="button">Upload JSON file</button>
                                     </div>
                                     <textarea id="batchItemsInput" class="inp mono" rows="6" spellcheck="false" aria-describedby="batch-items-help">[{"data":{"customer":{"name":"Ada"}}}]</textarea>
                                     <span id="batch-items-help" class="help">Provide 1–99 items matching the selected source. Uploading replaces the current JSON.</span>
@@ -685,7 +725,7 @@
                     </article>
 
                     <!-- SETTINGS -->
-                    <article class="stack" data-dashboard-view="settings" hidden>
+                    <article class="stack" data-dashboard-view="settings" aria-labelledby="dashboardPageTitle" hidden>
                         <section class="panel">
                             <div class="panel-h">
                                 <h2 class="panel-t"><i data-lucide="sun"></i> Color Scheme</h2>
@@ -853,6 +893,52 @@
             <a class="link" href="/docs/api/" target="_blank" rel="noopener noreferrer">Explore full API documentation <i data-lucide="arrow-right"></i></a>
             <div class="spacer"></div>
             <button id="quickstartDialogClose" class="btn btn-pri" type="button" data-close>Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
+        <div class="dlg-h">
+            <span class="dlg-t">RENDERPDF</span>
+            <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close navigation"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dlg-b">
+            <nav class="mob-nav" aria-label="Mobile navigation">
+                <a class="nav-i" href="/" data-close><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+                <a class="nav-i" href="/#pricing" data-close><i data-lucide="credit-card"></i><span class="nav-t">Pricing</span></a>
+                <a class="nav-i" href="/docs/api/" data-close><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+                <a class="nav-i" href="/app/" aria-current="page" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+            </nav>
+            <div class="sect site-drawer-appearance">
+                <div class="sect-t t-label">Visual preset</div>
+                <div class="site-drawer-presets" role="radiogroup" aria-label="Visual presets">
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cobalt">
+                        <span class="ds-swatch" style="--sw:#2563eb" aria-hidden="true"></span><span>Cobalt</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="emerald">
+                        <span class="ds-swatch" style="--sw:#059669" aria-hidden="true"></span><span>Emerald</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="amber">
+                        <span class="ds-swatch" style="--sw:#d97706" aria-hidden="true"></span><span>Amber</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="violet">
+                        <span class="ds-swatch" style="--sw:#7c3aed" aria-hidden="true"></span><span>Violet</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="rose">
+                        <span class="ds-swatch" style="--sw:#e11d48" aria-hidden="true"></span><span>Rose</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cyan">
+                        <span class="ds-swatch" style="--sw:#0891b2" aria-hidden="true"></span><span>Cyan</span>
+                    </button>
+                </div>
+                <div class="sect-t t-label" style="margin-top:10px">Theme</div>
+                <button type="button" class="btn btn-sm site-drawer-action" data-action="theme" data-no-preset>
+                    <i data-lucide="sun" class="when-dark"></i>
+                    <i data-lucide="moon" class="when-light"></i>
+                    <span class="when-dark">Light theme</span>
+                    <span class="when-light">Dark theme</span>
+                </button>
+            </div>
         </div>
     </dialog>
 

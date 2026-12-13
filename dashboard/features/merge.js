@@ -9,9 +9,48 @@
     const submitMergeBtn = document.getElementById('submitMergeBtn');
     const mergeOptionsForm = document.getElementById('mergeOptionsForm');
 
+    function renderMergeEmpty(title, description, action) {
+      if (!mergeFilesContainer) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'rpdf-empty-state';
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      const detail = document.createElement('span');
+      detail.textContent = description;
+      wrap.append(heading, detail);
+      if (action) {
+        const actions = document.createElement('div');
+        actions.className = 'rpdf-empty-actions';
+        if (action.href) {
+          const link = document.createElement('a');
+          link.className = 'btn btn-pri btn-sm';
+          link.href = action.href;
+          if (action.view && link.dataset) link.dataset.dashboardViewLink = action.view;
+          link.textContent = action.label;
+          link.addEventListener?.('click', (event) => {
+            if (action.view && typeof global.setDashboardView === 'function') {
+              event.preventDefault();
+              global.setDashboardView(action.view, { history: 'push', focus: true });
+              document.dispatchEvent?.(new CustomEvent('dashboardviewchange', { detail: { view: action.view } }));
+            }
+          });
+          actions.appendChild(link);
+        } else if (typeof action.onClick === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm';
+          btn.textContent = action.label;
+          btn.addEventListener('click', action.onClick);
+          actions.appendChild(btn);
+        }
+        wrap.append(actions);
+      }
+      mergeFilesContainer.replaceChildren(wrap);
+    }
+
     async function loadMergeFiles() {
       if (!mergeFilesContainer) return;
-      mergeFilesContainer.innerHTML = '<p class="empty-state">Loading PDF files...</p>';
+      mergeFilesContainer.innerHTML = '<div class="rpdf-loading-row"><progress class="spin" aria-label="Loading"></progress><span class="t-meta">Loading PDF files...</span></div>';
       try {
         const reqFn = global.managedRequest || global.apiRequest;
         if (!reqFn) return;
@@ -22,8 +61,11 @@
             (f.displayName && f.displayName.toLowerCase().endsWith('.pdf'))
         );
         if (!files.length) {
-          mergeFilesContainer.innerHTML =
-            '<p class="empty-state">No rendered PDFs available to merge. Create some PDFs first.</p>';
+          renderMergeEmpty(
+            'No rendered PDFs yet',
+            'Create at least two PDFs to concatenate them into a single document.',
+            { label: 'Create PDF', href: '/app/?view=create-render', view: 'create-render' }
+          );
           updateMergeSubmitState();
           return;
         }
@@ -53,7 +95,10 @@
         });
         updateMergeSubmitState();
       } catch (error) {
-        mergeFilesContainer.innerHTML = `<p class="empty-state">Could not load files. ${error.message}</p>`;
+        renderMergeEmpty('Could not load files', error.message || 'Please try again.', {
+          label: 'Retry',
+          onClick: loadMergeFiles,
+        });
       }
     }
 

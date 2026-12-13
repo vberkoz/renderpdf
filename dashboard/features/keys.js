@@ -508,10 +508,39 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
     };
     const active = (keys || []).filter((key) => key && key.isActive !== false);
     global.currentKeys = active.slice();
+
+    const overviewKeyCount = document.getElementById('overviewKeyCount');
+    if (overviewKeyCount) overviewKeyCount.textContent = String(active.length);
+    const overviewKeyDetail = document.getElementById('overviewKeyDetail');
+    if (overviewKeyDetail) {
+      overviewKeyDetail.textContent = active.length === 1 ? 'Active server key' : 'Active server keys';
+    }
+
     if (typeof global.renderTable !== 'function') return;
+    let emptyState = 'No API keys yet. Create one to start rendering PDFs.';
+    if (typeof document.createElement === 'function') {
+      const wrap = document.createElement('div');
+      wrap.className = 'rpdf-empty-state';
+      const heading = document.createElement('strong');
+      heading.textContent = 'No API keys yet';
+      const detail = document.createElement('span');
+      detail.textContent = 'Create a server-side API key to authenticate requests to /api/v1/render.';
+      const actions = document.createElement('div');
+      actions.className = 'rpdf-empty-actions';
+      const createBtn = document.createElement('button');
+      createBtn.type = 'button';
+      createBtn.className = 'btn btn-pri btn-sm';
+      createBtn.textContent = 'Create API key';
+      createBtn.addEventListener?.('click', () => {
+        document.getElementById('generateKeyBtn')?.click?.();
+      });
+      actions.appendChild?.(createBtn);
+      wrap.append?.(heading, detail, actions);
+      emptyState = wrap;
+    }
     global.renderTable(container, {
       caption: 'API keys',
-      empty: 'No API keys yet. Create one to start rendering PDFs.',
+      empty: emptyState,
       columns: [
         { label: 'Name' },
         { label: 'Key ID' },
@@ -591,7 +620,26 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
       renderKeys(combined);
     } catch (error) {
       if (container) {
-        container.textContent = `Could not load API keys. ${error.message}`;
+        if (typeof document.createElement === 'function' && typeof container.replaceChildren === 'function') {
+          const wrap = document.createElement('div');
+          wrap.className = 'rpdf-empty-state';
+          const heading = document.createElement('strong');
+          heading.textContent = 'Could not load API keys';
+          const detail = document.createElement('span');
+          detail.textContent = error.message || 'Please try again.';
+          const actions = document.createElement('div');
+          actions.className = 'rpdf-empty-actions';
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn-sm';
+          retryBtn.textContent = 'Retry';
+          retryBtn.addEventListener?.('click', () => loadKeys(options));
+          actions.appendChild?.(retryBtn);
+          wrap.append?.(heading, detail, actions);
+          container.replaceChildren(wrap);
+        } else {
+          container.textContent = `Could not load API keys. ${error.message}`;
+        }
       }
     }
   }

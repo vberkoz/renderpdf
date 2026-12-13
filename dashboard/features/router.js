@@ -25,19 +25,40 @@
 
   const dashboardPageContexts = {
     overview: {
-      kicker: 'Developer dashboard',
+      kicker: 'Workspace',
       title: 'Home',
       description: 'Your PDF activity, capacity, and next steps.',
     },
     'create-render': {
-      kicker: 'Create and render',
+      kicker: 'Workspace',
       title: 'Create a PDF',
       description: 'Start with a template, saved source, or inline document, then render a PDF.',
     },
     merge: {
-      kicker: 'Combine documents',
+      kicker: 'Workspace',
       title: 'Merge PDFs',
       description: 'Concatenate multiple rendered PDFs into a single unified document with continuous page numbers.',
+    },
+    sources: {
+      kicker: 'Manage',
+      title: 'Saved sources',
+      description:
+        'Choose and manage templates alongside reusable document definitions for future renders and batches.',
+    },
+    files: {
+      kicker: 'Manage',
+      title: 'Files',
+      description: 'Browse rendered PDFs and uploaded ZIP asset packages in private storage.',
+    },
+    batches: {
+      kicker: 'Manage',
+      title: 'Batch jobs',
+      description: 'Monitor queued batch jobs or submit a new bulk render from a saved source.',
+    },
+    logs: {
+      kicker: 'Manage',
+      title: 'Activity',
+      description: 'Review authenticated PDF render requests, statuses, and errors.',
     },
     keys: {
       kicker: 'Account',
@@ -45,29 +66,8 @@
       description:
         'Create credentials for trusted server-side use, then store each key securely and revoke keys you no longer need.',
     },
-    sources: {
-      kicker: 'Reusable content',
-      title: 'Saved sources',
-      description:
-        'Choose and manage templates alongside reusable document definitions for future renders and batches.',
-    },
-    files: {
-      kicker: 'Files',
-      title: 'Files',
-      description: '',
-    },
-    batches: {
-      kicker: 'Batches',
-      title: 'Batch jobs',
-      description: '',
-    },
-    logs: {
-      kicker: 'Activity',
-      title: 'Activity',
-      description: '',
-    },
     billing: {
-      kicker: 'Billing',
+      kicker: 'Account',
       title: 'Plan and billing',
       description: 'Review your current PDF capacity and manage your subscription.',
     },
@@ -83,6 +83,7 @@
     const kicker = document.getElementById('dashboardPageKicker');
     const title = document.getElementById('dashboardPageTitle');
     const description = document.getElementById('dashboardPageDescription');
+    const breadcrumbView = document.getElementById('dashboardBreadcrumbView');
     if (kicker) {
       kicker.textContent = context.kicker;
       kicker.hidden = !context.kicker;
@@ -92,8 +93,12 @@
       description.textContent = context.description;
       description.hidden = !context.description;
     }
-    const mobileCurrent = document.getElementById('dashboardMobileCurrentView');
-    if (mobileCurrent) mobileCurrent.textContent = context.title;
+    if (breadcrumbView) breadcrumbView.textContent = context.title;
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('[data-header-for]').forEach((el) => {
+        el.hidden = el.dataset.headerFor !== view;
+      });
+    }
   }
 
   function setDashboardView(view, { history = 'none', focus = false } = {}) {

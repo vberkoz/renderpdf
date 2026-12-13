@@ -18,6 +18,44 @@ const CANONICAL_HEADER_NAV = [
   { text: 'Dashboard', href: '/app/' },
   { text: 'GitHub', href: 'https://github.com/vberkoz/renderpdf' },
 ];
+const CANONICAL_FOOTER_SECTIONS = [
+  {
+    labelledBy: 'footer-product-heading',
+    links: [
+      { text: 'Pricing', href: '/#pricing' },
+      { text: 'FAQ', href: '/#faq' },
+      { text: 'Dashboard', href: '/app/' },
+      { text: 'System Status', href: 'https://stats.uptimerobot.com/UNP4h7ipig' },
+    ],
+  },
+  {
+    labelledBy: 'footer-developers-heading',
+    links: [
+      { text: 'API Reference', href: '/docs/api/' },
+      { text: 'OpenAPI Spec', href: '/openapi.yaml' },
+      { text: 'llms.txt', href: '/llms.txt' },
+      { text: 'GitHub', href: 'https://github.com/vberkoz/renderpdf' },
+    ],
+  },
+  {
+    labelledBy: 'footer-guides-heading',
+    links: [
+      { text: 'DocRaptor Alternative', href: '/alternatives/docraptor-alternative/' },
+      { text: 'Invoice PDF API', href: '/use-cases/generate-invoices-pdf-api/' },
+      { text: 'HTML to PDF in Node.js', href: '/guides/html-to-pdf-node-js/' },
+      { text: 'HTML to PDF in Python', href: '/guides/html-to-pdf-python/' },
+    ],
+  },
+  {
+    labelledBy: 'footer-legal-heading',
+    links: [
+      { text: 'Terms of Service', href: '/terms/' },
+      { text: 'Privacy Policy', href: '/privacy/' },
+      { text: 'Refund Policy', href: '/refund/' },
+      { text: 'Cancellation', href: '/cancellation/' },
+    ],
+  },
+];
 
 function decode(value) {
   try {
@@ -66,18 +104,27 @@ function parsePage(source) {
     isRedirect: false,
     hasHeaderNav: false,
     headerNavLinks: [],
+    hasSiteFooter: false,
+    footerNavSections: [],
+    hasFooterCookieBtn: false,
+    scripts: [],
   };
   let heading = null;
   let headerDepth = 0;
   let inHeaderNav = false;
   let checkedHeaderNav = false;
   let headerNavLink = null;
+  let footerDepth = 0;
+  let footerNav = null;
+  let footerNavLink = null;
+  let iconDepth = 0;
   let svgDepth = 0;
   let index = 0;
 
   function text(value) {
     if (heading) heading.parts.push(value);
     if (headerNavLink && svgDepth === 0) headerNavLink.parts.push(value);
+    if (footerNavLink && svgDepth === 0 && iconDepth === 0) footerNavLink.parts.push(value);
   }
 
   while (index < source.length) {
@@ -112,6 +159,7 @@ function parsePage(source) {
         heading = null;
       }
       if (tag === 'svg' && svgDepth > 0) svgDepth -= 1;
+      if (tag === 'i' && iconDepth > 0) iconDepth -= 1;
       if (tag === 'a' && headerNavLink) {
         facts.headerNavLinks.push({
           href: headerNavLink.href,
@@ -121,6 +169,27 @@ function parsePage(source) {
         });
         headerNavLink = null;
         svgDepth = 0;
+      }
+      if (tag === 'a' && footerNavLink && footerNav) {
+        footerNav.links.push({
+          href: footerNavLink.href,
+          line: footerNavLink.line,
+          text: footerNavLink.parts.join('').replace(/\s+/g, ' ').trim(),
+        });
+        footerNavLink = null;
+        svgDepth = 0;
+        iconDepth = 0;
+      }
+      if (tag === 'nav' && footerNav) {
+        facts.footerNavSections.push(footerNav);
+        footerNav = null;
+      }
+      if (tag === 'footer' && footerDepth > 0) {
+        footerDepth -= 1;
+        if (footerDepth === 0 && footerNav) {
+          facts.footerNavSections.push(footerNav);
+          footerNav = null;
+        }
       }
       if (tag === 'nav' && inHeaderNav) {
         inHeaderNav = false;
@@ -142,11 +211,38 @@ function parsePage(source) {
         facts.isRedirect = true;
       }
       if (tag === 'header' && !selfClosing) headerDepth += 1;
-      if (tag === 'nav' && headerDepth > 0 && !inHeaderNav && !checkedHeaderNav && !selfClosing) {
-        inHeaderNav = true;
-        facts.hasHeaderNav = true;
+      if (tag === 'footer' && !selfClosing) {
+        const footerClasses = (attrs.get('class') ?? '').split(/\s+/);
+        if (footerDepth > 0 || footerClasses.includes('site-footer')) {
+          footerDepth += 1;
+          facts.hasSiteFooter = true;
+        }
       }
-      if (tag === 'svg' && headerNavLink && !selfClosing) svgDepth += 1;
+      if (tag === 'nav' && footerDepth > 0 && !footerNav && !selfClosing) {
+        footerNav = {
+          labelledBy: attrs.get('aria-labelledby') ?? '',
+          line,
+          links: [],
+        };
+      }
+      if (
+        tag === 'button' &&
+        footerDepth > 0 &&
+        attrs.get('id') === 'openCookieSettingsBtn' &&
+        attrs.has('data-open-cookie-settings')
+      ) {
+        facts.hasFooterCookieBtn = true;
+      }
+      if (tag === 'nav' && headerDepth > 0 && !inHeaderNav && !checkedHeaderNav && !selfClosing) {
+        const navAriaLabel = (attrs.get('aria-label') ?? '').toLowerCase();
+        const navClasses = (attrs.get('class') ?? '').split(/\s+/);
+        if (navAriaLabel !== 'breadcrumb' && !navClasses.includes('crumbs')) {
+          inHeaderNav = true;
+          facts.hasHeaderNav = true;
+        }
+      }
+      if (tag === 'svg' && (headerNavLink || footerNavLink) && !selfClosing) svgDepth += 1;
+      if (tag === 'i' && footerNavLink && !selfClosing) iconDepth += 1;
 
       if (tag === 'a') {
         const href = attrs.get('href') ?? '';
@@ -164,6 +260,13 @@ function parsePage(source) {
             parts: [],
           };
         }
+        if (footerNav && !selfClosing) {
+          footerNavLink = {
+            href,
+            line,
+            parts: [],
+          };
+        }
       }
 
       if (attrs.has('data-dashboard-view')) facts.targets.add(attrs.get('data-dashboard-view'));
@@ -173,6 +276,10 @@ function parsePage(source) {
         if (rel.has('stylesheet') && href) facts.stylesheets.push({ value: href, line });
       }
       if (/^h[1-6]$/.test(tag)) heading = { level: Number(tag[1]), line, parts: [] };
+
+      if (tag === 'script' && attrs.has('src')) {
+        facts.scripts.push({ value: attrs.get('src') ?? '', line });
+      }
 
       // Tags in JavaScript strings must not be mistaken for document markup.
       if (tag === 'script' || tag === 'style') {
@@ -253,11 +360,60 @@ function checkHeaderNav(facts, label) {
   return errors;
 }
 
+function checkFooter(facts, label) {
+  const normalized = label.split(path.sep).join('/');
+  if (!facts.hasSiteFooter || !normalized.startsWith('landing/')) return [];
+
+  const errors = [];
+  if (facts.footerNavSections.length !== CANONICAL_FOOTER_SECTIONS.length) {
+    errors.push(
+      `${label}: site footer has ${facts.footerNavSections.length} <nav> sections, expected ${CANONICAL_FOOTER_SECTIONS.length}`
+    );
+  }
+
+  const sectionCount = Math.min(facts.footerNavSections.length, CANONICAL_FOOTER_SECTIONS.length);
+  for (let i = 0; i < sectionCount; i += 1) {
+    const actual = facts.footerNavSections[i];
+    const expected = CANONICAL_FOOTER_SECTIONS[i];
+    if (actual.labelledBy !== expected.labelledBy) {
+      errors.push(
+        `${label}:${actual.line}: footer <nav> ${i + 1} has aria-labelledby=${JSON.stringify(actual.labelledBy)}, expected ${JSON.stringify(expected.labelledBy)}`
+      );
+    }
+    if (actual.links.length !== expected.links.length) {
+      errors.push(
+        `${label}:${actual.line}: footer <nav> ${expected.labelledBy} has ${actual.links.length} links, expected ${expected.links.length}`
+      );
+    }
+    const linkCount = Math.min(actual.links.length, expected.links.length);
+    for (let j = 0; j < linkCount; j += 1) {
+      const actualLink = actual.links[j];
+      const expectedLink = expected.links[j];
+      if (actualLink.text !== expectedLink.text || actualLink.href !== expectedLink.href) {
+        errors.push(
+          `${label}:${actualLink.line}: footer <nav> ${expected.labelledBy} item ${j + 1} is ${JSON.stringify(actualLink.text)} -> ${JSON.stringify(actualLink.href)}, expected ${JSON.stringify(expectedLink.text)} -> ${JSON.stringify(expectedLink.href)}`
+        );
+      }
+    }
+  }
+
+  if (!facts.hasFooterCookieBtn) {
+    errors.push(
+      `${label}: site footer is missing #openCookieSettingsBtn with data-open-cookie-settings`
+    );
+  }
+  if (!facts.scripts.some((script) => script.value === '/cookie-consent.js')) {
+    errors.push(`${label}: site footer page is missing <script src="/cookie-consent.js">`);
+  }
+
+  return errors;
+}
+
 function checkPage(page) {
   const source = fs.readFileSync(page, 'utf8');
   const facts = parsePage(source);
   const label = path.relative(ROOT, page);
-  const errors = checkHeaderNav(facts, label);
+  const errors = [...checkHeaderNav(facts, label), ...checkFooter(facts, label)];
   const idLines = new Map();
 
   for (const id of facts.ids) {

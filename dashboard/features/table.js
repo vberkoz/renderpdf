@@ -24,12 +24,18 @@
   function renderTable(container, { columns = [], rows = [], empty, loading, caption }) {
     if (!container) return;
     if (loading) {
-      const message = document.createElement('p');
-      message.className = 'dashboard-table-empty';
-      message.setAttribute('role', 'status');
-      message.setAttribute('aria-live', 'polite');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'dashboard-table-empty rpdf-loading-row';
+      wrapper.setAttribute('role', 'status');
+      wrapper.setAttribute('aria-live', 'polite');
+      const spin = document.createElement('progress');
+      spin.className = 'spin';
+      spin.setAttribute('aria-label', 'Loading');
+      const message = document.createElement('span');
+      message.className = 't-meta';
       message.textContent = loading;
-      container.replaceChildren(message);
+      wrapper.append(spin, message);
+      container.replaceChildren(wrapper);
       return;
     }
     if (!rows.length) {

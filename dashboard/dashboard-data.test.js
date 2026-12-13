@@ -5,6 +5,8 @@ import logsModule from './features/logs.js';
 import tableModule from './features/table.js';
 import assetsModule from './features/assets.js';
 import batchesModule from './features/batches.js';
+import routerModule from './features/router.js';
+import keysModule from './features/keys.js';
 
 test('loadDashboard calls apiRequest with /dashboard and authHeaders', async () => {
   const calls = [];
@@ -92,8 +94,8 @@ test('renderDashboard populates usage metrics and activity in the DOM', () => {
   appModule.renderDashboard(sampleData);
 
   assert.strictEqual(elements.pdfsToday.textContent, '5');
-  assert.strictEqual(elements.monthlyUsage.textContent, '42 of 1000');
-  assert.strictEqual(elements.quotaDetail.textContent, '958 PDFs remaining this month');
+  assert.strictEqual(elements.monthlyUsage.textContent, '42 of 1,000');
+  assert.strictEqual(elements.quotaDetail.textContent, '958 remaining this month');
   assert.strictEqual(elements.dailyActivityDetail.textContent, 'No failed renders');
   assert.deepStrictEqual(billingRendered.billing, sampleData.billing);
   assert.deepStrictEqual(billingRendered.usage, sampleData.usage);
@@ -129,6 +131,18 @@ test('refreshDashboard fetches data and calls renderDashboard', async () => {
 
   global.document = {
     getElementById: (id) => elements[id] || null,
+    createElement: (tag) => ({
+      tagName: tag.toUpperCase(),
+      textContent: '',
+      className: '',
+      type: '',
+      disabled: false,
+      attributes: {},
+      setAttribute(k, v) { this.attributes[k] = v; },
+      addEventListener() {},
+      append() {},
+      appendChild() {},
+    }),
   };
   global.renderBillingView = () => {};
   global.renderLogs = () => {};
@@ -140,7 +154,7 @@ test('refreshDashboard fetches data and calls renderDashboard', async () => {
   assert.strictEqual(calls[0].path, '/dashboard');
   assert.strictEqual(elements.pdfsToday.textContent, '2');
   assert.strictEqual(elements.monthlyUsage.textContent, '10 of 25');
-  assert.strictEqual(elements.quotaDetail.textContent, '15 PDFs remaining this month');
+  assert.strictEqual(elements.quotaDetail.textContent, '15 remaining this month');
 });
 
 test('refreshDashboard catches error and displays failure state', async () => {
@@ -525,4 +539,100 @@ test('initBatchesFeature wires refresh, input review, and batch submission paylo
   });
   assert.strictEqual(elements.batchesStatus.dataset.state, 'success');
   assert.strictEqual(refreshCount, 2);
+});
+
+test('renderDashboard updates quota progress bar level for normal, warn, and full usage', () => {
+  const quotaBar = { max: 0, value: 0, dataset: {} };
+  const elements = {
+    quotaProgressBar: quotaBar,
+    pdfsToday: { textContent: '' },
+    monthlyUsage: { textContent: '' },
+    quotaDetail: { textContent: '' },
+    dailyActivityDetail: { textContent: '' },
+  };
+  global.document = { getElementById: (id) => elements[id] || null };
+  global.renderBillingView = () => {};
+  global.renderLogs = () => {};
+  global.renderRecentActivity = () => {};
+
+  appModule.renderDashboard({ usage: { usedThisMonth: 50, quota: 100, remaining: 50, pdfsToday: 1 }, billing: { status: 'free', plan: 'Free' }, logs: [] });
+  assert.strictEqual(quotaBar.value, 50);
+  assert.strictEqual(quotaBar.dataset.level, '');
+
+  appModule.renderDashboard({ usage: { usedThisMonth: 85, quota: 100, remaining: 15, pdfsToday: 1 }, billing: { status: 'free', plan: 'Free' }, logs: [] });
+  assert.strictEqual(quotaBar.value, 85);
+  assert.strictEqual(quotaBar.dataset.level, 'warn');
+
+  appModule.renderDashboard({ usage: { usedThisMonth: 120, quota: 100, remaining: 0, pdfsToday: 1 }, billing: { status: 'free', plan: 'Free' }, logs: [] });
+  assert.strictEqual(quotaBar.value, 100);
+  assert.strictEqual(quotaBar.dataset.level, 'full');
+});
+
+test('setDashboardView updates breadcrumb and toggles header action visibility', () => {
+  const headerOverview = { dataset: { headerFor: 'overview' }, hidden: false };
+  const headerSources = { dataset: { headerFor: 'sources' }, hidden: true };
+  const headerLogs = { dataset: { headerFor: 'logs' }, hidden: true };
+  const elements = {
+    dashboardPageKicker: { textContent: '', hidden: false },
+    dashboardPageTitle: { textContent: '' },
+    dashboardPageDescription: { textContent: '', hidden: false },
+    dashboardBreadcrumbView: { textContent: '' },
+  };
+
+  global.document = {
+    documentElement: { dataset: {} },
+    body: { dataset: {} },
+    title: '',
+    getElementById: (id) => elements[id] || null,
+    querySelectorAll: (sel) => {
+      if (sel === '[data-header-for]') return [headerOverview, headerSources, headerLogs];
+      return [];
+    },
+  };
+
+  routerModule.setDashboardView('logs');
+  assert.strictEqual(elements.dashboardBreadcrumbView.textContent, 'Activity');
+  assert.strictEqual(elements.dashboardPageKicker.textContent, 'Manage');
+  assert.ok(elements.dashboardPageDescription.textContent.length > 0);
+  assert.strictEqual(headerOverview.hidden, true);
+  assert.strictEqual(headerSources.hidden, true);
+  assert.strictEqual(headerLogs.hidden, false);
+});
+
+test('renderKeys updates overviewKeyCount and overviewKeyDetail', () => {
+  const elements = {
+    keysList: { replaceChildren() {} },
+    overviewKeyCount: { textContent: '' },
+    overviewKeyDetail: { textContent: '' },
+  };
+  global.document = {
+    getElementById: (id) => elements[id] || null,
+    createElement: (tag) => ({
+      tagName: tag.toUpperCase(),
+      textContent: '',
+      className: '',
+      type: '',
+      disabled: false,
+      attributes: {},
+      setAttribute(k, v) { this.attributes[k] = v; },
+      addEventListener() {},
+      append() {},
+      appendChild() {},
+    }),
+  };
+  global.renderTable = () => {};
+
+  keysModule.renderKeys([
+    { keyId: 'k1', name: 'Prod', isActive: true },
+    { keyId: 'k2', name: 'Old', isActive: false },
+  ]);
+  assert.strictEqual(elements.overviewKeyCount.textContent, '1');
+  assert.strictEqual(elements.overviewKeyDetail.textContent, 'Active server key');
+
+  keysModule.renderKeys([
+    { keyId: 'k1', name: 'Prod', isActive: true },
+    { keyId: 'k3', name: 'Stage', isActive: true },
+  ]);
+  assert.strictEqual(elements.overviewKeyCount.textContent, '2');
+  assert.strictEqual(elements.overviewKeyDetail.textContent, 'Active server keys');
 });

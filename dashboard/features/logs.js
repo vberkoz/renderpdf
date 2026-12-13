@@ -36,6 +36,40 @@
     updateVisibleLogs();
   }
 
+  function buildLogsEmptyState(filtered = false) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return null;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'rpdf-empty-state';
+    const heading = document.createElement('strong');
+    heading.textContent = filtered ? 'No matching requests' : 'No PDF requests yet';
+    const detail = document.createElement('span');
+    detail.textContent = filtered
+      ? 'Try switching the status filter to All requests.'
+      : 'Render your first PDF in the studio or call /api/v1/render with your API key.';
+    wrap.append(heading, detail);
+    if (!filtered) {
+      const actions = document.createElement('div');
+      actions.className = 'rpdf-empty-actions';
+      const cta = document.createElement('a');
+      cta.className = 'btn btn-pri btn-sm';
+      cta.href = '/app/?view=create-render';
+      if (cta.dataset) cta.dataset.dashboardViewLink = 'create-render';
+      cta.textContent = 'Create PDF';
+      cta.addEventListener?.('click', (event) => {
+        if (typeof global.setDashboardView === 'function') {
+          event.preventDefault();
+          global.setDashboardView('create-render', { history: 'push', focus: true });
+          document.dispatchEvent?.(new CustomEvent('dashboardviewchange', { detail: { view: 'create-render' } }));
+        }
+      });
+      actions.appendChild?.(cta);
+      wrap.append(actions);
+    }
+    return wrap;
+  }
+
   function renderRecentActivity(logs) {
     const container = document.getElementById('recentActivityList');
     if (!container) return;
@@ -45,7 +79,12 @@
       .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
       .slice(0, 4);
     if (!recent.length) {
-      container.innerHTML = '<p class="empty-state">No authenticated PDF requests yet.</p>';
+      const empty = buildLogsEmptyState(false);
+      if (empty && typeof container.appendChild === 'function') {
+        container.appendChild(empty);
+      } else {
+        container.innerHTML = '<p class="empty-state">No authenticated PDF requests yet.</p>';
+      }
       return;
     }
     recent.forEach((log) => {
@@ -91,7 +130,12 @@
           : (b.timestamp || 0) - (a.timestamp || 0)
       );
     if (!logs.length) {
-      container.innerHTML = '<p class="empty-state">No authenticated PDF requests yet.</p>';
+      const empty = buildLogsEmptyState(status !== 'all');
+      if (empty && typeof container.appendChild === 'function') {
+        container.appendChild(empty);
+      } else {
+        container.innerHTML = '<p class="empty-state">No authenticated PDF requests yet.</p>';
+      }
       if (pagination) pagination.hidden = true;
       return;
     }
@@ -168,6 +212,26 @@
     };
     document.getElementById('logsStatusFilter')?.addEventListener('change', refresh);
     document.getElementById('logsSort')?.addEventListener('change', refresh);
+    const refreshLogsBtn = document.getElementById('refreshLogsBtn');
+    refreshLogsBtn?.addEventListener('click', async () => {
+      const refreshFn =
+        typeof global.refreshDashboard === 'function'
+          ? global.refreshDashboard
+          : typeof refreshDashboard === 'function'
+            ? refreshDashboard
+            : null;
+      if (!refreshFn) return;
+      if (typeof global.setButtonPending === 'function') {
+        global.setButtonPending(refreshLogsBtn, true, 'Refreshing...');
+      }
+      try {
+        await refreshFn();
+      } finally {
+        if (typeof global.setButtonPending === 'function') {
+          global.setButtonPending(refreshLogsBtn, false);
+        }
+      }
+    });
     document.getElementById('logsPreviousPage')?.addEventListener('click', () => {
       if (requestLogState.page > 1) {
         requestLogState.page -= 1;

@@ -124,11 +124,24 @@
     detail.textContent = description;
     empty.append(heading, detail);
     if (action) {
+      const actions = document.createElement('div');
+      actions.className = 'rpdf-empty-actions';
       const link = document.createElement('a');
       link.className = 'btn btn-sm';
       link.href = action.href;
+      if (action.view && link.dataset) {
+        link.dataset.dashboardViewLink = action.view;
+        link.addEventListener?.('click', (event) => {
+          if (typeof global.setDashboardView === 'function') {
+            event.preventDefault();
+            global.setDashboardView(action.view, { history: 'push', focus: true });
+            document.dispatchEvent?.(new CustomEvent('dashboardviewchange', { detail: { view: action.view } }));
+          }
+        });
+      }
       link.textContent = action.label;
-      empty.append(link);
+      actions.appendChild(link);
+      empty.append(actions);
     }
     callRenderTable(container, { caption: container.getAttribute('aria-label') || title, empty });
   }
@@ -219,7 +232,7 @@
           templatesManager,
           'No templates yet',
           'Create a reusable layout for individual PDFs.',
-          { href: '/app/?view=create-render', label: 'Create template' }
+          { href: '/app/?view=create-render', label: 'Create template', view: 'create-render' }
         );
       } else {
         const templateRows = templates.map((template) => {
@@ -302,7 +315,7 @@
           sourcesManager,
           'No saved sources yet',
           'Save a document definition for repeat renders and batches.',
-          { href: '/app/?view=create-render', label: 'Create PDF' }
+          { href: '/app/?view=create-render', label: 'Create PDF', view: 'create-render' }
         );
       }
       const sourceRows = sourceList.map((source) => {

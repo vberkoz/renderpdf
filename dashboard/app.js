@@ -187,6 +187,10 @@ function loadDashboard(options = {}) {
 
 browserWindow.loadDashboard = loadDashboard;
 
+function formatCount(value) {
+  return new Intl.NumberFormat('en-US').format(Number(value) || 0);
+}
+
 function renderDashboard(data) {
   const usage = data.usage || {};
   const billing = data.billing || { status: 'free', plan: 'Free' };
@@ -199,16 +203,40 @@ function renderDashboard(data) {
   const monthlyUsage = document.getElementById('monthlyUsage');
   const quotaDetail = document.getElementById('quotaDetail');
   const dailyActivityDetail = document.getElementById('dailyActivityDetail');
+  const quotaProgressBar = document.getElementById('quotaProgressBar');
+  const overviewPlanName = document.getElementById('overviewPlanName');
+  const overviewPlanDetail = document.getElementById('overviewPlanDetail');
 
-  if (pdfsToday) pdfsToday.textContent = String(usage.pdfsToday ?? 0);
+  const used = Number(usage.usedThisMonth ?? 0);
+  const quota = Number(usage.quota ?? 0);
+  const remaining = Number(usage.remaining ?? 0);
+  const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+
+  if (pdfsToday) pdfsToday.textContent = formatCount(usage.pdfsToday ?? 0);
   if (monthlyUsage)
-    monthlyUsage.textContent = `${usage.usedThisMonth ?? 0} of ${usage.quota ?? 0}`;
+    monthlyUsage.textContent = `${formatCount(used)} of ${formatCount(quota)}`;
   if (quotaDetail)
-    quotaDetail.textContent = `${usage.remaining ?? 0} PDFs remaining this month`;
+    quotaDetail.textContent = `${formatCount(remaining)} remaining this month`;
   if (dailyActivityDetail)
     dailyActivityDetail.textContent = usage.failedToday
-      ? `${usage.failedToday} failed`
+      ? `${formatCount(usage.failedToday)} failed`
       : 'No failed renders';
+  if (quotaProgressBar) {
+    quotaProgressBar.max = 100;
+    quotaProgressBar.value = pct;
+    if (quotaProgressBar.dataset) {
+      quotaProgressBar.dataset.level = pct >= 100 ? 'full' : pct >= 80 ? 'warn' : '';
+    }
+  }
+  if (overviewPlanName) overviewPlanName.textContent = billing.plan || 'Free';
+  if (overviewPlanDetail) {
+    overviewPlanDetail.textContent =
+      typeof formatBillingDetail === 'function'
+        ? formatBillingDetail(billing)
+        : billing.status && billing.status !== 'free'
+          ? billing.status.replace(/_/g, ' ')
+          : 'Monthly capacity';
+  }
 
   if (typeof renderBillingView === 'function') {
     renderBillingView(billing, usage);
@@ -468,17 +496,20 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
       renderManagerEmpty(
         document.getElementById('templatesManager'),
         'No templates yet',
-        'Create a reusable layout for individual PDFs.'
+        'Create a reusable layout for individual PDFs.',
+        { label: 'Create template', href: '/app/?view=create-render', view: 'create-render' }
       );
       renderManagerEmpty(
         document.getElementById('sourcesManager'),
         'No saved sources yet',
-        'Save a document definition for repeat renders and batches.'
+        'Save a document definition for repeat renders and batches.',
+        { label: 'Create PDF', href: '/app/?view=create-render', view: 'create-render' }
       );
       renderManagerEmpty(
         document.getElementById('filesManager'),
         'No private files yet',
-        'Uploaded packages and rendered PDFs will appear here.'
+        'Uploaded packages and rendered PDFs will appear here.',
+        { label: 'Create PDF', href: '/app/?view=create-render', view: 'create-render' }
       );
     }
     renderDashboard({

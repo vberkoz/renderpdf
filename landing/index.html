@@ -37,21 +37,45 @@
     <link rel="stylesheet" href="/styles/codemirror.min.css">
     <link rel="stylesheet" href="/chat-widget.css?v=6">
     <style>
+      .rpdf-pg-templates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .rpdf-pg-tmpl { border-radius: 999px; }
+      .rpdf-pg-tmpl.is-active { border-color: var(--ac); background: var(--ac-bg); color: var(--fg-0); }
       .rpdf-pg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .rpdf-pg-col > .row { min-height: var(--ctl-h); }
+      .rpdf-pg-col > .row { min-height: 24px; align-items: center; }
       .rpdf-pg-box { position: relative; height: 340px; border: 1px solid var(--ln-2); border-radius: var(--r); overflow: hidden; background: var(--bg-0); transition: border-color .15s, box-shadow .15s; }
+      .rpdf-pg-box::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(to bottom, transparent, var(--bg-0)); pointer-events: none; z-index: 1; }
       .rpdf-pg-box:hover, .rpdf-pg-box:focus-within { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac); }
-      .rpdf-pg-code { height: 100%; margin: 0; border: 0; overflow: hidden; pointer-events: none; }
-      .rpdf-pg-box .rpdf-preview-frame { height: 100%; border: 0; pointer-events: none; }
+      .rpdf-pg-code { height: 100%; margin: 0; border: 0; overflow: hidden; pointer-events: none; font-size: 12px; line-height: 1.5; }
+      .rpdf-hl-tag { color: var(--ac); }
+      .rpdf-hl-attr { color: var(--in); }
+      .rpdf-hl-str { color: var(--ok); }
+      .rpdf-hl-comm { color: var(--fg-2); }
+      .rpdf-pg-preview-box, .rpdf-pg-preview-stage { background: var(--bg-2); padding: 12px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+      .rpdf-pg-preview-box::after { background: linear-gradient(to bottom, transparent, var(--bg-2)); }
+      .rpdf-pg-preview-stage { flex: 1 1 0; min-height: 0; }
+      .rpdf-pg-preview-box .rpdf-preview-frame, .rpdf-pg-preview-stage .rpdf-preview-frame { width: 100%; height: 100%; background: #fff; border: 1px solid var(--ln); border-radius: 3px; box-shadow: 0 6px 20px rgba(0, 0, 0, .28); }
+      .rpdf-pg-box .rpdf-preview-frame { pointer-events: none; }
+      .rpdf-pg-cta { position: absolute; right: 10px; bottom: 10px; z-index: 3; pointer-events: none; background: var(--bg-1); border: 1px solid var(--ln-2); color: var(--fg-1); border-radius: var(--r); padding: 4px 8px; font: 600 11px/1.2 var(--f-sans); display: inline-flex; align-items: center; gap: 5px; box-shadow: var(--sh); transition: border-color .15s, color .15s, background .15s; }
+      .rpdf-pg-cta svg, .rpdf-pg-cta i { width: 12px; height: 12px; }
+      .rpdf-pg-box:hover .rpdf-pg-cta, .rpdf-pg-box:focus-within .rpdf-pg-cta { border-color: var(--ac); color: var(--fg-0); }
       .rpdf-pg-hit { position: absolute; inset: 0; z-index: 2; background: transparent; border: 0; padding: 0; cursor: pointer; }
+      .rpdf-pg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
       .rpdf-pg-modal { width: calc(100vw - 24px); max-width: none; height: calc(100dvh - 24px); max-height: none; }
+      .rpdf-pg-modal:modal { overscroll-behavior: contain; }
+      .rpdf-pg-modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
+      .rpdf-pg-modal .dlg-h { flex-wrap: wrap; gap: 8px; }
       .rpdf-pg-modal .dlg-b { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow: hidden; }
       .rpdf-pg-pane { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+      .rpdf-pg-pane-head { display: flex; align-items: center; gap: 6px; min-height: 28px; flex-wrap: wrap; }
       .rpdf-pg-pane .rpdf-cm-host { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
       .rpdf-pg-pane .rpdf-cm-host .CodeMirror { flex: 1 1 0; height: auto; min-height: 0; }
-      .rpdf-pg-pane .rpdf-preview-frame { flex: 1 1 0; height: auto; min-height: 0; }
+      .rpdf-pg-mobile-tabs { display: inline-flex; gap: 4px; }
+      .rpdf-pg-mobile-tabs .btn.is-active { border-color: var(--ac); background: var(--ac-bg); color: var(--fg-0); }
+      .rpdf-pg-dlg-foot { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 12px; border-top: 1px solid var(--ln); background: var(--bg-1); }
+      .rpdf-pg-dlg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
       @media (min-width: 768px) {
         .rpdf-pg-grid, .rpdf-pg-modal .dlg-b { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+        .rpdf-pg-mobile-tabs { display: none; }
       }
       @media (max-width: 767.98px) {
         .rpdf-pg-modal[data-mobile-pane="code"] [data-pane="preview"],
@@ -160,6 +184,7 @@
 
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
+    <script src="/drawer-controls.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -170,9 +195,8 @@
             </a>
             <div class="spacer"></div>
             <nav class="site-nav" aria-label="Primary navigation">
-                <button type="button" class="btn btn-sm menu-btn" data-open="site-drawer" aria-controls="site-drawer">
+                <button type="button" class="btn btn-sm btn-ic menu-btn" data-open="site-drawer" aria-controls="site-drawer" aria-label="Open menu" title="Menu">
                     <i data-lucide="menu"></i>
-                    <span>Menu</span>
                 </button>
                 <ul class="site-menu">
                     <li><a href="/" aria-current="page">Home</a></li>
@@ -222,41 +246,54 @@
                     </span>
                 </div>
                 <div class="panel-b stack">
-                    <p class="t-meta">The preview updates in your browser as you type and never uses your trial quota. When it looks right, render the same HTML as a PDF—no account or API key required.</p>
+                    <p class="t-meta">Click the HTML or preview to open the fullscreen live editor—the preview updates as you type and never uses your trial quota. Render the same HTML as a PDF with no account or API key required.</p>
                     <form id="pdfForm" class="stack">
+                        <div class="rpdf-pg-templates" role="group" aria-label="Document templates">
+                            <span class="t-label">Template</span>
+                            <button type="button" class="btn btn-sm rpdf-pg-tmpl is-active" data-template="agreement" aria-pressed="true">Services Agreement</button>
+                            <button type="button" class="btn btn-sm rpdf-pg-tmpl" data-template="invoice" aria-pressed="false">Invoice</button>
+                            <button type="button" class="btn btn-sm rpdf-pg-tmpl" data-template="receipt" aria-pressed="false">Receipt</button>
+                            <button type="button" class="btn btn-sm rpdf-pg-tmpl" data-template="boarding-pass" aria-pressed="false">Boarding Pass</button>
+                            <button type="button" class="btn btn-sm rpdf-pg-tmpl" data-template="certificate" aria-pressed="false">Certificate</button>
+                        </div>
                         <div class="rpdf-pg-grid">
                             <div class="stack rpdf-pg-col">
                                 <div class="row">
                                     <label class="t-label" for="htmlInput">HTML input</label>
                                     <div class="spacer"></div>
-                                    <select id="templateSelect" class="inp inp-sm" aria-label="Template">
-                                        <option value="agreement" selected>Services Agreement</option>
-                                        <option value="invoice">Invoice</option>
-                                        <option value="receipt">Receipt</option>
-                                        <option value="boarding-pass">Boarding Pass</option>
-                                        <option value="certificate">Certificate</option>
-                                    </select>
+                                    <span id="pgSizeInline" class="t-meta"></span>
                                 </div>
                                 <div class="rpdf-pg-box">
                                     <textarea id="htmlInput" placeholder="Enter HTML content..." rows="11" aria-describedby="htmlInputHelp" hidden></textarea>
                                     <pre class="code rpdf-pg-code"><code id="htmlCodePreview"></code></pre>
+                                    <span class="rpdf-pg-cta" aria-hidden="true"><i data-lucide="maximize-2"></i> Edit HTML</span>
                                     <button type="button" class="rpdf-pg-hit" data-open-pg="code" aria-label="Open fullscreen HTML code editor"></button>
                                 </div>
-                                <span id="htmlInputHelp" class="t-meta">Click to edit fullscreen. Trial renders accept up to 1 MB of HTML.</span>
                             </div>
                             <div class="stack rpdf-pg-col">
-                                <div class="row"><span class="t-label">Document preview</span><div class="spacer"></div><span class="t-meta">Click to expand</span></div>
-                                <div class="rpdf-pg-box">
+                                <div class="row">
+                                    <span class="t-label">Document preview</span>
+                                    <div class="spacer"></div>
+                                    <span id="pgPageBadgeInline" class="t-meta">A4 · Portrait</span>
+                                </div>
+                                <div class="rpdf-pg-box rpdf-pg-preview-box">
                                     <iframe id="htmlPreview" class="rpdf-preview-frame" title="Local HTML document preview" sandbox="allow-scripts" scrolling="no"></iframe>
+                                    <span class="rpdf-pg-cta" aria-hidden="true"><i data-lucide="expand"></i> Expand preview</span>
                                     <button type="button" class="rpdf-pg-hit" data-open-pg="preview" aria-label="Open fullscreen document preview"></button>
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row rpdf-pg-actions">
                             <button type="submit" id="generateBtn" class="btn btn-pri">
                                 <i data-lucide="sparkles"></i>
                                 <span id="generateBtnLabel">Render PDF</span>
                             </button>
+                            <button type="button" class="btn" data-open-pg="code">
+                                <i data-lucide="code-2"></i>
+                                <span>Open Editor</span>
+                            </button>
+                            <div class="spacer"></div>
+                            <span id="htmlInputHelp" class="t-meta">Trial renders accept up to 1 MB of HTML.</span>
                         </div>
                     </form>
                     <div id="result" class="panel-f c-ok hidden" role="status" aria-live="polite"></div>
@@ -581,46 +618,63 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
         <footer class="site-footer">
         <div class="wrap">
             <div class="footer-grid">
-                <div class="footer-col">
-                    <strong class="cond" style="color:var(--fg-0);font-size:13px;letter-spacing:0.06em">RENDERPDF</strong>
-                    <span>Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз В. С.)</span>
-                    <span>Chernivtsi, Ukraine</span>
-                    <span>Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></span>
+                <div class="footer-col footer-col-brand">
+                    <a class="brand footer-brand" href="/" aria-label="RenderPDF home">
+                        <span class="brand-t">RENDER<span>PDF</span></span>
+                    </a>
+                    <p class="footer-tagline">Headless Chromium HTML-to-PDF API for invoices, compliance, and batch rendering.</p>
+                    <p class="footer-entity">Individual Entrepreneur Vasyl Berkoz (<span lang="uk">ФОП Беркоз В.&nbsp;С.</span>) &middot; Chernivtsi, Ukraine</p>
+                    <p class="footer-support">Support: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
                 </div>
                 <div class="footer-col">
-                    <span class="t-label">Product</span>
-                    <nav aria-label="Product navigation">
-                        <a href="#pricing">Pricing</a>
-                        <a href="#faq">FAQ</a>
-                        <a href="/docs/api/">API reference</a>
-                        <a href="/openapi.yaml">OpenAPI spec</a>
-                        <a href="/llms.txt">llms.txt</a>
-                        <a href="/app/">Dashboard</a>
-                        <a href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer">System status</a>
+                    <h2 class="t-label footer-heading" id="footer-product-heading">Product</h2>
+                    <nav aria-labelledby="footer-product-heading">
+                        <ul class="footer-list">
+                            <li><a href="/#pricing">Pricing</a></li>
+                            <li><a href="/#faq">FAQ</a></li>
+                            <li><a href="/app/">Dashboard</a></li>
+                            <li><a class="footer-status-link" href="https://stats.uptimerobot.com/UNP4h7ipig" target="_blank" rel="noopener noreferrer"><span class="dot ok" aria-hidden="true"></span>System Status<i data-lucide="arrow-up-right" class="footer-ext-icon" aria-hidden="true"></i></a></li>
+                        </ul>
                     </nav>
                 </div>
                 <div class="footer-col">
-                    <span class="t-label">Guides</span>
-                    <nav aria-label="Solutions navigation">
-                        <a href="/alternatives/docraptor-alternative/">DocRaptor Alternative</a>
-                        <a href="/use-cases/generate-invoices-pdf-api/">Invoice PDF API</a>
-                        <a href="/guides/html-to-pdf-node-js/">HTML to PDF in Node.js</a>
-                        <a href="/guides/html-to-pdf-python/">HTML to PDF in Python</a>
+                    <h2 class="t-label footer-heading" id="footer-developers-heading">Developers</h2>
+                    <nav aria-labelledby="footer-developers-heading">
+                        <ul class="footer-list">
+                            <li><a href="/docs/api/">API Reference</a></li>
+                            <li><a href="/openapi.yaml">OpenAPI Spec</a></li>
+                            <li><a href="/llms.txt">llms.txt</a></li>
+                            <li><a href="https://github.com/vberkoz/renderpdf" target="_blank" rel="noopener noreferrer">GitHub<i data-lucide="arrow-up-right" class="footer-ext-icon" aria-hidden="true"></i></a></li>
+                        </ul>
                     </nav>
                 </div>
                 <div class="footer-col">
-                    <span class="t-label">Legal &amp; Compliance</span>
-                    <nav aria-label="Legal navigation">
-                        <a href="/terms/">Terms of Service</a>
-                        <a href="/privacy/">Privacy Policy</a>
-                        <a href="/refund/">Refund Policy</a>
-                        <a href="/cancellation/">Cancellation</a>
-                        <button type="button" class="btn btn-ghost btn-xs" id="openCookieSettingsBtn">Cookie Settings</button>
+                    <h2 class="t-label footer-heading" id="footer-guides-heading">Guides</h2>
+                    <nav aria-labelledby="footer-guides-heading">
+                        <ul class="footer-list">
+                            <li><a href="/alternatives/docraptor-alternative/">DocRaptor Alternative</a></li>
+                            <li><a href="/use-cases/generate-invoices-pdf-api/">Invoice PDF API</a></li>
+                            <li><a href="/guides/html-to-pdf-node-js/">HTML to PDF in Node.js</a></li>
+                            <li><a href="/guides/html-to-pdf-python/">HTML to PDF in Python</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="footer-col">
+                    <h2 class="t-label footer-heading" id="footer-legal-heading">Legal &amp; Compliance</h2>
+                    <nav aria-labelledby="footer-legal-heading">
+                        <ul class="footer-list">
+                            <li><a href="/terms/">Terms of Service</a></li>
+                            <li><a href="/privacy/">Privacy Policy</a></li>
+                            <li><a href="/refund/">Refund Policy</a></li>
+                            <li><a href="/cancellation/">Cancellation</a></li>
+                            <li><button type="button" class="footer-link-btn" id="openCookieSettingsBtn" data-open-cookie-settings>Cookie Settings</button></li>
+                        </ul>
                     </nav>
                 </div>
             </div>
             <div class="footer-bottom">
-                &copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved. Payments and subscriptions are securely managed by Paddle, our Merchant of Record.
+                <span>&copy; 2026 Vasyl Berkoz (RenderPDF). All rights reserved.</span>
+                <span>Payments and subscriptions are securely managed by Paddle, our Merchant of Record.</span>
             </div>
         </div>
     </footer>
@@ -638,13 +692,50 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                 <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
                 <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
+            <div class="sect site-drawer-appearance">
+                <div class="sect-t t-label">Visual preset</div>
+                <div class="site-drawer-presets" role="radiogroup" aria-label="Visual presets">
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cobalt">
+                        <span class="ds-swatch" style="--sw:#2563eb" aria-hidden="true"></span><span>Cobalt</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="emerald">
+                        <span class="ds-swatch" style="--sw:#059669" aria-hidden="true"></span><span>Emerald</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="amber">
+                        <span class="ds-swatch" style="--sw:#d97706" aria-hidden="true"></span><span>Amber</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="violet">
+                        <span class="ds-swatch" style="--sw:#7c3aed" aria-hidden="true"></span><span>Violet</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="rose">
+                        <span class="ds-swatch" style="--sw:#e11d48" aria-hidden="true"></span><span>Rose</span>
+                    </button>
+                    <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cyan">
+                        <span class="ds-swatch" style="--sw:#0891b2" aria-hidden="true"></span><span>Cyan</span>
+                    </button>
+                </div>
+                <div class="sect-t t-label" style="margin-top:10px">Theme</div>
+                <button type="button" class="btn btn-sm site-drawer-action" data-action="theme" data-no-preset>
+                    <i data-lucide="sun" class="when-dark"></i>
+                    <i data-lucide="moon" class="when-light"></i>
+                    <span class="when-dark">Light theme</span>
+                    <span class="when-light">Dark theme</span>
+                </button>
+            </div>
         </div>
     </dialog>
 
     <dialog id="playgroundDialog" class="modal rpdf-pg-modal" closedby="any" aria-labelledby="pgDialogTitle">
         <div class="dlg-h">
             <h2 id="pgDialogTitle" class="dlg-t">Playground</h2>
+            <div class="rpdf-pg-mobile-tabs" role="group" aria-label="Playground view">
+                <button type="button" class="btn btn-sm is-active" data-pg-pane-tab="code" aria-pressed="true">Code</button>
+                <button type="button" class="btn btn-sm" data-pg-pane-tab="preview" aria-pressed="false">Preview</button>
+            </div>
             <div class="spacer"></div>
+            <span id="pgDialogQuota" class="badge b-ac" aria-live="polite" aria-atomic="true">
+                <span id="pgDialogQuotaRemaining">3</span>&nbsp;<span id="pgDialogQuotaLabel">free PDFs left today</span>
+            </span>
             <select id="templateSelectFull" class="inp inp-sm" aria-label="Template">
                 <option value="agreement" selected>Services Agreement</option>
                 <option value="invoice">Invoice</option>
@@ -652,19 +743,41 @@ Send an Idempotency-Key header on billable requests and respect retryable + Retr
                 <option value="boarding-pass">Boarding Pass</option>
                 <option value="certificate">Certificate</option>
             </select>
-            <button type="button" id="pgDialogRenderBtn" class="btn btn-pri btn-sm"><i data-lucide="sparkles"></i> Render PDF</button>
+            <button type="button" id="pgDialogRenderBtn" class="btn btn-pri btn-sm"><i data-lucide="sparkles"></i> <span id="pgDialogRenderBtnLabel">Render PDF</span></button>
             <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close playground"><i data-lucide="x"></i></button>
         </div>
         <div class="dlg-b">
             <div class="rpdf-pg-pane" data-pane="code">
-                <span class="t-label">HTML input</span>
+                <div class="rpdf-pg-pane-head">
+                    <span class="t-label">HTML input</span>
+                    <span id="pgSizeFull" class="t-meta"></span>
+                    <div class="spacer"></div>
+                    <button type="button" id="pgWrapBtn" class="btn btn-ghost btn-sm" aria-pressed="false" title="Toggle word wrap"><i data-lucide="wrap-text"></i> <span>Wrap</span></button>
+                    <button type="button" id="pgCopyBtn" class="btn btn-ghost btn-sm" title="Copy HTML"><i data-lucide="copy"></i> <span>Copy</span></button>
+                    <button type="button" id="pgResetBtn" class="btn btn-ghost btn-sm" title="Reset current template"><i data-lucide="rotate-ccw"></i> <span>Reset</span></button>
+                </div>
                 <div class="rpdf-cm-host">
                     <textarea id="htmlInputFull" spellcheck="false" aria-label="Fullscreen HTML code editor"></textarea>
                 </div>
             </div>
             <div class="rpdf-pg-pane" data-pane="preview">
-                <span class="t-label">Document preview</span>
-                <iframe id="htmlPreviewFull" class="rpdf-preview-frame" title="Fullscreen HTML document preview" sandbox="allow-scripts"></iframe>
+                <div class="rpdf-pg-pane-head">
+                    <span class="t-label">Document preview</span>
+                    <div class="spacer"></div>
+                    <span id="pgPageBadgeFull" class="t-meta">A4 · Portrait</span>
+                </div>
+                <div class="rpdf-pg-preview-stage">
+                    <iframe id="htmlPreviewFull" class="rpdf-preview-frame" title="Fullscreen HTML document preview" sandbox="allow-scripts"></iframe>
+                </div>
+            </div>
+        </div>
+        <div class="rpdf-pg-dlg-foot">
+            <div id="pgDialogResult" class="panel-f c-ok hidden" role="status" aria-live="polite"></div>
+            <div id="pgDialogError" class="panel-f c-er hidden" role="alert"></div>
+            <div class="rpdf-pg-dlg-meta">
+                <span class="t-meta">Live local preview · Never uses trial quota</span>
+                <div class="spacer"></div>
+                <span class="t-meta">Press Ctrl/⌘ + Enter to render PDF</span>
             </div>
         </div>
     </dialog>
