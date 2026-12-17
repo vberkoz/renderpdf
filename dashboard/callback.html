@@ -126,6 +126,8 @@
         const COGNITO_DOMAIN = 'https://renderpdf-auth-653268860643.auth.us-east-1.amazoncognito.com';
         const DEFAULT_CLIENT_ID = '78pkhoj4ml959gb80coslgm42t';
         const REDIRECT_URI = 'https://renderpdf.vberkoz.com/app/callback';
+        const LOGOUT_URI = 'https://renderpdf.vberkoz.com/app/';
+        const LOGOUT_RETRY_KEY = 'rpdf_cognito_logout_retry';
 
         const searchParams = new URLSearchParams(window.location.search);
         const hash = window.location.hash.substring(1);
@@ -147,6 +149,7 @@
         retryLink.addEventListener('click', () => {
             retryLink.classList.add('is-processing');
             retryLink.setAttribute('aria-busy', 'true');
+            retryLink.setAttribute('data-no-loading', '');
         });
 
         const showFailure = (title, message) => {
@@ -174,6 +177,7 @@
                     ? rawDest
                     : '/app/';
             localStorage.removeItem('post_login_redirect');
+            try { sessionStorage.removeItem(LOGOUT_RETRY_KEY); } catch {}
             callbackCard.dataset.state = 'success';
             callbackIcon.innerHTML = '<i data-lucide="check-circle-2" class="c-ok"></i>';
             if (window.DS?.icons) window.DS.icons(callbackIcon);
@@ -195,12 +199,35 @@
             retryLink.hidden = false;
         };
 
+        const recoverStaleCognitoSession = (fallbackTitle, fallbackMessage) => {
+            const logoutUrl = `${COGNITO_DOMAIN}/logout?client_id=${encodeURIComponent(DEFAULT_CLIENT_ID)}&logout_uri=${encodeURIComponent(LOGOUT_URI)}`;
+            let retried = false;
+            try { retried = Boolean(sessionStorage.getItem(LOGOUT_RETRY_KEY)); } catch {}
+            if (!retried) {
+                try { sessionStorage.setItem(LOGOUT_RETRY_KEY, '1'); } catch {}
+                statusTitle.textContent = 'Refreshing sign-in session';
+                statusMessage.textContent = 'Clearing a stale authentication session…';
+                window.location.replace(logoutUrl);
+            } else {
+                try { sessionStorage.removeItem(LOGOUT_RETRY_KEY); } catch {}
+                retryLink.href = logoutUrl;
+                showFailure(fallbackTitle, fallbackMessage);
+            }
+        };
+
         if (window.location.search || window.location.hash) {
             window.history.replaceState(null, '', window.location.pathname);
         }
 
         if (error) {
-            showFailure('Sign-in could not be completed', errorDescription || error);
+            const rawErr = `${errorDescription || ''} ${error || ''}`;
+            if (/disabled/i.test(rawErr)) {
+                showFailure('Account blocked', 'Your account has been blocked. Please contact support@renderpdf.vberkoz.com.');
+            } else if (/user does not exist/i.test(rawErr)) {
+                recoverStaleCognitoSession('Session expired', 'Your previous account session is no longer valid. Return to sign in to create a fresh session.');
+            } else {
+                showFailure('Sign-in could not be completed', errorDescription || error);
+            }
         } else if (code) {
             (async () => {
                 const expectedState = sessionStorage.getItem('pkce_state');
@@ -233,6 +260,10 @@
                     });
                     const payload = await response.json().catch(() => ({}));
                     if (!response.ok || !payload.id_token || !payload.access_token) {
+                        if (payload.error === 'invalid_grant' || /invalid_grant/i.test(payload.error_description || '')) {
+                            recoverStaleCognitoSession('Session expired', 'Your sign-in session expired or was replaced. Return to sign in to create a fresh session.');
+                            return;
+                        }
                         showFailure(
                             'Sign-in could not be completed',
                             payload.error_description || payload.error || 'Token exchange failed. Please start again.'

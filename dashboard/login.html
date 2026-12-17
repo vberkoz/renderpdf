@@ -55,30 +55,121 @@
 
             <section class="panel rpdf-auth-card" aria-labelledby="sign-in-title">
                 <div class="panel-h">
-                    <h2 id="sign-in-title" class="panel-t"><i data-lucide="lock" aria-hidden="true"></i> Sign in to RenderPDF</h2>
+                    <h2 id="sign-in-title" class="panel-t"><i data-lucide="lock" aria-hidden="true"></i> <span id="signInTitleText">Sign in to RenderPDF</span></h2>
                 </div>
                 <div class="panel-b stack">
-                    <button id="loginBtn" class="btn btn-pri rpdf-auth-btn" type="button">
-                        <span class="rpdf-google-badge" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.38a4.6 4.6 0 0 1-2 3.02v2.53h3.24c1.9-1.75 2.98-4.33 2.98-7.39Z"/>
-                                <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.38l-3.24-2.53c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.61A10 10 0 0 0 12 22Z"/>
-                                <path fill="#FBBC05" d="M6.39 13.92A6.02 6.02 0 0 1 6.08 12c0-.67.11-1.32.31-1.92V7.47H3.04A10 10 0 0 0 2 12c0 1.61.39 3.14 1.04 4.53l3.35-2.61Z"/>
-                                <path fill="#EA4335" d="M12 5.95c1.47 0 2.79.51 3.83 1.5l2.87-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.47l3.35 2.61C7.18 7.71 9.39 5.95 12 5.95Z"/>
-                            </svg>
-                        </span>
-                        <span class="rpdf-auth-btn-label">Continue with Google</span>
-                    </button>
-                    <div class="rpdf-auth-divider" aria-hidden="true"><span>or</span></div>
-                    <button id="emailLoginBtn" class="btn rpdf-auth-btn" type="button">
-                        <i data-lucide="mail" aria-hidden="true"></i>
-                        <span class="rpdf-auth-btn-label">Continue with Email &amp; Password</span>
-                    </button>
-                    <p id="loginError" class="rpdf-auth-error" role="status" aria-live="polite" hidden></p>
-                    <div class="rpdf-auth-alt">
-                        <span class="t-meta">Need an account?</span>
-                        <button id="emailSignUpBtn" class="btn btn-ghost btn-sm" type="button"><span class="rpdf-auth-btn-label">Sign up with email</span> <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+                    <div id="oauthSection" class="stack">
+                        <button id="loginBtn" class="btn btn-pri rpdf-auth-btn" type="button">
+                            <span class="rpdf-google-badge" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.38a4.6 4.6 0 0 1-2 3.02v2.53h3.24c1.9-1.75 2.98-4.33 2.98-7.39Z"/>
+                                    <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.38l-3.24-2.53c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.61A10 10 0 0 0 12 22Z"/>
+                                    <path fill="#FBBC05" d="M6.39 13.92A6.02 6.02 0 0 1 6.08 12c0-.67.11-1.32.31-1.92V7.47H3.04A10 10 0 0 0 2 12c0 1.61.39 3.14 1.04 4.53l3.35-2.61Z"/>
+                                    <path fill="#EA4335" d="M12 5.95c1.47 0 2.79.51 3.83 1.5l2.87-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.47l3.35 2.61C7.18 7.71 9.39 5.95 12 5.95Z"/>
+                                </svg>
+                            </span>
+                            <span class="rpdf-auth-btn-label">Continue with Google</span>
+                        </button>
+                        <div class="rpdf-auth-divider" aria-hidden="true"><span>or</span></div>
                     </div>
+
+                    <form id="emailSignInForm" class="rpdf-auth-form">
+                        <div class="field">
+                            <label for="signInUsername">Username or email</label>
+                            <input id="signInUsername" name="username" type="text" class="inp" autocomplete="username" placeholder="you@company.com" required>
+                        </div>
+                        <div class="field">
+                            <div class="rpdf-auth-field-head">
+                                <label for="signInPassword" class="t-label">Password</label>
+                                <button id="showForgotBtn" class="rpdf-auth-link" type="button">Forgot password?</button>
+                            </div>
+                            <div class="rpdf-pw-wrap">
+                                <input id="signInPassword" name="password" type="password" class="inp" autocomplete="current-password" placeholder="Enter your password" required>
+                                <button class="rpdf-pw-toggle" type="button" data-toggle-pw="signInPassword" aria-label="Show password" aria-pressed="false">
+                                    <i data-lucide="eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button id="emailLoginBtn" class="btn rpdf-auth-btn" type="submit">
+                            <i data-lucide="mail" aria-hidden="true"></i>
+                            <span class="rpdf-auth-btn-label">Sign in with email</span>
+                        </button>
+                        <div class="rpdf-auth-alt">
+                            <span class="t-meta">Need an account?</span>
+                            <button id="emailSignUpBtn" class="btn btn-ghost btn-sm" type="button"><span class="rpdf-auth-btn-label">Sign up</span> <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                    </form>
+
+                    <form id="emailSignUpForm" class="rpdf-auth-form" hidden>
+                        <div class="field">
+                            <label for="signUpEmail">Email</label>
+                            <input id="signUpEmail" name="email" type="email" class="inp" autocomplete="email" placeholder="you@company.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="signUpPassword">Password</label>
+                            <div class="rpdf-pw-wrap">
+                                <input id="signUpPassword" name="password" type="password" class="inp" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                                <button class="rpdf-pw-toggle" type="button" data-toggle-pw="signUpPassword" aria-label="Show password" aria-pressed="false">
+                                    <i data-lucide="eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <span class="t-meta">Min 8 chars, uppercase, lowercase, and a number.</span>
+                        </div>
+                        <button id="signUpSubmitBtn" class="btn btn-pri rpdf-auth-btn" type="submit">
+                            <span class="rpdf-auth-btn-label">Create account</span>
+                        </button>
+                        <div class="rpdf-auth-alt">
+                            <span class="t-meta">Already have an account?</span>
+                            <button id="backToSignInFromSignUp" class="btn btn-ghost btn-sm" type="button">Sign in</button>
+                        </div>
+                    </form>
+
+                    <form id="verifyCodeForm" class="rpdf-auth-form" hidden>
+                        <p class="t-meta">Enter the verification code sent to <strong id="verifyTarget" class="mono"></strong>.</p>
+                        <div class="field">
+                            <label for="verifyCode">Verification code</label>
+                            <input id="verifyCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" class="inp mono" placeholder="6-digit code" required>
+                        </div>
+                        <button id="verifySubmitBtn" class="btn btn-pri rpdf-auth-btn" type="submit">
+                            <span class="rpdf-auth-btn-label">Verify email</span>
+                        </button>
+                        <div class="rpdf-auth-alt">
+                            <button id="resendCodeBtn" class="btn btn-ghost btn-sm" type="button">Resend code</button>
+                            <button id="backToSignInFromVerify" class="btn btn-ghost btn-sm" type="button">Back to sign in</button>
+                        </div>
+                    </form>
+
+                    <form id="forgotPasswordForm" class="rpdf-auth-form" hidden>
+                        <div class="field">
+                            <label for="forgotUsername">Username or email</label>
+                            <input id="forgotUsername" name="username" type="text" class="inp" autocomplete="username" placeholder="you@company.com" required>
+                        </div>
+                        <div id="resetFields" class="rpdf-auth-form" hidden>
+                            <div class="field">
+                                <label for="resetCode">Reset code</label>
+                                <input id="resetCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" class="inp mono" placeholder="6-digit code">
+                            </div>
+                            <div class="field">
+                                <label for="resetNewPassword">New password</label>
+                                <div class="rpdf-pw-wrap">
+                                    <input id="resetNewPassword" name="newPassword" type="password" class="inp" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+                                    <button class="rpdf-pw-toggle" type="button" data-toggle-pw="resetNewPassword" aria-label="Show password" aria-pressed="false">
+                                        <i data-lucide="eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <span class="t-meta">Min 8 chars, uppercase, lowercase, and a number.</span>
+                            </div>
+                        </div>
+                        <button id="forgotSubmitBtn" class="btn btn-pri rpdf-auth-btn" type="submit">
+                            <span class="rpdf-auth-btn-label">Send reset code</span>
+                        </button>
+                        <div class="rpdf-auth-alt">
+                            <button id="backToSignInFromForgot" class="btn btn-ghost btn-sm" type="button">Back to sign in</button>
+                        </div>
+                    </form>
+
+                    <p id="loginSuccess" class="rpdf-auth-success" role="status" aria-live="polite" hidden></p>
+                    <p id="loginError" class="rpdf-auth-error" role="status" aria-live="polite" hidden></p>
                     <p class="rpdf-auth-fineprint"><i data-lucide="shield-check" aria-hidden="true"></i><span>Sign in with your Google account or email and password. Supports corporate email (Microsoft 365, Google Workspace, custom domains) and privacy providers (Proton, Fastmail).</span></p>
                 </div>
             </section>
@@ -174,13 +265,23 @@
 
     <script>
         const COGNITO_DOMAIN = 'https://renderpdf-auth-653268860643.auth.us-east-1.amazoncognito.com';
+        const COGNITO_IDP_ENDPOINT = 'https://cognito-idp.us-east-1.amazonaws.com/';
         const GOOGLE_CLIENT_ID = '78pkhoj4ml959gb80coslgm42t';
-        const EMAIL_CLIENT_ID = '5gqa1riu69sek3sj7nscrq956l';
+        const EMAIL_CLIENT_ID = '527l1q7j55571i9p53kkrp8fcb';
         const REDIRECT_URI = 'https://renderpdf.vberkoz.com/app/callback';
 
         const loginError = document.getElementById('loginError');
-        const authButtons = ['loginBtn', 'emailLoginBtn', 'emailSignUpBtn'].map((id) => document.getElementById(id)).filter(Boolean);
+        const loginSuccess = document.getElementById('loginSuccess');
+        const signInForm = document.getElementById('emailSignInForm');
+        const signUpForm = document.getElementById('emailSignUpForm');
+        const verifyForm = document.getElementById('verifyCodeForm');
+        const forgotForm = document.getElementById('forgotPasswordForm');
+        const authButtons = ['loginBtn', 'emailLoginBtn', 'signUpSubmitBtn', 'verifySubmitBtn', 'forgotSubmitBtn']
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
         let redirectTimer = null;
+        let pendingAuth = { username: '', password: '' };
+        let forgotStep = 'request';
 
         const base64UrlEncode = (bytes) => {
             let binary = '';
@@ -211,6 +312,144 @@
             if (!loginError) return;
             loginError.textContent = message;
             loginError.hidden = !message;
+            if (message && loginSuccess) loginSuccess.hidden = true;
+        };
+
+        const showLoginSuccess = (message) => {
+            if (!loginSuccess) return;
+            loginSuccess.textContent = message;
+            loginSuccess.hidden = !message;
+            if (message && loginError) loginError.hidden = true;
+        };
+
+        const setAuthMode = (mode) => {
+            showLoginError('');
+            const titles = {
+                signin: 'Sign in to RenderPDF',
+                signup: 'Create your account',
+                verify: 'Verify your email',
+                forgot: 'Reset your password',
+            };
+            const titleEl = document.getElementById('signInTitleText');
+            if (titleEl) titleEl.textContent = titles[mode] || titles.signin;
+            const oauthSection = document.getElementById('oauthSection');
+            if (oauthSection) oauthSection.hidden = mode === 'verify' || mode === 'forgot';
+            signInForm.hidden = mode !== 'signin';
+            signUpForm.hidden = mode !== 'signup';
+            verifyForm.hidden = mode !== 'verify';
+            forgotForm.hidden = mode !== 'forgot';
+            if (mode === 'forgot') {
+                forgotStep = 'request';
+                document.getElementById('resetFields').hidden = true;
+                document.getElementById('resetCode').required = false;
+                document.getElementById('resetNewPassword').required = false;
+                findButtonLabel(document.getElementById('forgotSubmitBtn')).textContent = 'Send reset code';
+            }
+        };
+
+        document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const inp = document.getElementById(btn.dataset.togglePw);
+                if (!inp) return;
+                const show = inp.type === 'password';
+                inp.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', String(show));
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" aria-hidden="true"></i>`;
+                if (window.DS?.icons) window.DS.icons(btn);
+            });
+        });
+
+        const friendlyCognitoError = (err) => {
+            const type = String(err?.code || '').split('#').pop();
+            const msg = String(err?.message || 'Authentication failed.');
+            if (type === 'NotAuthorizedException') {
+                if (/disabled/i.test(msg)) {
+                    return 'Your account has been blocked. Please contact support@renderpdf.vberkoz.com.';
+                }
+                return 'Incorrect username/email or password.';
+            }
+            if (type === 'UserNotFoundException') return 'No account found with that username or email.';
+            if (type === 'UsernameExistsException') return 'An account with this email already exists. Try signing in.';
+            if (type === 'CodeMismatchException') return 'Invalid verification code. Please check and try again.';
+            if (type === 'ExpiredCodeException') return 'Verification code has expired. Request a new code.';
+            if (type === 'LimitExceededException' || type === 'TooManyRequestsException') {
+                return 'Too many attempts. Please wait a moment and try again.';
+            }
+            return msg;
+        };
+
+        const cognitoRequest = async (action, payload) => {
+            const res = await fetch(COGNITO_IDP_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-amz-json-1.1',
+                    'X-Amz-Target': `AWSCognitoIdentityProviderService.${action}`,
+                },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data.message || data.Message || `HTTP ${res.status}`);
+                err.code = data.__type || '';
+                throw err;
+            }
+            return data;
+        };
+
+        const completeDirectSignIn = (authResult) => {
+            if (!authResult?.IdToken || !authResult?.AccessToken) {
+                throw new Error('Incomplete authentication tokens returned.');
+            }
+            localStorage.setItem('id_token', authResult.IdToken);
+            localStorage.setItem('access_token', authResult.AccessToken);
+            if (authResult.RefreshToken) {
+                localStorage.setItem('refresh_token', authResult.RefreshToken);
+            }
+            const rawDest = localStorage.getItem('post_login_redirect') || '/app/';
+            const destination =
+                rawDest.startsWith('/') &&
+                !rawDest.startsWith('//') &&
+                !rawDest.startsWith('/app/login') &&
+                !rawDest.startsWith('/app/callback')
+                    ? rawDest
+                    : '/app/';
+            localStorage.removeItem('post_login_redirect');
+            window.location.replace(destination);
+        };
+
+        const MIN_BUSY_MS = 350;
+        const setButtonBusy = (button, busy, busyLabel) => {
+            if (!button) return;
+            const seq = (button._busySeq || 0) + 1;
+            button._busySeq = seq;
+            const labelEl = findButtonLabel(button);
+            if (busy) {
+                button._busyStart = Date.now();
+                if (labelEl && !button.dataset.originalLabel) {
+                    button.dataset.originalLabel = labelEl.textContent;
+                }
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                button.setAttribute('data-no-loading', '');
+                button.classList.add('is-processing');
+                if (labelEl && busyLabel) labelEl.textContent = busyLabel;
+            } else {
+                const elapsed = Date.now() - (button._busyStart || 0);
+                const remaining = Math.max(0, MIN_BUSY_MS - elapsed);
+                const clear = () => {
+                    if (button._busySeq !== seq) return;
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                    button.removeAttribute('data-no-loading');
+                    button.classList.remove('is-processing');
+                    if (labelEl && button.dataset.originalLabel) {
+                        labelEl.textContent = button.dataset.originalLabel;
+                    }
+                };
+                if (remaining > 0) window.setTimeout(clear, remaining);
+                else clear();
+            }
         };
 
         const resetAuthButtons = () => {
@@ -221,6 +460,7 @@
             authButtons.forEach((button) => {
                 button.disabled = false;
                 button.removeAttribute('aria-busy');
+                button.removeAttribute('data-no-loading');
                 button.classList.remove('is-processing');
                 const labelEl = findButtonLabel(button);
                 if (labelEl && button.dataset.originalLabel) {
@@ -241,6 +481,7 @@
                 btn.disabled = true;
             });
             button.setAttribute('aria-busy', 'true');
+            button.setAttribute('data-no-loading', '');
             button.classList.add('is-processing');
             if (labelEl) {
                 labelEl.textContent = 'Redirecting…';
@@ -293,13 +534,222 @@
             startAuthRedirect('loginBtn', '/oauth2/authorize', GOOGLE_CLIENT_ID, { identity_provider: 'Google' });
         });
 
-        document.getElementById('emailLoginBtn').addEventListener('click', () => {
-            startAuthRedirect('emailLoginBtn', '/login', EMAIL_CLIENT_ID);
-        });
+        try {
+            if (!redirectError && sessionStorage.getItem('rpdf_cognito_logout_retry') === '1') {
+                sessionStorage.setItem('rpdf_cognito_logout_retry', '2');
+                startAuthRedirect('loginBtn', '/oauth2/authorize', GOOGLE_CLIENT_ID, { identity_provider: 'Google' });
+            }
+        } catch {}
 
         document.getElementById('emailSignUpBtn').addEventListener('click', () => {
-            startAuthRedirect('emailSignUpBtn', '/signup', EMAIL_CLIENT_ID);
+            setAuthMode('signup');
+            document.getElementById('signUpEmail').focus();
         });
+        document.getElementById('backToSignInFromSignUp').addEventListener('click', () => setAuthMode('signin'));
+        document.getElementById('backToSignInFromVerify').addEventListener('click', () => setAuthMode('signin'));
+        document.getElementById('backToSignInFromForgot').addEventListener('click', () => setAuthMode('signin'));
+        document.getElementById('showForgotBtn').addEventListener('click', () => {
+            document.getElementById('forgotUsername').value = document.getElementById('signInUsername').value.trim();
+            setAuthMode('forgot');
+            document.getElementById('forgotUsername').focus();
+        });
+
+        signInForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signInUsername').value.trim();
+            const password = document.getElementById('signInPassword').value;
+            if (!username || !password) return;
+            const btn = document.getElementById('emailLoginBtn');
+            let navigating = false;
+            showLoginError('');
+            showLoginSuccess('');
+            setButtonBusy(btn, true, 'Signing in…');
+            try {
+                const res = await cognitoRequest('InitiateAuth', {
+                    AuthFlow: 'USER_PASSWORD_AUTH',
+                    ClientId: EMAIL_CLIENT_ID,
+                    AuthParameters: { USERNAME: username, PASSWORD: password },
+                });
+                if (res.ChallengeName) {
+                    throw new Error(`Additional sign-in challenge (${res.ChallengeName}) is not supported here.`);
+                }
+                navigating = true;
+                completeDirectSignIn(res.AuthenticationResult);
+            } catch (err) {
+                navigating = false;
+                const type = String(err?.code || '').split('#').pop();
+                if (type === 'UserNotConfirmedException') {
+                    pendingAuth = { username, password };
+                    document.getElementById('verifyTarget').textContent = username;
+                    setAuthMode('verify');
+                    showLoginError('Account is not verified yet. Enter the code sent to your email or resend it.');
+                    document.getElementById('verifyCode').focus();
+                } else {
+                    showLoginError(friendlyCognitoError(err));
+                }
+            } finally {
+                if (!navigating) setButtonBusy(btn, false);
+            }
+        });
+
+        signUpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signUpEmail').value.trim();
+            const password = document.getElementById('signUpPassword').value;
+            if (!email || !password) return;
+            const btn = document.getElementById('signUpSubmitBtn');
+            let navigating = false;
+            showLoginError('');
+            showLoginSuccess('');
+            setButtonBusy(btn, true, 'Creating account…');
+            try {
+                const res = await cognitoRequest('SignUp', {
+                    ClientId: EMAIL_CLIENT_ID,
+                    Username: email,
+                    Password: password,
+                    UserAttributes: [{ Name: 'email', Value: email }],
+                });
+                if (res.UserConfirmed) {
+                    const authRes = await cognitoRequest('InitiateAuth', {
+                        AuthFlow: 'USER_PASSWORD_AUTH',
+                        ClientId: EMAIL_CLIENT_ID,
+                        AuthParameters: { USERNAME: email, PASSWORD: password },
+                    });
+                    navigating = true;
+                    completeDirectSignIn(authRes.AuthenticationResult);
+                    return;
+                }
+                pendingAuth = { username: email, password };
+                document.getElementById('verifyTarget').textContent = email;
+                setAuthMode('verify');
+                showLoginSuccess('Verification code sent. Check your inbox.');
+                document.getElementById('verifyCode').focus();
+            } catch (err) {
+                navigating = false;
+                showLoginError(friendlyCognitoError(err));
+            } finally {
+                if (!navigating) setButtonBusy(btn, false);
+            }
+        });
+
+        verifyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('verifyCode').value.trim();
+            const username = pendingAuth.username;
+            if (!username || !code) return;
+            const btn = document.getElementById('verifySubmitBtn');
+            let navigating = false;
+            showLoginError('');
+            showLoginSuccess('');
+            setButtonBusy(btn, true, 'Verifying…');
+            try {
+                await cognitoRequest('ConfirmSignUp', {
+                    ClientId: EMAIL_CLIENT_ID,
+                    Username: username,
+                    ConfirmationCode: code,
+                });
+                if (pendingAuth.password) {
+                    try {
+                        const authRes = await cognitoRequest('InitiateAuth', {
+                            AuthFlow: 'USER_PASSWORD_AUTH',
+                            ClientId: EMAIL_CLIENT_ID,
+                            AuthParameters: { USERNAME: username, PASSWORD: pendingAuth.password },
+                        });
+                        pendingAuth = { username: '', password: '' };
+                        navigating = true;
+                        completeDirectSignIn(authRes.AuthenticationResult);
+                        return;
+                    } catch {
+                        navigating = false;
+                        pendingAuth = { username: '', password: '' };
+                        document.getElementById('signInUsername').value = username;
+                        setAuthMode('signin');
+                        showLoginSuccess('Email verified. Please sign in to continue.');
+                        return;
+                    }
+                }
+                document.getElementById('signInUsername').value = username;
+                setAuthMode('signin');
+                showLoginSuccess('Email verified. You can now sign in.');
+            } catch (err) {
+                navigating = false;
+                showLoginError(friendlyCognitoError(err));
+            } finally {
+                if (!navigating) setButtonBusy(btn, false);
+            }
+        });
+
+        document.getElementById('resendCodeBtn').addEventListener('click', async () => {
+            if (!pendingAuth.username) return;
+            const btn = document.getElementById('resendCodeBtn');
+            showLoginError('');
+            showLoginSuccess('');
+            setButtonBusy(btn, true, 'Sending…');
+            try {
+                await cognitoRequest('ResendConfirmationCode', {
+                    ClientId: EMAIL_CLIENT_ID,
+                    Username: pendingAuth.username,
+                });
+                showLoginSuccess(`New verification code sent to ${pendingAuth.username}.`);
+            } catch (err) {
+                showLoginError(friendlyCognitoError(err));
+            } finally {
+                setButtonBusy(btn, false);
+            }
+        });
+
+        forgotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('forgotUsername').value.trim();
+            if (!username) return;
+            const btn = document.getElementById('forgotSubmitBtn');
+            showLoginError('');
+            showLoginSuccess('');
+            if (forgotStep === 'request') {
+                setButtonBusy(btn, true, 'Sending…');
+                try {
+                    await cognitoRequest('ForgotPassword', {
+                        ClientId: EMAIL_CLIENT_ID,
+                        Username: username,
+                    });
+                    forgotStep = 'confirm';
+                    document.getElementById('resetFields').hidden = false;
+                    document.getElementById('resetCode').required = true;
+                    document.getElementById('resetNewPassword').required = true;
+                    btn.dataset.originalLabel = 'Reset password';
+                    showLoginSuccess('Reset code sent. Check your email.');
+                    document.getElementById('resetCode').focus();
+                } catch (err) {
+                    showLoginError(friendlyCognitoError(err));
+                } finally {
+                    setButtonBusy(btn, false);
+                }
+                return;
+            }
+            const code = document.getElementById('resetCode').value.trim();
+            const newPassword = document.getElementById('resetNewPassword').value;
+            if (!code || !newPassword) return;
+            setButtonBusy(btn, true, 'Resetting…');
+            try {
+                await cognitoRequest('ConfirmForgotPassword', {
+                    ClientId: EMAIL_CLIENT_ID,
+                    Username: username,
+                    ConfirmationCode: code,
+                    Password: newPassword,
+                });
+                document.getElementById('signInUsername').value = username;
+                setAuthMode('signin');
+                showLoginSuccess('Password reset. Sign in with your new password.');
+            } catch (err) {
+                showLoginError(friendlyCognitoError(err));
+            } finally {
+                setButtonBusy(btn, false);
+            }
+        });
+
+        if (queryParams.get('mode') === 'signup' || window.location.hash === '#signup') {
+            setAuthMode('signup');
+        }
     </script>
 </body>
 </html>

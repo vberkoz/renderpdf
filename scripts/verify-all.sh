@@ -26,6 +26,7 @@ echo "--> [5/7] Dashboard/Landing tests & Node syntax checks..."
 (cd "${ROOT_DIR}" && node --check landing/playground-templates.js)
 (cd "${ROOT_DIR}" && node --check webhooks/index.js)
 (cd "${ROOT_DIR}" && node --check auth/account-linker/index.js)
+(cd "${ROOT_DIR}" && node --test auth/account-linker/index.test.js)
 
 echo "--> [6/7] Static UI integrity..."
 (cd "${ROOT_DIR}" && node "${SCRIPT_DIR}/verify-static-ui.js")
