@@ -113,9 +113,14 @@ echo ""
 echo "=================================================="
 echo "  All UI Surfaces Successfully Deployed!"
 if [ -n "$LANDING_URL" ]; then
-  echo "  Landing Site:      https://${LANDING_URL}/"
-  echo "  API Documentation: https://${LANDING_URL}/docs/api/"
-  echo "  Auth / Sign In:    https://${LANDING_URL}/app/login"
-  echo "  Client Dashboard:  https://${LANDING_URL}/app/"
+  BASE_URL="${LANDING_URL%/}"
+  case "$BASE_URL" in
+    http://*|https://*) ;;
+    *) BASE_URL="https://${BASE_URL}" ;;
+  esac
+  echo "  Landing Site:      ${BASE_URL}/"
+  echo "  API Documentation: ${BASE_URL}/docs/api/"
+  echo "  Auth / Sign In:    ${BASE_URL}/app/login"
+  echo "  Client Dashboard:  ${BASE_URL}/app/"
 fi
 echo "=================================================="
