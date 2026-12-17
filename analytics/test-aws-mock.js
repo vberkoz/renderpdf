@@ -42,12 +42,24 @@ Module.prototype.require = function (id, ...args) {
         this.input = input;
       }
     }
+    class DeleteItemCommand {
+      constructor(input) {
+        this.input = input;
+      }
+    }
+    class ScanCommand {
+      constructor(input) {
+        this.input = input;
+      }
+    }
     return {
       BatchGetItemCommand,
+      DeleteItemCommand,
       DynamoDBClient: MockDynamoDBClient,
       GetItemCommand,
       PutItemCommand,
       QueryCommand,
+      ScanCommand,
       TransactWriteItemsCommand,
       UpdateItemCommand,
     };
@@ -90,11 +102,23 @@ Module.prototype.require = function (id, ...args) {
         this.input = input;
       }
     }
+    class AdminDeleteUserCommand {
+      constructor(input) {
+        this.input = input;
+      }
+    }
+    class AdminUserGlobalSignOutCommand {
+      constructor(input) {
+        this.input = input;
+      }
+    }
     return {
       CognitoIdentityProviderClient: MockCognitoClient,
+      AdminDeleteUserCommand,
       AdminGetUserCommand,
       AdminDisableUserCommand,
       AdminEnableUserCommand,
+      AdminUserGlobalSignOutCommand,
       ListUsersCommand,
     };
   }
@@ -112,10 +136,16 @@ Module.prototype.require = function (id, ...args) {
         this.input = input;
       }
     }
+    class DeleteApiKeyCommand {
+      constructor(input) {
+        this.input = input;
+      }
+    }
     return {
       APIGatewayClient: MockAPIGatewayClient,
       CreateUsagePlanKeyCommand,
       DeleteUsagePlanKeyCommand,
+      DeleteApiKeyCommand,
     };
   }
   if (id === '@aws-sdk/client-bedrock-runtime') {

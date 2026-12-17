@@ -702,12 +702,15 @@ Resources:
                   - 'cognito-idp:AdminLinkProviderForUser'
                   - 'cognito-idp:AdminGetUser'
                   - 'cognito-idp:AdminUpdateUserAttributes'
+                  - 'cognito-idp:AdminDeleteUser'
                 Resource: !Sub 'arn:aws:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/*'
               - Effect: Allow
                 Action:
                   - 'dynamodb:GetItem'
                   - 'dynamodb:PutItem'
+                  - 'dynamodb:DeleteItem'
                   - 'dynamodb:Query'
+                  - 'dynamodb:Scan'
                 Resource:
                   - !GetAtt ApiKeysTable.Arn
                   - !GetAtt UsageTable.Arn
@@ -829,6 +832,7 @@ Resources:
       AllowedOAuthFlowsUserPoolClient: true
       ExplicitAuthFlows:
         - ALLOW_USER_SRP_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
         - ALLOW_REFRESH_TOKEN_AUTH
       CallbackURLs:
         - !Sub 'https://${LandingDomain}/app/callback'
@@ -872,7 +876,9 @@ Resources:
                   - 'dynamodb:GetItem'
                   - 'dynamodb:BatchGetItem'
                   - 'dynamodb:PutItem'
+                  - 'dynamodb:DeleteItem'
                   - 'dynamodb:Query'
+                  - 'dynamodb:Scan'
                   - 'dynamodb:TransactWriteItems'
                   - 'dynamodb:UpdateItem'
                 Resource:
@@ -883,6 +889,7 @@ Resources:
                   - 'dynamodb:Query'
                   - 'dynamodb:GetItem'
                   - 'dynamodb:PutItem'
+                  - 'dynamodb:DeleteItem'
                   - 'dynamodb:UpdateItem'
                 Resource:
                   - !GetAtt ApiKeysTable.Arn
@@ -916,6 +923,10 @@ Resources:
                 Action:
                   - 'cognito-idp:AdminGetUser'
                   - 'cognito-idp:ListUsers'
+                  - 'cognito-idp:AdminEnableUser'
+                  - 'cognito-idp:AdminDisableUser'
+                  - 'cognito-idp:AdminDeleteUser'
+                  - 'cognito-idp:AdminUserGlobalSignOut'
                 Resource: !GetAtt UserPoolV2.Arn
               - Effect: Allow
                 Action:
@@ -1255,6 +1266,8 @@ Resources:
         Variables:
           TABLE_NAME: !Ref UsageTable
           API_KEYS_TABLE: !Ref ApiKeysTable
+          TEMPLATE_TABLE_NAME: !Ref TemplatesTable
+          DOCUMENT_STORE_TABLE: !Ref DocumentStoreTable
           FREE_USAGE_PLAN_ID: !Ref FreeUsagePlan
           STARTER_USAGE_PLAN_ID: !Ref StarterUsagePlan
           PRO_USAGE_PLAN_ID: !Ref ProUsagePlan
@@ -1464,6 +1477,20 @@ Resources:
     Properties:
       RestApiId: !Ref RestApi
       ParentId: !Ref PrivateStatsChatsResource
+      PathPart: '{proxy+}'
+
+  PrivateStatsUsersResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref PrivateStatsResource
+      PathPart: users
+
+  PrivateStatsUsersProxyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref PrivateStatsUsersResource
       PathPart: '{proxy+}'
 
   DashboardResource:
@@ -2488,6 +2515,82 @@ Resources:
         IntegrationHttpMethod: POST
         Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
 
+  PrivateStatsUsersOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsUsersResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,PATCH,DELETE,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsUsersAnyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsUsersResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
+  PrivateStatsUsersProxyOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsUsersProxyResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 204}'
+        IntegrationResponses:
+          - StatusCode: 204
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,POST,PATCH,DELETE,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'https://renderpdf.vberkoz.com'"
+            ResponseTemplates:
+              application/json: ''
+      MethodResponses:
+        - StatusCode: 204
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+
+  PrivateStatsUsersProxyAnyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref PrivateStatsUsersProxyResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AnalyticsFunction.Arn}/invocations'
+
   DashboardGetMethod:
     Type: AWS::ApiGateway::Method
     Properties:
@@ -2805,6 +2908,12 @@ Resources:
       - PrivateStatsChatsAnyMethod
       - PrivateStatsChatsProxyOptionsMethod
       - PrivateStatsChatsProxyAnyMethod
+      - PrivateStatsUsersResource
+      - PrivateStatsUsersProxyResource
+      - PrivateStatsUsersOptionsMethod
+      - PrivateStatsUsersAnyMethod
+      - PrivateStatsUsersProxyOptionsMethod
+      - PrivateStatsUsersProxyAnyMethod
       - DashboardGetMethod
       - DashboardTemplatesGetMethod
       - DashboardSourcesGetMethod

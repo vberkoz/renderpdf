@@ -27,6 +27,16 @@ const {
   chatResponse,
 } = require('./chat');
 
+const {
+  usersAdminResponse,
+  listAdminUsers,
+  getAdminUserDetail,
+  updateAdminUserStatus,
+  updateAdminUserPlan,
+  revokeAdminUserApiKey,
+  deleteAdminUser,
+} = require('./users-admin');
+
 function response(statusCode, payload) {
   return {
     statusCode,
@@ -120,6 +130,62 @@ async function routeRequest(event, saveAnalyticsFn) {
       return listAdminChats(event);
     }
     return chatResponse(405, { error: 'Method not allowed' }, 'admin');
+  }
+  if (
+    path.includes('/private-stats/users') ||
+    effectivePath.includes('/private-stats/users') ||
+    rawEventPath.includes('/private-stats/users')
+  ) {
+    if (event.httpMethod === 'OPTIONS') return usersAdminResponse(204);
+
+    const userPath = routeOverride ? effectivePath : rawEventPath || path;
+    const revokeKeyMatch = userPath.match(/\/private-stats\/users\/([^/?#]+)\/api-keys\/([^/?#]+)$/);
+    if (revokeKeyMatch) {
+      if (event.httpMethod === 'DELETE') {
+        return revokeAdminUserApiKey(
+          event,
+          decodeURIComponent(revokeKeyMatch[1]),
+          decodeURIComponent(revokeKeyMatch[2])
+        );
+      }
+      return usersAdminResponse(405, { error: 'Method not allowed' });
+    }
+
+    const statusMatch = userPath.match(/\/private-stats\/users\/([^/?#]+)\/status$/);
+    if (statusMatch) {
+      if (event.httpMethod === 'PATCH' || event.httpMethod === 'POST') {
+        return updateAdminUserStatus(event, decodeURIComponent(statusMatch[1]));
+      }
+      return usersAdminResponse(405, { error: 'Method not allowed' });
+    }
+
+    const planMatch = userPath.match(/\/private-stats\/users\/([^/?#]+)\/plan$/);
+    if (planMatch) {
+      if (event.httpMethod === 'PATCH' || event.httpMethod === 'POST') {
+        return updateAdminUserPlan(event, decodeURIComponent(planMatch[1]));
+      }
+      return usersAdminResponse(405, { error: 'Method not allowed' });
+    }
+
+    const userMatch = userPath.match(/\/private-stats\/users\/([^/?#]+)$/);
+    const userId =
+      userMatch && userMatch[1] !== '{proxy+}' && userMatch[1] !== 'users'
+        ? decodeURIComponent(userMatch[1])
+        : null;
+    if (userId) {
+      if (event.httpMethod === 'GET') {
+        return getAdminUserDetail(event, userId);
+      }
+      if (event.httpMethod === 'DELETE') {
+        return deleteAdminUser(event, userId);
+      }
+      return usersAdminResponse(405, { error: 'Method not allowed' });
+    }
+
+    if (event.httpMethod === 'GET') {
+      return listAdminUsers(event);
+    }
+    return usersAdminResponse(405, { error: 'Method not allowed' });
   }
   if (
     path.endsWith('/private-stats') ||
