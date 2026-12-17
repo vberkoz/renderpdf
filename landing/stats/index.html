@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
+<link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
 <link rel="stylesheet" href="/styles/app-overrides.css">
 <style>
   #stats-frame[data-auth="gate"] { grid-template-columns: minmax(0, 1fr); }
@@ -19,6 +20,7 @@
 </style>
 <script src="https://unpkg.com/lucide@latest" defer></script>
 <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
+<script src="/drawer-controls.js" defer></script>
 </head>
 <body>
   <div class="app" id="stats-frame" data-auth="gate">
@@ -33,14 +35,14 @@
         <a href="#view-stats" id="tab-stats" class="nav-i" aria-current="page" data-view="stats">
           <i data-lucide="bar-chart-2"></i><span class="nav-t">Statistics</span>
         </a>
+        <a href="#view-users" id="tab-users" class="nav-i" data-view="users">
+          <i data-lucide="users"></i><span class="nav-t">Users</span>
+          <span class="nav-c" id="tab-users-badge">0</span>
+        </a>
         <a href="#view-chats" id="tab-chats" class="nav-i" data-view="chats">
           <i data-lucide="message-square"></i><span class="nav-t">Chatbot</span>
           <span class="nav-c" id="tab-chats-badge">0</span>
         </a>
-        <div class="rail-h">Links</div>
-        <a href="/" class="nav-i"><i data-lucide="home"></i><span class="nav-t">Home</span></a>
-        <a href="/docs/api/" class="nav-i"><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
-        <a href="/app/" class="nav-i"><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
       </nav>
       <div class="rail-foot">
         <a href="#view-settings" id="tab-settings" class="nav-i" data-view="settings">
@@ -67,6 +69,18 @@
           <span class="dot ac pulse" id="hdr-dot" aria-hidden="true"></span>
           <span id="hdr-status">LOADING</span>
         </span>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <button type="button" class="btn btn-sm btn-ic menu-btn" data-open="site-drawer" aria-controls="site-drawer" aria-label="Open menu" title="Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <ul class="site-menu">
+            <li><a href="/">Home</a></li>
+            <li><a href="/#pricing">Pricing</a></li>
+            <li><a href="/docs/api/">API docs</a></li>
+            <li><a href="/app/">Dashboard</a></li>
+            <li><a href="https://github.com/vberkoz/renderpdf">GitHub</a></li>
+          </ul>
+        </nav>
       </header>
 
       <main class="content" id="main-content" tabindex="-1">
@@ -108,10 +122,12 @@
                   <button type="button" data-days="30" aria-pressed="false">30d</button>
                   <button type="button" data-days="90" aria-pressed="false">90d</button>
                 </div>
-                <button type="button" class="btn btn-sm" id="btn-refresh">Refresh</button>
                 <button type="button" class="btn btn-sm" id="btn-auto" aria-pressed="false">
                   <span class="dot" id="auto-dot" aria-hidden="true"></span>
                   <span>Auto 30s</span>
+                </button>
+                <button type="button" class="btn btn-sm" id="btn-refresh">
+                  <i data-lucide="refresh-cw"></i> Refresh
                 </button>
               </div>
             </section>
@@ -124,32 +140,32 @@
 
             <section class="kpis" aria-label="Key Telemetry Indicators">
               <div class="tile">
-                <div class="tile-k">Total Renders</div>
+                <div class="tile-k"><i data-lucide="activity"></i> Total Renders</div>
                 <div class="tile-v" id="kpi-total">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-total-sub">today — · 7d —</span></div>
               </div>
-              <div class="tile">
-                <div class="tile-k">Success Rate</div>
+              <div class="tile" id="tile-success">
+                <div class="tile-k"><i data-lucide="check-circle-2"></i> Success Rate</div>
                 <div class="tile-v" id="kpi-success">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-success-sub">0 errors</span></div>
               </div>
               <div class="tile">
-                <div class="tile-k">Latency</div>
+                <div class="tile-k"><i data-lucide="gauge"></i> Latency</div>
                 <div class="tile-v" id="kpi-latency">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-latency-sub">p95 — ms</span></div>
               </div>
               <div class="tile">
-                <div class="tile-k">API vs Trial</div>
+                <div class="tile-k"><i data-lucide="split"></i> API vs Trial</div>
                 <div class="tile-v" id="kpi-split">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-split-sub">—% api</span></div>
               </div>
               <div class="tile">
-                <div class="tile-k">Funnel Events</div>
+                <div class="tile-k"><i data-lucide="filter"></i> Funnel Events</div>
                 <div class="tile-v" id="kpi-funnel">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-funnel-sub">views / try / signup</span></div>
               </div>
               <div class="tile">
-                <div class="tile-k">Active Days</div>
+                <div class="tile-k"><i data-lucide="calendar-days"></i> Active Days</div>
                 <div class="tile-v" id="kpi-active">—</div>
                 <div class="tile-f"><span class="t-meta mono" id="kpi-active-sub">in window</span></div>
               </div>
@@ -158,6 +174,10 @@
             <section class="panel" aria-labelledby="lbl-chart">
               <div class="panel-h">
                 <h2 class="panel-t" id="lbl-chart">Daily Activity</h2>
+                <div class="rpdf-legend" aria-label="Chart series">
+                  <span class="rpdf-legend-item"><span class="dot ac" aria-hidden="true"></span>Total</span>
+                  <span class="rpdf-legend-item"><span class="dot ok" aria-hidden="true"></span>API</span>
+                </div>
                 <div class="spacer"></div>
                 <span class="t-meta mono" id="chart-readout" aria-live="polite">Hover a day to inspect</span>
               </div>
@@ -173,19 +193,11 @@
                   <div class="spacer"></div>
                   <span class="t-meta mono" id="cnt-plans">0</span>
                 </div>
-                <div class="tbl-wrap no-x" style="max-height:150px">
-                  <table class="dt clip" data-static>
-                    <thead>
-                      <tr>
-                        <th>Plan</th>
-                        <th class="r" style="width:62px">Count</th>
-                        <th class="r" style="width:110px">Share</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-plans"></tbody>
-                  </table>
+                <div class="rpdf-breakdown-sec">
+                  <div class="t-label">Plans</div>
+                  <div class="rpdf-bar-list rpdf-scroll-box" id="list-plans" style="max-height:130px"></div>
                 </div>
-                <div class="panel-b stack" id="latency-box">
+                <div class="rpdf-breakdown-sec" id="latency-box">
                   <div class="t-label">Latency Buckets</div>
                 </div>
               </article>
@@ -196,17 +208,8 @@
                   <div class="spacer"></div>
                   <span class="t-meta mono" id="cnt-countries">0</span>
                 </div>
-                <div class="tbl-wrap no-x" style="max-height:260px">
-                  <table class="dt clip" data-static>
-                    <thead>
-                      <tr>
-                        <th>Country</th>
-                        <th class="r" style="width:62px">Count</th>
-                        <th class="r" style="width:110px">Share</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-countries"></tbody>
-                  </table>
+                <div class="rpdf-breakdown-sec">
+                  <div class="rpdf-bar-list rpdf-scroll-box" id="list-countries" style="max-height:240px"></div>
                 </div>
               </article>
 
@@ -216,29 +219,19 @@
                   <div class="spacer"></div>
                   <span class="t-meta mono" id="cnt-events">0</span>
                 </div>
-                <div class="tbl-wrap no-x" style="max-height:130px">
-                  <table class="dt clip" data-static>
-                    <thead>
-                      <tr>
-                        <th>Event</th>
-                        <th class="r" style="width:62px">Count</th>
-                        <th class="r" style="width:110px">Share</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-events"></tbody>
-                  </table>
+                <div class="rpdf-breakdown-sec">
+                  <div class="rpdf-breakdown-head">
+                    <div class="t-label">Events</div>
+                    <span class="t-meta mono" id="cnt-events-sub">0</span>
+                  </div>
+                  <div class="rpdf-bar-list rpdf-scroll-box" id="list-events" style="max-height:116px"></div>
                 </div>
-                <div class="tbl-wrap no-x" style="max-height:130px;border-top:1px solid var(--ln)">
-                  <table class="dt clip" data-static>
-                    <thead>
-                      <tr>
-                        <th>Path</th>
-                        <th class="r" style="width:62px">Count</th>
-                        <th class="r" style="width:110px">Share</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-paths"></tbody>
-                  </table>
+                <div class="rpdf-breakdown-sec">
+                  <div class="rpdf-breakdown-head">
+                    <div class="t-label">Top Paths</div>
+                    <span class="t-meta mono" id="cnt-paths-sub">0</span>
+                  </div>
+                  <div class="rpdf-bar-list rpdf-scroll-box" id="list-paths" style="max-height:116px"></div>
                 </div>
               </article>
             </section>
@@ -247,14 +240,24 @@
               <div class="toolbar">
                 <h2 class="panel-t" id="lbl-recent">Recent Activity</h2>
                 <span class="badge b-mu" id="recent-count">0</span>
+                <div class="seg seg-sm" id="recent-kind-seg" data-seg role="group" aria-label="Activity kind filter">
+                  <button type="button" data-recent-kind="all" aria-pressed="true">All</button>
+                  <button type="button" data-recent-kind="render" aria-pressed="false">Renders</button>
+                  <button type="button" data-recent-kind="event" aria-pressed="false">Events</button>
+                  <button type="button" data-recent-kind="error" aria-pressed="false">Errors</button>
+                </div>
                 <div class="spacer"></div>
                 <div class="inp-ic has-end" style="width:220px">
                   <i data-lucide="search"></i>
                   <input type="search" id="recent-filter" class="inp inp-sm mono" placeholder="Filter activity…" data-hotkey="search" aria-label="Filter recent activity">
                   <span class="kbd">/</span>
                 </div>
+                <button type="button" class="btn btn-sm btn-ghost" id="btn-recent-clear" hidden>Clear</button>
+                <button type="button" class="btn btn-sm" id="btn-recent-export">
+                  <i data-lucide="download"></i> Export
+                </button>
               </div>
-              <div class="tbl-wrap no-x" style="max-height:380px">
+              <div class="tbl-wrap no-x">
                 <table class="dt clip" data-static>
                   <thead>
                     <tr>
@@ -271,6 +274,197 @@
                   <tbody id="tbody-recent"></tbody>
                 </table>
               </div>
+              <nav class="tbl-foot" id="recent-pagination" aria-label="Recent activity pages">
+                <span class="mono" id="recent-range" aria-live="polite">0 items</span>
+                <div class="spacer"></div>
+                <select id="recent-page-size" class="inp inp-sm" aria-label="Rows per page">
+                  <option value="10" selected>10 / pg</option>
+                  <option value="25">25 / pg</option>
+                  <option value="50">50 / pg</option>
+                  <option value="100">100 / pg</option>
+                </select>
+                <div class="pg" id="recent-pager" role="group" aria-label="Pagination controls"></div>
+              </nav>
+            </section>
+          </div>
+
+          <!-- VIEW: USERS -->
+          <div id="view-users" class="stack" style="flex:1 1 0;min-height:0" hidden>
+            <section class="panel" aria-label="User Management Controls">
+              <div class="panel-h">
+                <h2 class="panel-t">User Management</h2>
+                <span class="badge b-mu" id="users-status-badge" aria-live="polite">
+                  <span class="dot ac pulse" id="users-dot" aria-hidden="true"></span>
+                  <span id="users-status">LOADING</span>
+                </span>
+                <span class="t-meta mono hide-sm" id="users-summary-meta"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn btn-sm" id="btn-users-refresh">
+                  <i data-lucide="refresh-cw"></i> Refresh
+                </button>
+              </div>
+            </section>
+
+            <div class="panel panel-b row" id="users-error" role="alert" hidden>
+              <span class="c-er mono" id="users-error-msg">Unable to reach users API.</span>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-xs" id="btn-users-retry">Retry</button>
+            </div>
+
+            <section class="rpdf-inbox-split" aria-label="Users List and Details">
+              <article class="panel rpdf-inbox-pane">
+                <div class="panel-h">
+                  <h3 class="panel-t">Users</h3>
+                  <div class="spacer"></div>
+                  <span class="t-meta mono" id="users-list-count">0</span>
+                </div>
+                <div class="rpdf-users-toolbar">
+                  <div class="inp-ic" style="width:100%">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="users-search" class="inp inp-sm mono" placeholder="Search email or sub…" aria-label="Search users">
+                  </div>
+                  <div class="seg seg-sm" data-seg role="group" aria-label="Plan filter">
+                    <button type="button" data-user-tier="all" aria-pressed="true">All</button>
+                    <button type="button" data-user-tier="free" aria-pressed="false">Free</button>
+                    <button type="button" data-user-tier="starter" aria-pressed="false">Starter</button>
+                    <button type="button" data-user-tier="pro" aria-pressed="false">Pro</button>
+                    <button type="button" data-user-tier="enterprise" aria-pressed="false">Ent</button>
+                  </div>
+                </div>
+                <div class="rpdf-inbox-scroll" id="users-list">
+                  <div class="panel-b t-meta mono">No users loaded.</div>
+                </div>
+                <div class="panel-f row" id="users-more-wrap" hidden>
+                  <button type="button" class="btn btn-sm" id="btn-users-more" style="width:100%">Load more</button>
+                </div>
+              </article>
+
+              <article class="panel rpdf-inbox-pane" id="user-detail-panel">
+                <div class="panel-b t-meta mono" id="user-detail-empty">Select a user to inspect plan, quota, and API keys.</div>
+                <div id="user-detail-content" class="rpdf-inbox-pane" style="flex:1 1 0" hidden>
+                  <div class="panel-h">
+                    <span class="panel-t mono ellip rpdf-user-email" id="user-detail-email">—</span>
+                    <span class="badge b-mu" id="user-detail-enabled">—</span>
+                    <span class="badge b-mu" id="user-detail-tier">—</span>
+                    <div class="spacer"></div>
+                    <button type="button" class="btn btn-xs" id="btn-user-copy-sub" data-copy="" title="Copy Cognito Sub">
+                      <i data-lucide="copy"></i> Copy Sub
+                    </button>
+                  </div>
+                  <div class="rpdf-inbox-scroll stack">
+                    <section class="kpis" aria-label="User Summary Metrics">
+                      <div class="tile">
+                        <div class="tile-k">Plan</div>
+                        <div class="tile-v" id="user-kpi-plan">—</div>
+                        <div class="tile-f"><span class="t-meta mono" id="user-kpi-provider">—</span></div>
+                      </div>
+                      <div class="tile">
+                        <div class="tile-k">Monthly Quota</div>
+                        <div class="tile-v" id="user-kpi-quota">—</div>
+                        <div class="tile-f">
+                          <div class="meter ok" id="user-kpi-meter"><span id="user-kpi-meter-bar" style="--v:0%"></span></div>
+                          <span class="t-meta mono" id="user-kpi-period">—</span>
+                        </div>
+                      </div>
+                      <div class="tile">
+                        <div class="tile-k">API Keys</div>
+                        <div class="tile-v" id="user-kpi-keys">0</div>
+                        <div class="tile-f"><span class="t-meta mono" id="user-kpi-keys-sub">0 active</span></div>
+                      </div>
+                      <div class="tile">
+                        <div class="tile-k">Cognito</div>
+                        <div class="tile-v" id="user-kpi-cognito">—</div>
+                        <div class="tile-f"><span class="t-meta mono" id="user-kpi-created">—</span></div>
+                      </div>
+                    </section>
+
+                    <section class="panel" aria-label="Account Identity">
+                      <div class="panel-h">
+                        <h3 class="panel-t">Account Identity</h3>
+                      </div>
+                      <div class="panel-b">
+                        <dl class="rpdf-user-kv" id="user-detail-meta"></dl>
+                      </div>
+                    </section>
+
+                    <form class="panel" id="user-plan-form">
+                      <div class="panel-h">
+                        <h3 class="panel-t">Plan &amp; Quota Override</h3>
+                        <div class="spacer"></div>
+                        <span class="t-meta mono" id="user-plan-current"></span>
+                      </div>
+                      <div class="panel-b">
+                        <div class="grid-2">
+                          <div class="field">
+                            <label for="user-plan-tier">Tier</label>
+                            <select id="user-plan-tier" class="inp inp-sm mono">
+                              <option value="free">free</option>
+                              <option value="starter">starter</option>
+                              <option value="pro">pro</option>
+                              <option value="enterprise">enterprise</option>
+                            </select>
+                            <span class="help">Overrides billing tier for quota and access.</span>
+                          </div>
+                          <div class="field">
+                            <label for="user-plan-quota">Monthly Quota Limit</label>
+                            <input id="user-plan-quota" type="number" min="1" step="1" class="inp inp-sm mono" placeholder="Default for tier">
+                            <span class="help">Leave blank to use tier default limit.</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="panel-f row">
+                        <span class="t-meta mono" id="user-plan-feedback" aria-live="polite" hidden></span>
+                        <div class="spacer"></div>
+                        <button type="submit" class="btn btn-pri btn-sm" id="btn-user-plan-save">Save Plan</button>
+                      </div>
+                    </form>
+
+                    <div class="tbl-shell">
+                      <div class="toolbar">
+                        <h3 class="panel-t">API Keys</h3>
+                        <span class="badge b-mu" id="user-keys-count">0</span>
+                      </div>
+                      <div class="tbl-wrap no-x" style="max-height:240px">
+                        <table class="dt clip" data-static>
+                          <thead>
+                            <tr>
+                              <th>Name</th>
+                              <th>Key ID</th>
+                              <th>Status</th>
+                              <th>Created</th>
+                              <th>Last Used</th>
+                              <th class="r" style="width:90px">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody id="tbody-user-keys"></tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <section class="panel rpdf-danger-panel" aria-label="Danger Zone">
+                      <div class="panel-h">
+                        <h3 class="panel-t c-er"><i data-lucide="shield-alert"></i> Danger Zone</h3>
+                      </div>
+                      <div class="panel-b stack" style="gap:10px">
+                        <div class="rpdf-danger-row">
+                          <div class="stack" style="gap:2px">
+                            <strong>Account access</strong>
+                            <span class="t-meta" id="user-access-desc">Disable Cognito sign-in, sign out active sessions, and suspend active API keys.</span>
+                          </div>
+                          <button type="button" class="btn btn-sm btn-dng" id="btn-user-toggle-status">Block</button>
+                        </div>
+                        <div class="rpdf-danger-row">
+                          <div class="stack" style="gap:2px">
+                            <strong>Delete account</strong>
+                            <span class="t-meta">Permanently remove user, API keys, billing, quota, and cancel Paddle subscriptions.</span>
+                          </div>
+                          <button type="button" class="btn btn-sm btn-dng btn-solid" id="btn-user-delete">Delete</button>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </article>
             </section>
           </div>
 
@@ -285,13 +479,9 @@
                 </span>
                 <span class="t-meta mono hide-sm" id="chats-summary">BEDROCK NOVA MICRO // DYNAMODB</span>
                 <div class="spacer"></div>
-                <div class="seg seg-sm" data-seg role="group" aria-label="Chat status filter">
-                  <button type="button" data-chat-status="all" aria-pressed="true">All <span class="mono" id="cnt-chat-all">0</span></button>
-                  <button type="button" data-chat-status="escalated" aria-pressed="false">Escalated <span class="mono" id="cnt-chat-escalated">0</span></button>
-                  <button type="button" data-chat-status="active" aria-pressed="false">Active <span class="mono" id="cnt-chat-active">0</span></button>
-                  <button type="button" data-chat-status="resolved" aria-pressed="false">Resolved <span class="mono" id="cnt-chat-resolved">0</span></button>
-                </div>
-                <button type="button" class="btn btn-sm" id="btn-chats-refresh">Refresh</button>
+                <button type="button" class="btn btn-sm" id="btn-chats-refresh">
+                  <i data-lucide="refresh-cw"></i> Refresh
+                </button>
               </div>
             </section>
 
@@ -308,6 +498,18 @@
                   <div class="spacer"></div>
                   <span class="t-meta mono" id="chat-list-count">0</span>
                 </div>
+                <div class="rpdf-users-toolbar">
+                  <div class="inp-ic" style="width:100%">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="chats-search" class="inp inp-sm mono" placeholder="Search email, ID, or message…" aria-label="Search chat sessions">
+                  </div>
+                  <div class="seg seg-sm" data-seg role="group" aria-label="Chat status filter">
+                    <button type="button" data-chat-status="all" aria-pressed="true">All <span class="mono" id="cnt-chat-all">0</span></button>
+                    <button type="button" data-chat-status="escalated" aria-pressed="false" title="Escalated">Esc <span class="mono" id="cnt-chat-escalated">0</span></button>
+                    <button type="button" data-chat-status="active" aria-pressed="false">Active <span class="mono" id="cnt-chat-active">0</span></button>
+                    <button type="button" data-chat-status="resolved" aria-pressed="false" title="Resolved">Done <span class="mono" id="cnt-chat-resolved">0</span></button>
+                  </div>
+                </div>
                 <div class="rpdf-inbox-scroll" id="chat-sessions-list">
                   <div class="panel-b t-meta mono">No chat sessions found.</div>
                 </div>
@@ -317,20 +519,29 @@
                 <div class="panel-b t-meta mono" id="chat-detail-empty">Select a chat session to inspect transcript and reply.</div>
                 <div id="chat-detail-content" class="rpdf-inbox-pane" style="flex:1 1 0" hidden>
                   <div class="panel-h">
-                    <span class="panel-t mono" id="chat-detail-id">—</span>
+                    <span class="panel-t mono ellip rpdf-user-email" id="chat-detail-id">—</span>
                     <span class="badge b-mu" id="chat-detail-status">—</span>
+                    <span class="t-meta mono hide-sm ellip" id="chat-detail-sub" hidden></span>
                     <div class="spacer"></div>
+                    <button type="button" class="btn btn-xs" id="btn-chat-copy-id" data-copy="" title="Copy Session ID">
+                      <i data-lucide="copy"></i> Copy ID
+                    </button>
                     <div class="btn-grp" role="group" aria-label="Update session status">
                       <button type="button" class="btn btn-xs" data-set-status="active" id="btn-status-active">Active</button>
                       <button type="button" class="btn btn-xs" data-set-status="escalated" id="btn-status-escalated">Escalated</button>
                       <button type="button" class="btn btn-xs" data-set-status="resolved" id="btn-status-resolved">Resolved</button>
                     </div>
                   </div>
-                  <div class="panel-b row t-meta mono" id="chat-detail-meta" style="border-bottom:1px solid var(--ln);flex-shrink:0"></div>
-                  <div class="panel-b rpdf-inbox-scroll stack" id="chat-transcript"></div>
-                  <form class="panel-f row" id="chat-reply-form" style="flex-shrink:0">
-                    <textarea id="chat-reply-input" class="inp" style="flex:1 1 auto;height:auto;min-height:40px;padding:6px 8px" placeholder="Write operator reply… (Ctrl/Cmd+Enter to send)" rows="2" required></textarea>
-                    <button type="submit" class="btn btn-pri btn-sm" id="btn-chat-send">Send Reply</button>
+                  <div class="rpdf-meta-strip" id="chat-detail-meta"></div>
+                  <div class="rpdf-inbox-scroll rpdf-chat-stream" id="chat-transcript"></div>
+                  <form class="rpdf-chat-composer" id="chat-reply-form">
+                    <textarea id="chat-reply-input" class="rpdf-chat-input" placeholder="Write operator reply…" rows="2" required></textarea>
+                    <div class="rpdf-chat-actions">
+                      <span class="kbd hide-sm" title="Press Ctrl or Cmd + Enter to send">⌘↵</span>
+                      <button type="submit" class="btn btn-pri btn-sm" id="btn-chat-send">
+                        <i data-lucide="send"></i> Send Reply
+                      </button>
+                    </div>
                   </form>
                 </div>
               </article>
@@ -371,6 +582,77 @@
     </div>
   </div>
 
+  <dialog id="statsConfirmDialog" class="modal modal-sm" closedby="any" aria-labelledby="statsConfirmTitle">
+    <form id="statsConfirmForm" novalidate>
+      <div class="dlg-h">
+        <div>
+          <span id="statsConfirmKicker" class="t-label t-dim">Confirm action</span>
+          <h2 id="statsConfirmTitle" class="dlg-t">Are you sure?</h2>
+        </div>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost btn-ic btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="dlg-b stack">
+        <p id="statsConfirmMessage" class="t-meta"></p>
+        <div id="statsConfirmInputWrap" class="field" hidden>
+          <label id="statsConfirmInputLabel" for="statsConfirmInput">Type DELETE to confirm</label>
+          <input id="statsConfirmInput" type="text" class="inp mono" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="statsConfirmError" class="c-er t-meta mono" role="alert" hidden></div>
+      </div>
+      <div class="dlg-f">
+        <button id="statsConfirmCancel" class="btn" type="button" data-close>Cancel</button>
+        <button id="statsConfirmSubmit" class="btn btn-pri" type="submit">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="site-drawer" class="drawer site-drawer" closedby="any" aria-label="Navigation">
+    <div class="dlg-h">
+      <span class="dlg-t">RENDERPDF</span>
+      <button type="button" class="btn btn-ghost btn-ic" data-close aria-label="Close navigation"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dlg-b">
+      <nav class="mob-nav" aria-label="Mobile navigation">
+        <a class="nav-i" href="/" data-close><i data-lucide="home"></i><span class="nav-t">Home</span></a>
+        <a class="nav-i" href="/#pricing" data-close><i data-lucide="credit-card"></i><span class="nav-t">Pricing</span></a>
+        <a class="nav-i" href="/docs/api/" data-close><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
+        <a class="nav-i" href="/app/" data-close><i data-lucide="layout-dashboard"></i><span class="nav-t">Dashboard</span></a>
+        <a class="nav-i" href="https://github.com/vberkoz/renderpdf" data-close><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
+      </nav>
+      <div class="sect site-drawer-appearance">
+        <div class="sect-t t-label">Visual preset</div>
+        <div class="site-drawer-presets" role="radiogroup" aria-label="Visual presets">
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cobalt">
+            <span class="ds-swatch" style="--sw:#2563eb" aria-hidden="true"></span><span>Cobalt</span>
+          </button>
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="emerald">
+            <span class="ds-swatch" style="--sw:#059669" aria-hidden="true"></span><span>Emerald</span>
+          </button>
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="amber">
+            <span class="ds-swatch" style="--sw:#d97706" aria-hidden="true"></span><span>Amber</span>
+          </button>
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="violet">
+            <span class="ds-swatch" style="--sw:#7c3aed" aria-hidden="true"></span><span>Violet</span>
+          </button>
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="rose">
+            <span class="ds-swatch" style="--sw:#e11d48" aria-hidden="true"></span><span>Rose</span>
+          </button>
+          <button type="button" class="btn btn-sm site-drawer-preset" role="radio" aria-checked="false" data-drawer-preset="cyan">
+            <span class="ds-swatch" style="--sw:#0891b2" aria-hidden="true"></span><span>Cyan</span>
+          </button>
+        </div>
+        <div class="sect-t t-label" style="margin-top:10px">Theme</div>
+        <button type="button" class="btn btn-sm site-drawer-action" data-action="theme" data-no-preset>
+          <i data-lucide="sun" class="when-dark"></i>
+          <i data-lucide="moon" class="when-light"></i>
+          <span class="when-dark">Light theme</span>
+          <span class="when-light">Dark theme</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const TOKEN_KEY = 'renderpdf_stats_token';
@@ -387,6 +669,7 @@
         token: '',
         view: 'stats',
         chatStatus: 'all',
+        chatsSearch: '',
         chats: [],
         chatsLoadedAt: 0,
         chatsInFlight: null,
@@ -395,7 +678,19 @@
         transcriptCache: new Map(),
         transcriptSeq: 0,
         transcriptAbort: null,
+        users: [],
+        usersNextCursor: null,
+        usersSearch: '',
+        usersTierFilter: 'all',
+        usersLoadedAt: 0,
+        usersInFlight: null,
+        selectedUserId: '',
+        selectedUser: null,
         chart: null,
+        recentKind: 'all',
+        recentPage: 1,
+        recentPageSize: 10,
+        filteredRecent: [],
       };
 
       const getApiBase = () => {
@@ -487,6 +782,12 @@
         state.selectedChat = null;
         state.transcriptCache.clear();
         if (state.transcriptAbort) { state.transcriptAbort.abort(); state.transcriptAbort = null; }
+        state.users = [];
+        state.usersNextCursor = null;
+        state.usersLoadedAt = 0;
+        state.usersInFlight = null;
+        state.selectedUserId = '';
+        state.selectedUser = null;
         try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
         showGate(errMsg);
       };
@@ -496,6 +797,7 @@
         const badgeCls = 'badge ' + (mode === 'ok' ? 'b-ok' : mode === 'er' ? 'b-er' : 'b-ac');
         for (const [badgeId, dotId, labelId] of [
           ['hdr-status-badge', 'hdr-dot', 'hdr-status'],
+          ['users-status-badge', 'users-dot', 'users-status'],
           ['chats-status-badge', 'chats-dot', 'chats-status'],
         ]) {
           const dot = $id(dotId), label = $id(labelId), badge = $id(badgeId);
@@ -513,35 +815,58 @@
         tbody.replaceChildren(tr);
       };
 
-      const renderBreakdown = (tbodyId, countId, rows) => {
-        const tbody = $id(tbodyId);
-        const cnt = $id(countId);
+      const syncBreakdownActive = (query) => {
+        const q = String(query || '').trim().toLowerCase();
+        document.querySelectorAll('.rpdf-bar-row[data-filter-term]').forEach((btn) => {
+          const term = (btn.dataset.filterTerm || '').trim().toLowerCase();
+          btn.setAttribute('aria-pressed', String(!!q && term === q));
+        });
+      };
+
+      const renderBreakdown = (listId, countId, rows) => {
+        const host = $id(listId);
+        const cnt = countId ? $id(countId) : null;
         const list = Array.isArray(rows) ? rows : [];
         if (cnt) cnt.textContent = fmtInt(list.length);
-        if (!list.length) { renderEmptyRow(tbody, 3, 'No data in window'); return; }
+        if (!host) return;
+        if (!list.length) {
+          host.replaceChildren(el('div', 't-meta mono', 'No data in window'));
+          return;
+        }
         const total = list.reduce((sum, r) => sum + (Number(r.count) || 0), 0);
         const maxC = Math.max(1, ...list.map((r) => Number(r.count) || 0));
+        const activeQ = String($id('recent-filter')?.value || '').trim().toLowerCase();
         const frag = document.createDocumentFragment();
         for (const row of list) {
+          const name = row.name || '—';
           const c = Number(row.count) || 0;
           const pct = total > 0 ? (c / total) * 100 : 0;
           const barPct = Math.max(2, (c / maxC) * 100);
-          const tr = document.createElement('tr');
-          const tdName = el('td', 'mono', row.name || '—');
-          tdName.title = row.name || '';
-          const tdCount = el('td', 'r mono', fmtInt(c));
-          const tdShare = el('td', 'r');
-          const wrap = el('div', 'meter-l');
+          const btn = el('button', 'rpdf-bar-row');
+          btn.type = 'button';
+          btn.dataset.filterTerm = row.name || '';
+          btn.title = `${name} (${fmtInt(c)}, ${pct.toFixed(0)}%) — click to filter Recent Activity`;
+          btn.setAttribute('aria-pressed', String(!!activeQ && (row.name || '').toLowerCase() === activeQ));
+          const spanName = el('span', 'rpdf-bar-name', name);
+          const spanNum = el('span', 'rpdf-bar-num', fmtInt(c));
           const meter = el('div', 'meter');
           const bar = document.createElement('span');
           bar.style.setProperty('--v', barPct.toFixed(1) + '%');
           meter.append(bar);
-          wrap.append(meter, el('span', 'mono', pct.toFixed(0) + '%'));
-          tdShare.append(wrap);
-          tr.append(tdName, tdCount, tdShare);
-          frag.append(tr);
+          const spanPct = el('span', 'rpdf-bar-pct', pct.toFixed(0) + '%');
+          btn.append(spanName, spanNum, meter, spanPct);
+          btn.addEventListener('click', () => {
+            const inp = $id('recent-filter');
+            const term = btn.dataset.filterTerm || '';
+            if (!inp || !term) return;
+            const isSame = inp.value.trim().toLowerCase() === term.toLowerCase();
+            inp.value = isSame ? '' : term;
+            if (state.data) renderRecent(state.data.recent, inp.value, { resetPage: true });
+            if (!isSame) $id('lbl-recent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          frag.append(btn);
         }
-        tbody.replaceChildren(frag);
+        host.replaceChildren(frag);
       };
 
       const renderLatencyBuckets = (buckets) => {
@@ -549,26 +874,22 @@
         const title = el('div', 't-label', 'Latency Buckets');
         const b = buckets || {};
         const rows = [
-          ['< 400ms', Number(b.under_400ms) || 0],
-          ['400 - 800ms', Number(b['400ms_to_800ms']) || 0],
-          ['800 - 1500ms', Number(b['800ms_to_1500ms']) || 0],
-          ['> 1500ms', Number(b.over_1500ms) || 0],
+          ['< 400ms', Number(b.under_400ms) || 0, 'ok'],
+          ['400 - 800ms', Number(b['400ms_to_800ms']) || 0, 'in'],
+          ['800 - 1500ms', Number(b['800ms_to_1500ms']) || 0, 'wn'],
+          ['> 1500ms', Number(b.over_1500ms) || 0, 'er'],
         ];
         const total = rows.reduce((s, r) => s + r[1], 0);
         const nodes = [title];
-        for (const [label, count] of rows) {
+        for (const [label, count, tone] of rows) {
           const pct = total > 0 ? (count / total) * 100 : 0;
-          const row = el('div', 'row');
+          const row = el('div', 'rpdf-latency-row');
           const lbl = el('span', 't-meta mono', label);
-          lbl.style.width = '90px';
-          const meter = el('div', 'meter');
-          meter.style.flex = '1 1 auto';
+          const meter = el('div', `meter ${tone}`);
           const bar = document.createElement('span');
           bar.style.setProperty('--v', pct.toFixed(1) + '%');
           meter.append(bar);
-          const val = el('span', 't-meta mono', fmtInt(count));
-          val.style.width = '44px';
-          val.style.textAlign = 'right';
+          const val = el('span', 'rpdf-bar-num', fmtInt(count));
           row.append(lbl, meter, val);
           nodes.push(row);
         }
@@ -588,7 +909,10 @@
           { name: 'Total Renders', color: 'var(--ac)', values: days.map((d) => Number(d.total) || 0) },
           { name: 'API Renders', color: 'var(--ok)', values: days.map((d) => Number(d.api) || 0) },
         ];
-        readout.textContent = `${days[0].date} .. ${days[days.length - 1].date}`;
+        const sumTotal = days.reduce((s, d) => s + (Number(d.total) || 0), 0);
+        const sumApi = days.reduce((s, d) => s + (Number(d.api) || 0), 0);
+        const sumErr = days.reduce((s, d) => s + (Number(d.errors) || 0), 0);
+        readout.textContent = `${days.length}d · ${fmtInt(sumTotal)} total · ${fmtInt(sumApi)} api · ${fmtInt(sumErr)} err`;
         if (window.DS?.Chart) {
           if (!state.chart) {
             state.chart = new DS.Chart(host, {
@@ -607,29 +931,136 @@
         }
       };
 
-      const renderRecent = (items, query) => {
+      const isErrorStatus = (status) => {
+        const s = String(status || '').trim().toLowerCase();
+        return !!s && s !== 'ok' && s !== '200' && s !== 'success' && s !== '—' && s !== '-';
+      };
+
+      const renderRecentPager = (total, page, totalPages) => {
+        const pager = $id('recent-pager');
+        if (!pager) return;
+        if (total <= 0) {
+          pager.replaceChildren();
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        const mkBtn = (label, targetPage, opts = {}) => {
+          const btn = el('button', 'btn btn-sm', label);
+          btn.type = 'button';
+          if (opts.disabled) btn.disabled = true;
+          if (opts.active) {
+            btn.setAttribute('aria-current', 'page');
+            btn.setAttribute('aria-pressed', 'true');
+          }
+          if (opts.ariaLabel) btn.setAttribute('aria-label', opts.ariaLabel);
+          if (!opts.disabled && targetPage !== page) {
+            btn.addEventListener('click', () => {
+              state.recentPage = targetPage;
+              if (state.data) renderRecent(state.data.recent, $id('recent-filter').value);
+            });
+          }
+          return btn;
+        };
+
+        frag.append(mkBtn('Prev', Math.max(1, page - 1), { disabled: page <= 1, ariaLabel: 'Previous page' }));
+
+        const pages = [];
+        if (totalPages <= 7) {
+          for (let i = 1; i <= totalPages; i++) pages.push(i);
+        } else {
+          pages.push(1);
+          if (page > 3) pages.push('…');
+          const start = Math.max(2, page - 1);
+          const end = Math.min(totalPages - 1, page + 1);
+          for (let i = start; i <= end; i++) pages.push(i);
+          if (page < totalPages - 2) pages.push('…');
+          pages.push(totalPages);
+        }
+
+        for (const p of pages) {
+          if (p === '…') {
+            const dots = el('span', 't-meta mono', '…');
+            dots.style.padding = '0 4px';
+            frag.append(dots);
+          } else {
+            frag.append(mkBtn(String(p), p, { active: p === page, ariaLabel: `Page ${p}` }));
+          }
+        }
+
+        frag.append(mkBtn('Next', Math.min(totalPages, page + 1), { disabled: page >= totalPages, ariaLabel: 'Next page' }));
+        pager.replaceChildren(frag);
+      };
+
+      const renderRecent = (items, query, options = {}) => {
         const tbody = $id('tbody-recent');
         const cnt = $id('recent-count');
+        const rangeEl = $id('recent-range');
+        const clearBtn = $id('btn-recent-clear');
+        if (options.resetPage) state.recentPage = 1;
         const q = String(query || '').trim().toLowerCase();
+        const kindFilter = state.recentKind || 'all';
         const list = (Array.isArray(items) ? items : []).filter((r) => {
+          if (kindFilter === 'render' && r.kind !== 'render') return false;
+          if (kindFilter === 'event' && r.kind !== 'event') return false;
+          if (kindFilter === 'error' && !isErrorStatus(r.status)) return false;
           if (!q) return true;
           return `${r.kind} ${r.label} ${r.plan} ${r.status} ${r.country} ${r.path}`.toLowerCase().includes(q);
         });
+        state.filteredRecent = list;
         cnt.textContent = fmtInt(list.length);
-        if (!list.length) { renderEmptyRow(tbody, 8, q ? 'No matching activity' : 'No recent activity'); return; }
+        if (clearBtn) clearBtn.hidden = !(q || kindFilter !== 'all');
+        syncBreakdownActive(q);
+
+        const pageSize = Math.max(1, Number(state.recentPageSize) || 10);
+        const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+        state.recentPage = Math.min(Math.max(1, state.recentPage || 1), totalPages);
+        const startIdx = (state.recentPage - 1) * pageSize;
+        const endIdx = Math.min(list.length, startIdx + pageSize);
+
+        if (rangeEl) {
+          rangeEl.textContent = list.length
+            ? `${fmtInt(startIdx + 1)}–${fmtInt(endIdx)} of ${fmtInt(list.length)}`
+            : '0 items';
+        }
+        renderRecentPager(list.length, state.recentPage, totalPages);
+
+        if (!list.length) {
+          renderEmptyRow(tbody, 8, (q || kindFilter !== 'all') ? 'No matching activity' : 'No recent activity');
+          return;
+        }
+        const pageItems = list.slice(startIdx, endIdx);
         const frag = document.createDocumentFragment();
-        for (const r of list) {
+        for (const r of pageItems) {
           const tr = document.createElement('tr');
           const iso = r.ts ? new Date(r.ts * 1000).toISOString().replace('T', ' ').slice(0, 19) : '—';
+          const tdKind = document.createElement('td');
+          const kindBadge = el('span', r.kind === 'render' ? 'badge b-ac' : 'badge b-mu', r.kind || '—');
+          tdKind.append(kindBadge);
+
+          const tdLabel = el('td', 'mono', r.label || '—');
+          tdLabel.title = r.label || '';
+
+          const tdStatus = document.createElement('td');
+          const stText = r.status || '—';
+          const stCls = isErrorStatus(stText) ? 'badge b-er' : (stText === 'ok' || stText === '200' || stText === 'success') ? 'badge b-ok' : 'badge b-mu';
+          tdStatus.append(el('span', stCls, stText));
+
+          const dur = Number(r.durationMs) || 0;
+          const durCls = dur >= 1500 ? 'r mono c-er' : dur >= 800 ? 'r mono c-wn' : 'r mono';
+          const tdDur = el('td', durCls, dur ? `${fmtInt(dur)} ms` : '—');
+
+          const tdPath = el('td', 'mono', r.path || '—');
+          tdPath.title = r.path || '';
+
           tr.append(
             el('td', 'mono', iso),
-            el('td', 'mono', r.kind || '—'),
-            el('td', 'mono', r.label || '—'),
+            tdKind,
+            tdLabel,
             el('td', 'mono', r.plan || '—'),
-            el('td', 'mono', r.status || '—'),
-            el('td', 'r mono', r.durationMs ? `${fmtInt(r.durationMs)} ms` : '—'),
+            tdStatus,
+            tdDur,
             el('td', 'mono', r.country || '—'),
-            el('td', 'mono', r.path || '—')
+            tdPath
           );
           frag.append(tr);
         }
@@ -645,10 +1076,31 @@
         $id('kpi-total').textContent = fmtInt(k.totalRenders);
         $id('kpi-total-sub').textContent = `today ${fmtInt(k.rendersToday)} · 7d ${fmtInt(k.rendersLast7d)}`;
 
-        $id('kpi-success').textContent = `${Number(k.successRate ?? 100).toFixed(1)}%`;
-        $id('kpi-success-sub').textContent = `${fmtInt(k.errors)} errors`;
+        const rate = Number(k.successRate ?? 100);
+        const errs = Number(k.errors) || 0;
+        const kpiSuccess = $id('kpi-success');
+        const kpiSuccessSub = $id('kpi-success-sub');
+        const tileSuccess = $id('tile-success');
+        kpiSuccess.textContent = `${rate.toFixed(1)}%`;
+        kpiSuccess.className = `tile-v ${errs === 0 ? 'c-ok' : rate >= 95 ? 'c-wn' : 'c-er'}`;
+        kpiSuccessSub.textContent = `${fmtInt(errs)} errors`;
+        kpiSuccessSub.className = errs > 0 ? 't-meta mono c-er' : 't-meta mono';
+        if (tileSuccess) {
+          if (errs > 0) {
+            tileSuccess.dataset.interactive = '';
+            tileSuccess.tabIndex = 0;
+            tileSuccess.title = 'Click to filter Recent Activity by errors';
+          } else {
+            delete tileSuccess.dataset.interactive;
+            tileSuccess.removeAttribute('tabindex');
+            tileSuccess.removeAttribute('title');
+          }
+        }
 
-        $id('kpi-latency').textContent = `${fmtInt(k.avgRenderMs)} ms`;
+        const avgMs = Number(k.avgRenderMs) || 0;
+        const kpiLatency = $id('kpi-latency');
+        kpiLatency.textContent = `${fmtInt(avgMs)} ms`;
+        kpiLatency.className = avgMs >= 1500 ? 'tile-v c-er' : avgMs >= 800 ? 'tile-v c-wn' : 'tile-v';
         $id('kpi-latency-sub').textContent = `p95 ${fmtInt(k.p95RenderMs)} ms`;
 
         $id('kpi-split').textContent = `${fmtInt(k.apiRenders)} / ${fmtInt(k.trialRenders)}`;
@@ -662,12 +1114,15 @@
         $id('kpi-active-sub').textContent = 'active days';
 
         renderChart(data.byDay);
-        renderBreakdown('tbody-plans', 'cnt-plans', data.byPlan);
+        renderBreakdown('list-plans', 'cnt-plans', data.byPlan);
         renderLatencyBuckets(data.latencyBuckets);
-        renderBreakdown('tbody-countries', 'cnt-countries', data.byCountry);
-        renderBreakdown('tbody-events', 'cnt-events', data.byEvent);
-        renderBreakdown('tbody-paths', null, data.byPath);
-        renderRecent(data.recent, $id('recent-filter').value);
+        renderBreakdown('list-countries', 'cnt-countries', data.byCountry);
+        renderBreakdown('list-events', 'cnt-events-sub', data.byEvent);
+        renderBreakdown('list-paths', 'cnt-paths-sub', data.byPath);
+        const evtTotal = (Array.isArray(data.byEvent) ? data.byEvent.length : 0) + (Array.isArray(data.byPath) ? data.byPath.length : 0);
+        const cntEvents = $id('cnt-events');
+        if (cntEvents) cntEvents.textContent = fmtInt(evtTotal);
+        renderRecent(data.recent, $id('recent-filter').value, { resetPage: true });
       };
 
       const fetchStats = async () => {
@@ -690,39 +1145,56 @@
 
       const parseHashRoute = () => {
         const raw = String(location.hash || '').replace(/^#/, '');
-        if (!raw) return { view: 'stats', chatId: '' };
+        if (!raw) return { view: 'stats', chatId: '', userId: '' };
         const [routePart, queryPart] = raw.split('?');
-        if (routePart === 'chats' || routePart === 'chatbot') {
-          return { view: 'chats', chatId: new URLSearchParams(queryPart || '').get('id') || '' };
+        const params = new URLSearchParams(queryPart || '');
+        if (routePart === 'users') {
+          return { view: 'users', chatId: '', userId: params.get('id') || '' };
         }
-        if (routePart === 'settings') return { view: 'settings', chatId: '' };
-        return { view: 'stats', chatId: '' };
+        if (routePart === 'chats' || routePart === 'chatbot') {
+          return { view: 'chats', chatId: params.get('id') || '', userId: '' };
+        }
+        if (routePart === 'settings') return { view: 'settings', chatId: '', userId: '' };
+        return { view: 'stats', chatId: '', userId: '' };
       };
 
-      const syncHash = (view, chatId) => {
-        const target = view === 'chats'
-          ? chatId ? `#chats?id=${encodeURIComponent(chatId)}` : '#chats'
-          : view === 'settings' ? '#settings' : '#stats';
+      const syncHash = (view, itemId) => {
+        const target = view === 'users'
+          ? itemId ? `#users?id=${encodeURIComponent(itemId)}` : '#users'
+          : view === 'chats'
+            ? itemId ? `#chats?id=${encodeURIComponent(itemId)}` : '#chats'
+            : view === 'settings' ? '#settings' : '#stats';
         if (location.hash !== target) history.replaceState(null, '', target);
       };
 
       const switchView = (view, options = {}) => {
-        state.view = view === 'chats' ? 'chats' : view === 'settings' ? 'settings' : 'stats';
+        state.view = view === 'users' ? 'users' : view === 'chats' ? 'chats' : view === 'settings' ? 'settings' : 'stats';
         $id('view-stats').hidden = state.view !== 'stats';
+        $id('view-users').hidden = state.view !== 'users';
         $id('view-chats').hidden = state.view !== 'chats';
         $id('view-settings').hidden = state.view !== 'settings';
-        $id('main-content').classList.toggle('content-fit', state.view === 'chats');
+        $id('main-content').classList.toggle('content-fit', state.view === 'chats' || state.view === 'users');
 
-        for (const [id, v] of [['tab-stats', 'stats'], ['tab-chats', 'chats'], ['tab-settings', 'settings']]) {
+        for (const [id, v] of [['tab-stats', 'stats'], ['tab-users', 'users'], ['tab-chats', 'chats'], ['tab-settings', 'settings']]) {
           const tab = $id(id);
           if (!tab) continue;
           const active = state.view === v;
           if (active) tab.setAttribute('aria-current', 'page');
           else tab.removeAttribute('aria-current');
         }
-        if (options.updateHash !== false) syncHash(state.view, state.selectedChatId);
+        const activeId = state.view === 'users' ? state.selectedUserId : state.selectedChatId;
+        if (options.updateHash !== false) syncHash(state.view, activeId);
         if (state.token) {
-          if (state.view === 'chats') {
+          if (state.view === 'users') {
+            const targetId = options.userId || state.selectedUserId || (state.users[0]?.sub || '');
+            if (state.users.length > 0) {
+              renderUsersList();
+              if (targetId) selectUser(targetId);
+              if (Date.now() - state.usersLoadedAt > 15000) fetchUsers({ selectId: targetId, silent: true });
+            } else {
+              fetchUsers({ selectId: targetId });
+            }
+          } else if (state.view === 'chats') {
             const targetId = options.chatId || state.selectedChatId || (state.chats[0]?.sessionId || '');
             if (state.chats.length > 0) {
               renderChatList();
@@ -761,19 +1233,23 @@
 
       const renderChatList = () => {
         const listEl = $id('chat-sessions-list');
-        const filtered = state.chatStatus === 'all' ? state.chats : state.chats.filter((c) => c.status === state.chatStatus);
+        const q = String(state.chatsSearch || '').trim().toLowerCase();
+        const filtered = state.chats.filter((c) => {
+          if (state.chatStatus !== 'all' && c.status !== state.chatStatus) return false;
+          if (!q) return true;
+          return `${c.visitorEmail || ''} ${c.sessionId || ''} ${c.lastMessage || ''} ${c.plan || ''} ${c.escalationReason || ''}`.toLowerCase().includes(q);
+        });
         $id('chat-list-count').textContent = fmtInt(filtered.length);
         if (!filtered.length) {
-          listEl.replaceChildren(el('div', 'panel-b t-meta mono', `No ${state.chatStatus === 'all' ? '' : state.chatStatus + ' '}chat sessions.`));
+          listEl.replaceChildren(el('div', 'panel-b t-meta mono', q ? 'No matching chat sessions.' : `No ${state.chatStatus === 'all' ? '' : state.chatStatus + ' '}chat sessions.`));
           return;
         }
         const frag = document.createDocumentFragment();
         for (const c of filtered) {
-          const btn = el('button', 'panel-b stack');
+          const btn = el('button', 'rpdf-user-item');
           btn.type = 'button';
-          btn.style.cssText = 'width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ln);cursor:pointer;gap:4px';
-          if (c.sessionId === state.selectedChatId) btn.style.background = 'var(--ac-bg)';
           btn.dataset.sessionId = c.sessionId;
+          btn.setAttribute('aria-current', c.sessionId === state.selectedChatId ? 'true' : 'false');
           const top = el('div', 'row');
           if (c.unreadByAdmin) top.append(el('span', 'dot er'));
           const who = el('span', 'mono ellip', c.visitorEmail || c.sessionId);
@@ -793,7 +1269,19 @@
         if (!chat) { $id('chat-detail-empty').hidden = false; $id('chat-detail-content').hidden = true; return; }
         $id('chat-detail-empty').hidden = true;
         $id('chat-detail-content').hidden = false;
-        $id('chat-detail-id').textContent = chat.sessionId;
+        $id('chat-detail-id').textContent = chat.visitorEmail || chat.sessionId;
+        const subEl = $id('chat-detail-sub');
+        if (subEl) {
+          if (chat.visitorEmail && chat.sessionId) {
+            subEl.textContent = chat.sessionId;
+            subEl.hidden = false;
+          } else {
+            subEl.textContent = '';
+            subEl.hidden = true;
+          }
+        }
+        const copyBtn = $id('btn-chat-copy-id');
+        if (copyBtn) copyBtn.dataset.copy = chat.sessionId || '';
         const stBadge = $id('chat-detail-status');
         stBadge.className = statusBadgeClass(chat.status);
         stBadge.textContent = chat.status || 'active';
@@ -809,24 +1297,35 @@
           ['Updated', fmtUtcShort(chat.updatedAt)],
         ];
         metaEl.replaceChildren(...metaItems.map(([k, v]) => {
-          const span = document.createElement('span');
-          span.append(el('strong', '', `${k}: `), document.createTextNode(String(v)));
-          return span;
+          const cell = el('div', 'rpdf-meta-cell');
+          const lbl = el('span', 't-label', k);
+          const val = el('span', 'mono ellip', String(v));
+          val.title = String(v);
+          cell.append(lbl, val);
+          return cell;
         }));
 
         const txEl = $id('chat-transcript');
         const msgs = Array.isArray(chat.messages) ? chat.messages : [];
         if (!msgs.length) {
-          txEl.replaceChildren(el('div', 't-meta mono', 'No messages in this session.'));
+          txEl.replaceChildren(el('div', 'panel-b t-meta mono', 'No messages in this session.'));
         } else {
           const frag = document.createDocumentFragment();
           for (const m of msgs) {
-            const sender = m.sender || (m.role === 'operator' ? 'operator' : m.role === 'assistant' ? 'assistant' : 'visitor');
+            const rawSender = String(m.sender || '').toLowerCase();
+            const rawRole = String(m.role || '').toLowerCase();
+            const sender = (rawSender === 'operator' || rawRole === 'operator')
+              ? 'operator'
+              : (rawSender === 'bot' || rawSender === 'assistant' || rawRole === 'assistant')
+                ? 'assistant'
+                : 'visitor';
             const box = el('div', 'rpdf-chat-msg');
             box.dataset.role = sender;
-            const head = el('div', 't-meta mono', `${sender === 'operator' ? 'Operator' : sender === 'assistant' ? 'Nova Micro AI' : 'Visitor'} · ${fmtUtcShort(m.timestamp)}`);
-            const body = el('div', '', m.content || '');
-            body.style.whiteSpace = 'pre-wrap';
+            const head = el('div', 'row');
+            const badgeCls = sender === 'operator' ? 'badge b-ac' : sender === 'assistant' ? 'badge b-in' : 'badge b-mu';
+            const senderLabel = sender === 'operator' ? 'Operator' : sender === 'assistant' ? 'Nova Micro AI' : 'Visitor';
+            head.append(el('span', badgeCls, senderLabel), el('div', 'spacer'), el('span', 't-meta mono', fmtUtcShort(m.timestamp)));
+            const body = el('div', 'rpdf-chat-msg-body', m.content || '');
             box.append(head, body);
             frag.append(box);
           }
@@ -915,9 +1414,9 @@
             const targetId = selectId || state.selectedChatId || (state.chats[0]?.sessionId || '');
             if (targetId && state.view === 'chats') selectChat(targetId);
             else if (!targetId) renderChatDetail(null);
-            setStatus('ok', 'LIVE');
+            if (!silent || state.view === 'chats') setStatus('ok', 'LIVE');
           } catch (err) {
-            setStatus('er', 'ERROR');
+            if (!silent || state.view === 'chats') setStatus('er', 'ERROR');
             $id('chats-error-msg').textContent = `Chatbot fetch failed: ${err.message || err}`;
             $id('chats-error').hidden = false;
           } finally {
@@ -927,9 +1426,533 @@
         return state.chatsInFlight;
       };
 
+      const tierBadgeClass = (t) => t === 'enterprise' || t === 'pro' ? 'badge b-ac' : t === 'starter' ? 'badge b-ok' : 'badge b-mu';
+
+      const renderUsersList = () => {
+        const listEl = $id('users-list');
+        const q = String(state.usersSearch || '').trim().toLowerCase();
+        const filtered = state.users.filter((u) => {
+          if (state.usersTierFilter !== 'all' && u.tier !== state.usersTierFilter) return false;
+          if (q && !`${u.email} ${u.sub} ${u.username}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        $id('users-list-count').textContent = fmtInt(filtered.length);
+        $id('tab-users-badge').textContent = fmtInt(state.users.length);
+        const summaryMeta = $id('users-summary-meta');
+        if (summaryMeta) summaryMeta.textContent = `${fmtInt(state.users.length)} total`;
+        $id('users-more-wrap').hidden = !state.usersNextCursor;
+        if (!filtered.length) {
+          listEl.replaceChildren(el('div', 'panel-b t-meta mono', 'No matching users.'));
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (const u of filtered) {
+          const btn = el('button', 'rpdf-user-item');
+          btn.type = 'button';
+          if (u.sub === state.selectedUserId) btn.setAttribute('aria-current', 'true');
+          btn.dataset.userId = u.sub;
+          const top = el('div', 'row');
+          const who = el('span', 'mono ellip', u.email || u.username || u.sub);
+          who.style.flex = '1 1 auto';
+          top.append(
+            who,
+            el('span', tierBadgeClass(u.tier), u.tier || 'free'),
+            el('span', u.enabled ? 'badge b-ok' : 'badge b-er', u.enabled ? 'active' : 'blocked')
+          );
+          const metaText = `${fmtInt(u.quotaUsed)} / ${fmtInt(u.quotaLimit)} renders · ${u.sub}`;
+          const meta = el('div', 't-meta mono ellip', metaText);
+          meta.title = metaText;
+          btn.append(top, meta);
+          btn.addEventListener('click', () => selectUser(u.sub));
+          frag.append(btn);
+        }
+        listEl.replaceChildren(frag);
+      };
+
+      const renderUserDetail = (detail) => {
+        state.selectedUser = detail;
+        if (!detail || !detail.user) {
+          $id('user-detail-empty').hidden = false;
+          $id('user-detail-content').hidden = true;
+          return;
+        }
+        $id('user-detail-empty').hidden = true;
+        $id('user-detail-content').hidden = false;
+        const u = detail.user;
+        const b = detail.billing || {};
+        const q = detail.quota || {};
+        const keys = Array.isArray(detail.apiKeys) ? detail.apiKeys : [];
+        const tier = b.tier || 'free';
+
+        $id('user-detail-email').textContent = u.email || u.username || u.sub;
+        const enBadge = $id('user-detail-enabled');
+        enBadge.className = u.enabled ? 'badge b-ok' : 'badge b-er';
+        enBadge.textContent = u.enabled ? 'active' : 'blocked';
+        const tierBadge = $id('user-detail-tier');
+        tierBadge.className = tierBadgeClass(tier);
+        tierBadge.textContent = tier;
+
+        const copySubBtn = $id('btn-user-copy-sub');
+        copySubBtn.dataset.copy = u.sub || '';
+        copySubBtn.disabled = !u.sub;
+
+        const used = Number(q.used) || 0;
+        const limit = Number(q.limit) || 0;
+        const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+        const activeKeys = keys.filter((k) => k.isActive).length;
+
+        $id('user-kpi-plan').textContent = tier.toUpperCase();
+        $id('user-kpi-provider').textContent = `provider: ${b.provider || 'free'}`;
+        $id('user-kpi-quota').innerHTML = `${fmtInt(used)}<small>/ ${fmtInt(limit)}</small>`;
+        $id('user-kpi-meter').className = `meter ${pct >= 90 ? 'er' : pct >= 75 ? 'wn' : 'ok'}`;
+        $id('user-kpi-meter-bar').style.setProperty('--v', `${pct}%`);
+        $id('user-kpi-period').textContent = q.period || 'current';
+        $id('user-kpi-keys').textContent = fmtInt(keys.length);
+        $id('user-kpi-keys-sub').textContent = `${fmtInt(activeKeys)} active`;
+        $id('user-kpi-cognito').textContent = u.status || '—';
+        $id('user-kpi-created').textContent = fmtUtcShort(u.createdAt);
+
+        const toggleBtn = $id('btn-user-toggle-status');
+        const accessDesc = $id('user-access-desc');
+        if (u.enabled) {
+          toggleBtn.textContent = 'Block';
+          toggleBtn.className = 'btn btn-sm btn-dng';
+          accessDesc.textContent = 'Disable Cognito sign-in, sign out active sessions, and suspend active API keys.';
+        } else {
+          toggleBtn.textContent = 'Unblock';
+          toggleBtn.className = 'btn btn-sm btn-pri';
+          accessDesc.textContent = 'Re-enable Cognito sign-in and restore suspended API keys.';
+        }
+
+        const metaEl = $id('user-detail-meta');
+        const metaItems = [
+          ['Sub', u.sub],
+          ['Username', u.username || '—'],
+          ['Provider', b.provider || 'free'],
+          ['Created', fmtUtcShort(u.createdAt)],
+          ['Quota Period', q.period || 'current'],
+        ];
+        metaEl.replaceChildren(...metaItems.map(([k, v]) => {
+          const row = document.createElement('div');
+          const dd = el('dd', 'mono ellip', String(v));
+          dd.title = String(v);
+          row.append(el('dt', '', k), dd);
+          return row;
+        }));
+
+        $id('user-plan-tier').value = tier;
+        $id('user-plan-quota').value = limit ? String(limit) : '';
+        $id('user-plan-current').textContent = `Current: ${tier} · ${fmtInt(limit)}/mo`;
+        $id('user-plan-feedback').hidden = true;
+
+        $id('user-keys-count').textContent = fmtInt(keys.length);
+        const tbody = $id('tbody-user-keys');
+        if (!keys.length) {
+          renderEmptyRow(tbody, 6, 'No API keys for this user');
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (const k of keys) {
+          const tr = document.createElement('tr');
+          const tdAct = el('td', 'r');
+          if (k.isActive) {
+            const revBtn = el('button', 'btn btn-xs btn-dng', 'Revoke');
+            revBtn.type = 'button';
+            revBtn.addEventListener('click', () => revokeUserKey(u.sub, k.keyId, revBtn));
+            tdAct.append(revBtn);
+          } else {
+            tdAct.append(el('span', 't-meta mono', k.suspendedByBlock ? 'suspended' : 'revoked'));
+          }
+          const tdSt = el('td');
+          const keyBadgeCls = k.isActive ? 'badge b-ok' : k.suspendedByBlock ? 'badge b-mu' : 'badge b-er';
+          const keyBadgeTxt = k.isActive ? 'active' : k.suspendedByBlock ? 'suspended' : 'revoked';
+          tdSt.append(el('span', keyBadgeCls, keyBadgeTxt));
+          tr.append(
+            el('td', 'mono', k.name || '—'),
+            el('td', 'mono', k.keyId || '—'),
+            tdSt,
+            el('td', 'mono', fmtUtcShort(k.createdAt)),
+            el('td', 'mono', fmtUtcShort(k.lastUsedAt)),
+            tdAct
+          );
+          frag.append(tr);
+        }
+        tbody.replaceChildren(frag);
+      };
+
+      const fetchUserDetail = async (userId, { silent = false } = {}) => {
+        if (!state.token || !userId) return;
+        $id('users-error').hidden = true;
+        if (!silent) setStatus('ac', 'LOADING');
+        try {
+          const res = await fetch(`${getApiBase()}/api/v1/private-stats/users/${encodeURIComponent(userId)}`, {
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${state.token}` },
+          });
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+          if (res.status === 404) {
+            state.selectedUserId = '';
+            if (state.view === 'users') syncHash('users', '');
+            renderUsersList();
+            renderUserDetail(null);
+            setStatus('ok', 'LIVE');
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (state.selectedUserId === userId) renderUserDetail(data);
+          setStatus('ok', 'LIVE');
+        } catch (err) {
+          setStatus('er', 'ERROR');
+          $id('users-error-msg').textContent = `User detail fetch failed: ${err.message || err}`;
+          $id('users-error').hidden = false;
+        }
+      };
+
+      const selectUser = (userId) => {
+        state.selectedUserId = userId || '';
+        if (state.view === 'users') syncHash('users', state.selectedUserId);
+        renderUsersList();
+        if (!state.selectedUserId) { renderUserDetail(null); return; }
+        fetchUserDetail(state.selectedUserId);
+      };
+
+      const fetchUsers = async ({ selectId, append = false, silent = false } = {}) => {
+        if (!state.token) return;
+        if (state.usersInFlight) return state.usersInFlight;
+        if (!silent && !state.users.length) setStatus('ac', 'LOADING');
+        $id('users-error').hidden = true;
+        state.usersInFlight = (async () => {
+          try {
+            const params = new URLSearchParams({ limit: '50' });
+            if (state.usersSearch.trim()) params.set('q', state.usersSearch.trim());
+            if (append && state.usersNextCursor) params.set('cursor', state.usersNextCursor);
+            const res = await fetch(`${getApiBase()}/api/v1/private-stats/users?${params.toString()}`, {
+              cache: 'no-store',
+              headers: { Authorization: `Bearer ${state.token}` },
+            });
+            if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const incoming = Array.isArray(data.users) ? data.users : [];
+            state.users = append ? [...state.users, ...incoming] : incoming;
+            state.usersNextCursor = data.nextCursor || null;
+            state.usersLoadedAt = Date.now();
+            renderUsersList();
+            const targetId = state.users.length ? (selectId || state.selectedUserId || state.users[0].sub || '') : '';
+            if (!append && !state.users.length) {
+              state.selectedUserId = '';
+              if (state.view === 'users') syncHash('users', '');
+              renderUserDetail(null);
+            } else if (targetId && state.view === 'users' && !append) {
+              selectUser(targetId);
+            } else if (!targetId) {
+              renderUserDetail(null);
+            }
+            if (!silent || state.view === 'users') setStatus('ok', 'LIVE');
+          } catch (err) {
+            if (!silent || state.view === 'users') setStatus('er', 'ERROR');
+            $id('users-error-msg').textContent = `Users fetch failed: ${err.message || err}`;
+            $id('users-error').hidden = false;
+          } finally {
+            state.usersInFlight = null;
+          }
+        })();
+        return state.usersInFlight;
+      };
+
+      const openConfirmDialog = ({
+        kicker = 'Confirm action',
+        title = 'Are you sure?',
+        message = '',
+        confirmText = 'Confirm',
+        danger = false,
+        requireText = '',
+      } = {}) => new Promise((resolve) => {
+        const dlg = $id('statsConfirmDialog');
+        const form = $id('statsConfirmForm');
+        const inpWrap = $id('statsConfirmInputWrap');
+        const inp = $id('statsConfirmInput');
+        const inpLabel = $id('statsConfirmInputLabel');
+        const errEl = $id('statsConfirmError');
+        const submitBtn = $id('statsConfirmSubmit');
+        const cancelBtn = $id('statsConfirmCancel');
+
+        $id('statsConfirmKicker').textContent = kicker;
+        $id('statsConfirmTitle').textContent = title;
+        $id('statsConfirmMessage').textContent = message;
+        submitBtn.textContent = confirmText;
+        submitBtn.className = danger ? 'btn btn-dng btn-solid' : 'btn btn-pri';
+        errEl.hidden = true;
+        errEl.textContent = '';
+
+        const expected = String(requireText || '');
+        if (expected) {
+          inpWrap.hidden = false;
+          inpLabel.textContent = `Type ${expected} to confirm`;
+          inp.value = '';
+          inp.placeholder = expected;
+          submitBtn.disabled = true;
+        } else {
+          inpWrap.hidden = true;
+          inp.value = '';
+          submitBtn.disabled = false;
+        }
+
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          form.removeEventListener('submit', onSubmit);
+          inp.removeEventListener('input', onInput);
+          cancelBtn.removeEventListener('click', onCancel);
+          dlg.removeEventListener('close', onClose);
+          if (dlg.open) dlg.close();
+          resolve(ok);
+        };
+
+        const onInput = () => {
+          if (!expected) return;
+          const matches = inp.value.trim() === expected;
+          submitBtn.disabled = !matches;
+          if (matches) errEl.hidden = true;
+        };
+
+        const onSubmit = (e) => {
+          e.preventDefault();
+          if (expected && inp.value.trim() !== expected) {
+            errEl.textContent = `Please type ${expected} to confirm.`;
+            errEl.hidden = false;
+            inp.focus();
+            return;
+          }
+          finish(true);
+        };
+
+        const onCancel = () => finish(false);
+        const onClose = () => finish(false);
+
+        form.addEventListener('submit', onSubmit);
+        inp.addEventListener('input', onInput);
+        cancelBtn.addEventListener('click', onCancel);
+        dlg.addEventListener('close', onClose);
+
+        dlg.showModal();
+        if (expected) inp.focus();
+        else submitBtn.focus();
+      });
+
+      const MIN_BUSY_MS = 350;
+      const setBtnBusy = (btn, busy, busyLabel) => {
+        if (!btn) return;
+        const seq = (btn._busySeq || 0) + 1;
+        btn._busySeq = seq;
+        if (busy) {
+          btn._busyStart = Date.now();
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+          btn.disabled = true;
+          btn.setAttribute('aria-busy', 'true');
+          btn.setAttribute('data-no-loading', '');
+          btn.classList.add('is-processing');
+          if (busyLabel) btn.textContent = busyLabel;
+        } else {
+          const remaining = Math.max(0, MIN_BUSY_MS - (Date.now() - (btn._busyStart || 0)));
+          const clear = () => {
+            if (btn._busySeq !== seq) return;
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            btn.removeAttribute('data-no-loading');
+            btn.classList.remove('is-processing');
+            if (btn.dataset.origLabel) {
+              btn.textContent = btn.dataset.origLabel;
+              delete btn.dataset.origLabel;
+            }
+          };
+          if (remaining > 0) window.setTimeout(clear, remaining);
+          else clear();
+        }
+      };
+
+      const revokeUserKey = async (userId, keyId, btn) => {
+        if (!state.token || !userId || !keyId) return;
+        const confirmed = await openConfirmDialog({
+          kicker: 'API key',
+          title: 'Revoke API key',
+          message: `Revoke API key ${keyId}? Any integrations using this key will immediately stop working.`,
+          confirmText: 'Revoke key',
+          danger: true,
+        });
+        if (!confirmed) return;
+        $id('users-error').hidden = true;
+        setBtnBusy(btn, true, 'Revoking…');
+        try {
+          const res = await fetch(
+            `${getApiBase()}/api/v1/private-stats/users/${encodeURIComponent(userId)}/api-keys/${encodeURIComponent(keyId)}`,
+            { method: 'DELETE', headers: { Authorization: `Bearer ${state.token}` } }
+          );
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          fetchUserDetail(userId, { silent: true });
+        } catch (err) {
+          setBtnBusy(btn, false);
+          $id('users-error-msg').textContent = `Key revoke failed: ${err.message || err}`;
+          $id('users-error').hidden = false;
+        }
+      };
+
       $id('tab-stats').addEventListener('click', (e) => { e.preventDefault(); switchView('stats'); });
+      $id('tab-users').addEventListener('click', (e) => { e.preventDefault(); switchView('users'); });
       $id('tab-chats').addEventListener('click', (e) => { e.preventDefault(); switchView('chats'); });
       $id('tab-settings').addEventListener('click', (e) => { e.preventDefault(); switchView('settings'); });
+
+      let usersSearchTimer = null;
+      $id('users-search').addEventListener('input', (e) => {
+        state.usersSearch = e.target.value;
+        renderUsersList();
+        clearTimeout(usersSearchTimer);
+        usersSearchTimer = setTimeout(() => fetchUsers(), 300);
+      });
+      document.querySelectorAll('[data-user-tier]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.usersTierFilter = btn.dataset.userTier || 'all';
+          renderUsersList();
+        });
+      });
+      $id('btn-users-refresh').addEventListener('click', () => fetchUsers());
+      $id('btn-users-retry').addEventListener('click', () => fetchUsers());
+      $id('btn-users-more').addEventListener('click', () => fetchUsers({ append: true }));
+
+      $id('btn-user-toggle-status').addEventListener('click', async () => {
+        if (!state.token || !state.selectedUser?.user) return;
+        const u = state.selectedUser.user;
+        const nextEnabled = !u.enabled;
+        const actionLabel = nextEnabled
+          ? `Unblock ${u.email || u.sub}? This re-enables Cognito sign-in and restores suspended API keys.`
+          : `Block ${u.email || u.sub}? This disables Cognito sign-in, signs out active sessions, and suspends active API keys.`;
+        const confirmed = await openConfirmDialog({
+          kicker: 'User access',
+          title: nextEnabled ? 'Unblock user' : 'Block user',
+          message: actionLabel,
+          confirmText: nextEnabled ? 'Unblock' : 'Block',
+          danger: !nextEnabled,
+        });
+        if (!confirmed) return;
+        const toggleBtn = $id('btn-user-toggle-status');
+        setBtnBusy(toggleBtn, true, nextEnabled ? 'Unblocking…' : 'Blocking…');
+        $id('users-error').hidden = true;
+        try {
+          const res = await fetch(
+            `${getApiBase()}/api/v1/private-stats/users/${encodeURIComponent(u.sub)}/status`,
+            {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
+              body: JSON.stringify({ enabled: nextEnabled }),
+            }
+          );
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const summary = state.users.find((x) => x.sub === u.sub);
+          if (summary) summary.enabled = nextEnabled;
+          renderUsersList();
+          fetchUserDetail(u.sub, { silent: true });
+        } catch (err) {
+          $id('users-error-msg').textContent = `Status update failed: ${err.message || err}`;
+          $id('users-error').hidden = false;
+        } finally {
+          setBtnBusy(toggleBtn, false);
+        }
+      });
+
+      $id('btn-user-delete').addEventListener('click', async () => {
+        if (!state.token || !state.selectedUser?.user) return;
+        const u = state.selectedUser.user;
+        const confirmed = await openConfirmDialog({
+          kicker: 'Permanent deletion',
+          title: 'Delete user account',
+          message: `Permanently delete ${u.email || u.sub} (Cognito user, API keys, billing, quota, templates)? Any active Paddle subscription will be canceled immediately and the Paddle customer archived. This cannot be undone.`,
+          confirmText: 'Delete user',
+          danger: true,
+          requireText: 'DELETE',
+        });
+        if (!confirmed) return;
+        const delBtn = $id('btn-user-delete');
+        setBtnBusy(delBtn, true, 'Deleting…');
+        $id('users-error').hidden = true;
+        try {
+          const res = await fetch(
+            `${getApiBase()}/api/v1/private-stats/users/${encodeURIComponent(u.sub)}`,
+            {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${state.token}` },
+            }
+          );
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          state.users = state.users.filter((x) => x.sub !== u.sub);
+          state.selectedUser = null;
+          state.selectedUserId = '';
+          renderUsersList();
+          const nextSub = state.users[0]?.sub || '';
+          if (nextSub) selectUser(nextSub);
+          else renderUserDetail(null);
+        } catch (err) {
+          $id('users-error-msg').textContent = `User deletion failed: ${err.message || err}`;
+          $id('users-error').hidden = false;
+        } finally {
+          setBtnBusy(delBtn, false);
+        }
+      });
+
+      $id('user-plan-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.token || !state.selectedUser?.user) return;
+        const u = state.selectedUser.user;
+        const tier = $id('user-plan-tier').value;
+        const rawQuota = $id('user-plan-quota').value.trim();
+        const payload = { tier };
+        if (rawQuota) payload.quotaLimit = Number.parseInt(rawQuota, 10);
+        const saveBtn = $id('btn-user-plan-save');
+        const fb = $id('user-plan-feedback');
+        setBtnBusy(saveBtn, true, 'Saving…');
+        fb.hidden = true;
+        $id('users-error').hidden = true;
+        try {
+          const res = await fetch(
+            `${getApiBase()}/api/v1/private-stats/users/${encodeURIComponent(u.sub)}/plan`,
+            {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
+              body: JSON.stringify(payload),
+            }
+          );
+          if (res.status === 401) { clearSession('Session expired. Please sign in again.'); return; }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const summary = state.users.find((x) => x.sub === u.sub);
+          if (summary) {
+            summary.tier = data.tier;
+            summary.plan = data.plan;
+            summary.quotaLimit = data.quotaLimit;
+          }
+          renderUsersList();
+          fb.className = 't-meta mono c-ok';
+          fb.textContent = `Saved: ${data.plan} (limit ${fmtInt(data.quotaLimit)})`;
+          fb.hidden = false;
+          fetchUserDetail(u.sub, { silent: true });
+        } catch (err) {
+          fb.className = 't-meta mono c-er';
+          fb.textContent = `Save failed: ${err.message || err}`;
+          fb.hidden = false;
+        } finally {
+          setBtnBusy(saveBtn, false);
+        }
+      });
+
+      $id('chats-search')?.addEventListener('input', (e) => {
+        state.chatsSearch = e.target.value;
+        renderChatList();
+      });
 
       document.querySelectorAll('[data-chat-status]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -977,8 +2000,7 @@
         const sendBtn = $id('btn-chat-send');
         const message = inp.value.trim();
         if (!message) return;
-        sendBtn.disabled = true;
-        sendBtn.textContent = 'Sending…';
+        setBtnBusy(sendBtn, true, 'Sending…');
         $id('chats-error').hidden = true;
         try {
           const res = await fetch(
@@ -1015,8 +2037,7 @@
           $id('chats-error-msg').textContent = `Reply failed: ${err.message || err}`;
           $id('chats-error').hidden = false;
         } finally {
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'Send Reply';
+          setBtnBusy(sendBtn, false);
         }
       };
 
@@ -1028,7 +2049,7 @@
       window.addEventListener('hashchange', () => {
         if (!state.token) return;
         const route = parseHashRoute();
-        switchView(route.view, { chatId: route.chatId, updateHash: false });
+        switchView(route.view, { chatId: route.chatId, userId: route.userId, updateHash: false });
       });
 
       document.querySelectorAll('[data-days]').forEach((btn) => {
@@ -1049,17 +2070,88 @@
       });
 
       $id('recent-filter').addEventListener('input', (e) => {
-        if (state.data) renderRecent(state.data.recent, e.target.value);
+        if (state.data) renderRecent(state.data.recent, e.target.value, { resetPage: true });
+      });
+
+      $id('recent-page-size')?.addEventListener('change', (e) => {
+        state.recentPageSize = Number(e.target.value) || 10;
+        if (state.data) renderRecent(state.data.recent, $id('recent-filter').value, { resetPage: true });
+      });
+
+      const setRecentKind = (kind) => {
+        state.recentKind = kind || 'all';
+        document.querySelectorAll('#recent-kind-seg [data-recent-kind]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.recentKind === state.recentKind));
+        });
+        if (state.data) renderRecent(state.data.recent, $id('recent-filter').value, { resetPage: true });
+      };
+
+      document.querySelectorAll('#recent-kind-seg [data-recent-kind]').forEach((btn) => {
+        btn.addEventListener('click', () => setRecentKind(btn.dataset.recentKind));
+      });
+
+      const jumpToErrors = () => {
+        if (!state.data?.kpis?.errors) return;
+        $id('recent-filter').value = '';
+        setRecentKind('error');
+        $id('lbl-recent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      $id('tile-success')?.addEventListener('click', jumpToErrors);
+      $id('tile-success')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToErrors(); }
+      });
+
+      $id('btn-recent-clear')?.addEventListener('click', () => {
+        $id('recent-filter').value = '';
+        setRecentKind('all');
+      });
+
+      $id('btn-recent-export')?.addEventListener('click', () => {
+        const rows = state.filteredRecent || [];
+        const headers = ['utc_time', 'kind', 'label', 'plan', 'status', 'duration_ms', 'country', 'path'];
+        const mapped = rows.map((r) => [
+          r.ts ? new Date(r.ts * 1000).toISOString() : '',
+          r.kind || '',
+          r.label || '',
+          r.plan || '',
+          r.status || '',
+          r.durationMs || '',
+          r.country || '',
+          r.path || '',
+        ]);
+        let csv = '';
+        if (typeof window.DS?.toCSV === 'function') {
+          csv = window.DS.toCSV([headers, ...mapped]);
+        } else {
+          const esc = (v) => {
+            const s = String(v ?? '');
+            return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+          };
+          csv = [headers, ...mapped].map((row) => row.map(esc).join(',')).join('\r\n');
+        }
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `renderpdf-activity-${state.days}d.csv`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       $id('btn-logout').addEventListener('click', (e) => { e.preventDefault(); clearSession(''); });
+
+      const preloadSidebarData = (activeView) => {
+        if (activeView !== 'users') fetchUsers({ silent: true });
+        if (activeView !== 'chats') fetchChats({ silent: true });
+      };
 
       $id('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = $id('btn-signin'), ge = $id('gate-err');
         ge.hidden = true;
-        btn.disabled = true;
-        btn.textContent = 'Signing in…';
+        setBtnBusy(btn, true, 'Signing in…');
         try {
           const res = await fetch(`${getApiBase()}/api/v1/private-stats/login`, {
             method: 'POST',
@@ -1073,14 +2165,13 @@
           try { sessionStorage.setItem(TOKEN_KEY, state.token); } catch (err) {}
           showApp();
           const route = parseHashRoute();
-          switchView(route.view, { chatId: route.chatId, updateHash: false });
-          if (route.view !== 'chats') { fetchStats(); fetchChats(); }
+          switchView(route.view, { chatId: route.chatId, userId: route.userId, updateHash: false });
+          preloadSidebarData(route.view);
         } catch (err) {
           ge.textContent = err.message || 'Authentication failed';
           ge.hidden = false;
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'Sign In';
+          setBtnBusy(btn, false);
         }
       });
 
@@ -1088,8 +2179,8 @@
       if (state.token) {
         showApp();
         const route = parseHashRoute();
-        switchView(route.view, { chatId: route.chatId, updateHash: false });
-        if (route.view !== 'chats') { fetchStats(); fetchChats(); }
+        switchView(route.view, { chatId: route.chatId, userId: route.userId, updateHash: false });
+        preloadSidebarData(route.view);
       } else {
         showGate('');
       }
