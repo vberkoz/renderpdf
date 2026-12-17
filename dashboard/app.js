@@ -141,12 +141,14 @@ function setButtonPending(button, pending, pendingLabel) {
     button.textContent = pendingLabel || 'Working...';
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    button.classList.add('is-processing');
+    if (typeof button.setAttribute === 'function') button.setAttribute('data-no-loading', '');
+    if (button.classList && typeof button.classList.add === 'function') button.classList.add('is-processing');
   } else {
     button.textContent = button.dataset.originalText || button.textContent;
     button.disabled = false;
     button.removeAttribute('aria-busy');
-    button.classList.remove('is-processing');
+    if (typeof button.removeAttribute === 'function') button.removeAttribute('data-no-loading');
+    if (button.classList && typeof button.classList.remove === 'function') button.classList.remove('is-processing');
   }
 }
 
@@ -262,6 +264,10 @@ async function refreshDashboard(preserveNotice = false) {
   if (existingRetry) {
     existingRetry.disabled = true;
     existingRetry.setAttribute('aria-busy', 'true');
+    if (typeof existingRetry.setAttribute === 'function') existingRetry.setAttribute('data-no-loading', '');
+    if (existingRetry.classList && typeof existingRetry.classList.add === 'function') {
+      existingRetry.classList.add('is-processing');
+    }
   }
   refreshDashboardPromise = (async () => {
     try {
@@ -286,7 +292,13 @@ async function refreshDashboard(preserveNotice = false) {
         if (typeof retryBtn.addEventListener === 'function') {
           retryBtn.addEventListener('click', async () => {
             retryBtn.disabled = true;
-            if (typeof retryBtn.setAttribute === 'function') retryBtn.setAttribute('aria-busy', 'true');
+            if (typeof retryBtn.setAttribute === 'function') {
+              retryBtn.setAttribute('aria-busy', 'true');
+              retryBtn.setAttribute('data-no-loading', '');
+            }
+            if (retryBtn.classList && typeof retryBtn.classList.add === 'function') {
+              retryBtn.classList.add('is-processing');
+            }
             await refreshDashboard();
           });
         }
@@ -696,7 +708,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
       btn.addEventListener('click', (event) => {
         event.preventDefault();
         clearSession();
-        window.location.href = '/app/login';
+        const h = (window.location.hostname || '').toLowerCase();
+        if (h === 'renderpdf.vberkoz.com') {
+          window.location.href = 'https://renderpdf-auth-653268860643.auth.us-east-1.amazoncognito.com/logout?client_id=78pkhoj4ml959gb80coslgm42t&logout_uri=https%3A%2F%2Frenderpdf.vberkoz.com%2Fapp%2F';
+        } else {
+          window.location.href = '/app/login';
+        }
       });
     }
   });

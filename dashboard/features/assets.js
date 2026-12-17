@@ -1,6 +1,25 @@
 (function (global) {
   'use strict';
 
+  function isFileExpired(file, nowMs = Date.now()) {
+    if (!file) return true;
+    if (file.retentionExpiresAt) {
+      const expiresMs = Date.parse(file.retentionExpiresAt);
+      if (Number.isFinite(expiresMs)) return nowMs >= expiresMs;
+    }
+    if (!file.createdAt) return false;
+    const createdMs = Date.parse(file.createdAt);
+    if (!Number.isFinite(createdMs)) return false;
+    const dayMs = 24 * 60 * 60 * 1000;
+    const retentionMs =
+      file.kind === 'uploaded_package'
+        ? dayMs
+        : file.kind === 'batch_zip'
+          ? 7 * dayMs
+          : 30 * dayMs;
+    return nowMs >= createdMs + retentionMs;
+  }
+
   function callApiRequest(path, options) {
     if (typeof global.dashboardTemplateRequest === 'function') {
       return global.dashboardTemplateRequest(path, options);
@@ -415,7 +434,14 @@
 
     if (fileSettled.status === 'fulfilled') {
       const fileResult = fileSettled.value || {};
-      const files = fileResult.files || [];
+      const nowMs = Date.now();
+      const files = [...(fileResult.files || [])]
+        .filter((file) => !isFileExpired(file, nowMs))
+        .sort((a, b) => {
+          const ta = a && a.createdAt ? Date.parse(a.createdAt) || 0 : 0;
+          const tb = b && b.createdAt ? Date.parse(b.createdAt) || 0 : 0;
+          return tb - ta;
+        });
       if (!files.length) {
         renderManagerEmpty(
           filesManager,
@@ -501,10 +527,18 @@
         download.setAttribute('aria-label', `Download file ${displayName}`);
         remove.setAttribute('aria-label', `Delete file ${displayName}`);
         download.onclick = async () => {
-          const result = await callApiRequest(
-            `/dashboard/files/${encodeURIComponent(file.id)}/download`
-          );
-          window.open(result.url, '_blank', 'noopener');
+          try {
+            const result = await callApiRequest(
+              `/dashboard/files/${encodeURIComponent(file.id)}/download`
+            );
+            window.open(result.url, '_blank', 'noopener');
+          } catch (error) {
+            callSetNotice(
+              document.getElementById('filesStatus'),
+              `Could not download this file. ${error.message}`,
+              'error'
+            );
+          }
         };
         remove.onclick = async () => {
           const name = displayName;

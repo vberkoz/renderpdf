@@ -574,12 +574,26 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
               : false;
           if (!confirmed) return;
           revoke.disabled = true;
+          if (typeof revoke.setAttribute === 'function') {
+            revoke.setAttribute('aria-busy', 'true');
+            revoke.setAttribute('data-no-loading', '');
+          }
+          if (revoke.classList && typeof revoke.classList.add === 'function') {
+            revoke.classList.add('is-processing');
+          }
           try {
             await deleteKey(key.keyId);
             notify('API key revoked.', 'success');
             await loadKeys();
           } catch (error) {
             revoke.disabled = false;
+            if (typeof revoke.removeAttribute === 'function') {
+              revoke.removeAttribute('aria-busy');
+              revoke.removeAttribute('data-no-loading');
+            }
+            if (revoke.classList && typeof revoke.classList.remove === 'function') {
+              revoke.classList.remove('is-processing');
+            }
             notify(`Could not revoke the API key. ${error.message}`, 'error');
           }
         });
@@ -597,7 +611,16 @@ Use options.zeroRetention: true for inline PDFs with zero storage writes, and re
       loadMoreBtn.addEventListener('click', async () => {
         loadMoreBtn.disabled = true;
         loadMoreBtn.setAttribute('aria-busy', 'true');
-        await loadKeys({ cursor: keysNextCursor, append: true });
+        loadMoreBtn.setAttribute('data-no-loading', '');
+        loadMoreBtn.classList.add('is-processing');
+        try {
+          await loadKeys({ cursor: keysNextCursor, append: true });
+        } finally {
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.removeAttribute('aria-busy');
+          loadMoreBtn.removeAttribute('data-no-loading');
+          loadMoreBtn.classList.remove('is-processing');
+        }
       });
       loadMoreWrap.appendChild(loadMoreBtn);
       container.appendChild(loadMoreWrap);

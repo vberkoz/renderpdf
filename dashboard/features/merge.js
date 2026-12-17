@@ -55,11 +55,30 @@
         const reqFn = global.managedRequest || global.apiRequest;
         if (!reqFn) return;
         const data = await reqFn('/dashboard/files');
-        const files = (data.files || []).filter(
-          (f) =>
-            f.kind === 'rendered_pdf' ||
-            (f.displayName && f.displayName.toLowerCase().endsWith('.pdf'))
-        );
+        const nowMs = Date.now();
+        const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+        const files = (data.files || [])
+          .filter((f) => {
+            if (!f) return false;
+            const isPdf =
+              f.kind === 'rendered_pdf' ||
+              (f.displayName && f.displayName.toLowerCase().endsWith('.pdf'));
+            if (!isPdf) return false;
+            if (f.retentionExpiresAt) {
+              const exp = Date.parse(f.retentionExpiresAt);
+              if (Number.isFinite(exp)) return nowMs < exp;
+            }
+            if (f.createdAt) {
+              const created = Date.parse(f.createdAt);
+              if (Number.isFinite(created)) return nowMs < created + thirtyDaysMs;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const ta = a && a.createdAt ? Date.parse(a.createdAt) || 0 : 0;
+            const tb = b && b.createdAt ? Date.parse(b.createdAt) || 0 : 0;
+            return tb - ta;
+          });
         if (!files.length) {
           renderMergeEmpty(
             'No rendered PDFs yet',
