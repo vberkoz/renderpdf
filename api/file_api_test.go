@@ -112,7 +112,7 @@ func (m *memoryFileStore) Delete(_ context.Context, owner, id string) error {
 }
 
 func TestHandleFileRequestGetByIDAndNotFound(t *testing.T) {
-	created := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
+	created := fileNow().Add(-24 * time.Hour)
 	store := &memoryFileStore{
 		files: map[string]storedFile{
 			"owner-1/file_abc": {
@@ -152,5 +152,116 @@ func TestHandleFileRequestGetByIDAndNotFound(t *testing.T) {
 	missingResp := handleFileRequest(context.Background(), missingReq, map[string]string{"Content-Type": "application/json"}, store)
 	if missingResp.StatusCode != http.StatusNotFound {
 		t.Fatalf("GET missing file status = %d, want 404; body=%s", missingResp.StatusCode, missingResp.Body)
+	}
+}
+
+func TestHandleFileRequestListSortsByCreatedAtDesc(t *testing.T) {
+	now := fileNow()
+	t1 := now.Add(-10 * 24 * time.Hour)
+	t2 := now.Add(-2 * 24 * time.Hour)
+	t3 := now.Add(-1 * time.Hour)
+	store := &memoryFileStore{
+		files: map[string]storedFile{
+			"owner-1/file_old": {ID: "file_old", Kind: "rendered_pdf", OwnerID: "owner-1", CreatedAt: t1},
+			"owner-1/file_mid": {ID: "file_mid", Kind: "rendered_pdf", OwnerID: "owner-1", CreatedAt: t2},
+			"owner-1/file_new": {ID: "file_new", Kind: "rendered_pdf", OwnerID: "owner-1", CreatedAt: t3},
+		},
+	}
+
+	req := events.APIGatewayProxyRequest{
+		HTTPMethod: http.MethodGet,
+		Path:       "/api/v1/files",
+		RequestContext: events.APIGatewayProxyRequestContext{
+			Authorizer: map[string]interface{}{"userId": "owner-1"},
+		},
+	}
+	resp := handleFileRequest(context.Background(), req, map[string]string{"Content-Type": "application/json"}, store)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /files status = %d, want 200; body=%s", resp.StatusCode, resp.Body)
+	}
+	var payload struct {
+		Files []storedFile `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(resp.Body), &payload); err != nil {
+		t.Fatalf("decode files response: %v", err)
+	}
+	if len(payload.Files) != 3 {
+		t.Fatalf("len(files) = %d, want 3", len(payload.Files))
+	}
+	wantOrder := []string{"file_new", "file_mid", "file_old"}
+	for i, wantID := range wantOrder {
+		if payload.Files[i].ID != wantID {
+			t.Fatalf("files[%d].ID = %q, want %q (full order=%v)", i, payload.Files[i].ID, wantID, payload.Files)
+		}
+	}
+}
+
+func TestHandleFileRequestFiltersExpiredFilesFromListAndDownload(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	origNow := fileNow
+	fileNow = func() time.Time { return now }
+	defer func() { fileNow = origNow }()
+
+	past := now.Add(-time.Hour)
+	future := now.Add(24 * time.Hour)
+	store := &memoryFileStore{
+		files: map[string]storedFile{
+			"owner-1/file_active": {
+				ID:                 "file_active",
+				Kind:               "rendered_pdf",
+				OwnerID:            "owner-1",
+				RetentionExpiresAt: &future,
+				CreatedAt:          now.Add(-2 * time.Hour),
+			},
+			"owner-1/file_expired_ttl": {
+				ID:                 "file_expired_ttl",
+				Kind:               "rendered_pdf",
+				OwnerID:            "owner-1",
+				RetentionExpiresAt: &past,
+				CreatedAt:          now.Add(-48 * time.Hour),
+			},
+			"owner-1/file_expired_legacy": {
+				ID:        "file_expired_legacy",
+				Kind:      "rendered_pdf",
+				OwnerID:   "owner-1",
+				CreatedAt: now.Add(-31 * 24 * time.Hour),
+			},
+		},
+	}
+
+	headers := map[string]string{"Content-Type": "application/json"}
+	listReq := events.APIGatewayProxyRequest{
+		HTTPMethod: http.MethodGet,
+		Path:       "/api/v1/files",
+		RequestContext: events.APIGatewayProxyRequestContext{
+			Authorizer: map[string]interface{}{"userId": "owner-1"},
+		},
+	}
+	listResp := handleFileRequest(context.Background(), listReq, headers, store)
+	if listResp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /files status = %d, want 200; body=%s", listResp.StatusCode, listResp.Body)
+	}
+	var payload struct {
+		Files []storedFile `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(listResp.Body), &payload); err != nil {
+		t.Fatalf("decode files response: %v", err)
+	}
+	if len(payload.Files) != 1 || payload.Files[0].ID != "file_active" {
+		t.Fatalf("expected only file_active, got %+v", payload.Files)
+	}
+
+	for _, path := range []string{
+		"/api/v1/files/file_expired_ttl",
+		"/api/v1/files/file_expired_ttl/download",
+		"/api/v1/files/file_expired_legacy",
+		"/api/v1/files/file_expired_legacy/download",
+	} {
+		req := listReq
+		req.Path = path
+		resp := handleFileRequest(context.Background(), req, headers, store)
+		if resp.StatusCode != http.StatusNotFound {
+			t.Fatalf("GET %s status = %d, want 404; body=%s", path, resp.StatusCode, resp.Body)
+		}
 	}
 }

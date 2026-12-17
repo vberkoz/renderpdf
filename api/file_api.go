@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -145,6 +146,25 @@ func fileFromItem(i map[string]*dynamodb.AttributeValue) (storedFile, error) {
 	return v, nil
 }
 
+var fileNow = func() time.Time { return time.Now().UTC() }
+
+func isStoredFileExpired(file storedFile, now time.Time) bool {
+	if file.RetentionExpiresAt != nil {
+		return !now.Before(*file.RetentionExpiresAt)
+	}
+	if file.CreatedAt.IsZero() {
+		return false
+	}
+	retention := 30 * 24 * time.Hour
+	switch file.Kind {
+	case "uploaded_package":
+		retention = 24 * time.Hour
+	case "batch_zip":
+		retention = 7 * 24 * time.Hour
+	}
+	return !now.Before(file.CreatedAt.Add(retention))
+}
+
 var fileStoreFactory = func() fileStore {
 	return newDynamoFileStore(os.Getenv("DOCUMENT_STORE_TABLE_NAME"), dynamodb.New(sess))
 }
@@ -154,8 +174,12 @@ func ensurePrivateFileStorage(ctx context.Context, owner string, additional int6
 	if err != nil {
 		return err
 	}
+	now := fileNow()
 	var used int64
 	for _, file := range files {
+		if isStoredFileExpired(file, now) {
+			continue
+		}
 		used += file.SizeBytes
 	}
 	if used+additional > maxPrivateFileStorageBytes {
@@ -202,7 +226,20 @@ func handleFileRequest(ctx context.Context, r events.APIGatewayProxyRequest, h m
 		if err != nil {
 			return fileError(err, h)
 		}
-		return sourceJSON(http.StatusOK, map[string]any{"files": values}, h)
+		now := fileNow()
+		active := make([]storedFile, 0, len(values))
+		for _, v := range values {
+			if !isStoredFileExpired(v, now) {
+				active = append(active, v)
+			}
+		}
+		sort.Slice(active, func(i, j int) bool {
+			if !active[i].CreatedAt.Equal(active[j].CreatedAt) {
+				return active[i].CreatedAt.After(active[j].CreatedAt)
+			}
+			return active[i].ID > active[j].ID
+		})
+		return sourceJSON(http.StatusOK, map[string]any{"files": active}, h)
 	}
 	if len(parts) < 1 || len(parts) > 2 {
 		return errorResponse(http.StatusNotFound, "Not found", h)
@@ -212,9 +249,15 @@ func handleFileRequest(ctx context.Context, r events.APIGatewayProxyRequest, h m
 		return fileError(err, h)
 	}
 	if r.HTTPMethod == http.MethodGet && len(parts) == 1 {
+		if isStoredFileExpired(value, fileNow()) {
+			return fileError(errFileNotFound, h)
+		}
 		return sourceJSON(http.StatusOK, value, h)
 	}
 	if r.HTTPMethod == http.MethodGet && len(parts) == 2 && parts[1] == "download" {
+		if isStoredFileExpired(value, fileNow()) {
+			return fileError(errFileNotFound, h)
+		}
 		url, err := presignPrivateDownload(value.Bucket, value.ObjectKey)
 		if err != nil {
 			return errorResponse(503, "File download is temporarily unavailable", h)

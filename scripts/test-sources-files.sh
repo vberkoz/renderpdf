@@ -87,11 +87,17 @@ fi
 
 code="$(api_request GET /sources "${RENDERPDF_API_KEY}")"
 expect_status 200 "${code}" "list saved sources"
-jq -e --arg id "${source_id}" '.sources | any(.id == $id)' < "${response_file}" >/dev/null
+if ! jq -e --arg id "${source_id}" '.sources | any(.id == $id)' < "${response_file}" >/dev/null; then
+  echo "FAIL: created source ${source_id} not found in GET /sources" >&2
+  exit 1
+fi
 
 code="$(api_request GET "/sources/${source_id}" "${RENDERPDF_API_KEY}")"
 expect_status 200 "${code}" "read source metadata"
-jq -e --arg id "${source_id}" '.id == $id and (has("definition") | not)' < "${response_file}" >/dev/null
+if ! jq -e --arg id "${source_id}" '.id == $id and (has("definition") | not)' < "${response_file}" >/dev/null; then
+  echo "FAIL: GET /sources/${source_id} returned unexpected metadata shape" >&2
+  exit 1
+fi
 
 code="$(api_request GET "/sources/${source_id}" "${RENDERPDF_SECONDARY_API_KEY}")"
 expect_status 404 "${code}" "deny cross-account source access"
@@ -109,7 +115,8 @@ if [ -z "${request_id}" ] || [ -z "${pdf_url}" ] || [[ "${pdf_url}" != *"X-Amz-S
   echo "FAIL: render did not return a signed private PDF URL" >&2
   exit 1
 fi
-file_id="file_${request_id}"
+file_id="$(jq -r '.fileId // empty' < "${response_file}")"
+file_id="${file_id:-file_${request_id}}"
 
 curl -fsSL "${pdf_url}" -o "${pdf_file}"
 if ! file "${pdf_file}" | grep -q 'PDF'; then
@@ -126,7 +133,10 @@ echo "PASS: PDF requires a signed URL"
 
 code="$(api_request GET /files "${RENDERPDF_API_KEY}")"
 expect_status 200 "${code}" "list private files"
-jq -e --arg id "${file_id}" '.files | any(.id == $id and .kind == "rendered_pdf")' < "${response_file}" >/dev/null
+if ! jq -e --arg id "${file_id}" '.files | any(.id == $id and .kind == "rendered_pdf")' < "${response_file}" >/dev/null; then
+  echo "FAIL: rendered file ${file_id} not found in GET /files" >&2
+  exit 1
+fi
 
 code="$(api_request GET "/files/${file_id}/download" "${RENDERPDF_API_KEY}")"
 expect_status 200 "${code}" "issue signed PDF download"
@@ -137,7 +147,7 @@ if [ -z "${download_url}" ] || [[ "${download_url}" != *"X-Amz-Expires="* ]]; th
 fi
 
 if [ "${RENDERPDF_TEST_EXPIRED_URL:-0}" = "1" ]; then
-  expiry_seconds="$(printf '%s' "${download_url}" | sed -n 's/.*[?&]X-Amz-Expires=\\([0-9][0-9]*\\).*/\\1/p')"
+  expiry_seconds="$(printf '%s' "${download_url}" | sed -n 's/.*[?&]X-Amz-Expires=\([0-9][0-9]*\).*/\1/p')"
   if [ -z "${expiry_seconds}" ]; then
     echo "FAIL: could not determine signed URL expiry" >&2
     exit 1

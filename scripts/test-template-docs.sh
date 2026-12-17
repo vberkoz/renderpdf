@@ -25,20 +25,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
-template=$(curl -sS -X POST "$API_URL/templates" \
+template=$(curl -fsS -X POST "$API_URL/templates" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $RENDERPDF_API_KEY" \
   -d '{"name":"Documentation invoice","type":"invoice","html":"<!doctype html><html><body><h1>Invoice {{invoice.number}}</h1><p>{{customer.name}}</p></body></html>"}')
 template_id=$(jq -er '.id' <<<"$template")
 
-rendered=$(curl -sS -X POST "$API_URL/render-template" \
+rendered=$(curl -fsS -X POST "$API_URL/render" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $RENDERPDF_API_KEY" \
-  -d "{\"templateId\":\"$template_id\",\"variables\":{\"invoice\":{\"number\":\"INV-1042\"},\"customer\":{\"name\":\"Ada & Sons\"}}}")
+  -d "{\"version\":\"1\",\"source\":{\"type\":\"template\",\"templateId\":\"$template_id\",\"variables\":{\"invoice\":{\"number\":\"INV-1042\"},\"customer\":{\"name\":\"Ada & Sons\"}}}}")
 pdf_url=$(jq -er '.url' <<<"$rendered")
 curl -fsSL "$pdf_url" | file - | grep -q PDF
 
-updated=$(curl -sS -X PUT "$API_URL/templates/$template_id" \
+updated=$(curl -fsS -X PUT "$API_URL/templates/$template_id" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $RENDERPDF_API_KEY" \
   -d '{"name":"Updated documentation invoice","type":"invoice","html":"<!doctype html><html><body><p>{{customer.name}}</p></body></html>"}')

@@ -271,7 +271,7 @@ func handleMergeRequest(ctx context.Context, r events.APIGatewayProxyRequest, h 
 
 		if item.FileID != "" {
 			file, err := fileStoreFactory().Get(ctx, owner, item.FileID)
-			if err != nil {
+			if err != nil || isStoredFileExpired(file, fileNow()) {
 				refundQuota()
 				return errorResponseWithCode(http.StatusNotFound, "file_not_found", fmt.Sprintf("File %q not found", item.FileID), h)
 			}
