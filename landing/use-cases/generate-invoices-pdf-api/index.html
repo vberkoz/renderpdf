@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
+    <link rel="stylesheet" href="/chat-widget.css?v=6">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -52,6 +53,7 @@
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
     <script src="/drawer-controls.js" defer></script>
     <script src="/cookie-consent.js" defer></script>
+    <script src="/chat-widget.js?v=6" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -84,74 +86,96 @@
 
         <main id="main-content" tabindex="-1" class="wrap site-main">
             <!-- Hero Section -->
-            <section  class="panel" aria-labelledby="invoices-heading"><div class="panel-b stack">
-                <nav class="crumbs" aria-label="Breadcrumb">
-                    <a href="/">Home</a>
-                    <span aria-hidden="true">/</span>
-                    <a href="/use-cases/generate-invoices-pdf-api/">Use Cases</a>
-                    <span aria-hidden="true">/</span>
-                    <span>Invoice Generation</span>
-                </nav>
-                <h1 id="invoices-heading">Automated Invoice PDF Generation API for Developers</h1>
-                <p class="lead">Generate branded, multi-page, pixel-perfect invoice PDFs programmatically. Combine HTML/CSS templates with dynamic customer data, automated pagination, and AES-256 encryption.</p>
-                
-                <div class="row">
-                    <a class="btn btn-pri" href="/#playground">Test invoice rendering</a>
-                    <a class="btn" href="/docs/api/render-document/">Document JSON docs</a>
-                </div>
+            <section class="hero" aria-labelledby="invoices-heading">
+                <div class="hero-copy">
+                    <div class="hero-top">
+                        <nav class="crumbs" aria-label="Breadcrumb">
+                            <a href="/">Home</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <a href="/use-cases/generate-invoices-pdf-api/">Use Cases</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <span aria-current="page">Invoice Generation</span>
+                        </nav>
+                        <h1 id="invoices-heading" class="hero-h1">Automated Invoice PDF Generation API for Developers</h1>
+                        <p class="hero-lead">Generate branded, multi-page, pixel-perfect invoice PDFs programmatically. Combine HTML/CSS templates with dynamic customer data, automated pagination, and AES-256 encryption.</p>
 
-                <div class="row">
-                    <span class="badge">Dynamic Page Counters (Page X of Y)</span>
-                    <span class="badge">AES-256 PDF Password Encryption</span>
-                    <span class="badge">Clean Table Page Breaks</span>
-                    <span class="badge">Asynchronous Billing Batches</span>
+                        <div class="hero-ctas" role="group" aria-label="Get started">
+                            <a class="btn btn-pri" href="/#playground"><i data-lucide="play" aria-hidden="true"></i> Test invoice rendering</a>
+                            <a class="btn" href="/docs/api/render-document/"><i data-lucide="book-open" aria-hidden="true"></i> Document JSON docs</a>
+                        </div>
+
+                        <div class="hero-badges">
+                            <span class="badge b-ac b-dot">Dynamic Page Counters (Page X of Y)</span>
+                            <span class="badge">AES-256 PDF Password Encryption</span>
+                            <span class="badge">Clean Table Page Breaks</span>
+                            <span class="badge b-ok">Asynchronous Billing Batches</span>
+                        </div>
+                    </div>
                 </div>
-            </div></section>
+            </section>
 
             <!-- Key Features for Invoicing -->
             <section class="grid-3" aria-label="Invoicing Solutions">
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>Multi-Page Tables &amp; Breaks</h2>
-                    <p>Prevent ugly table breaks across page boundaries. RenderPDF honors CSS <code>break-inside: avoid;</code> and repeating <code>&lt;thead&gt;</code> headers on multi-page itemized invoices.</p>
-                </div></div>
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>Dynamic Headers &amp; Footers</h2>
-                    <p>Embed native Chromium running headers and footers with zero layout shifts. Easily inject dynamic page counters, dates, and payment instructions on every page.</p>
-                </div></div>
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>AES-256 PDF Encryption</h2>
-                    <p>Send financial statements and sensitive customer invoices securely. Apply 128-bit or 256-bit password protection and restrict printing or copying permissions with one API parameter.</p>
-                </div></div>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="table-2" aria-hidden="true"></i> Multi-Page Tables &amp; Breaks</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">Prevent ugly table breaks across page boundaries. RenderPDF honors CSS <code>break-inside: avoid;</code> and repeating <code>&lt;thead&gt;</code> headers on multi-page itemized invoices.</p>
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="file-text" aria-hidden="true"></i> Dynamic Headers &amp; Footers</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">Embed native Chromium running headers and footers with zero layout shifts. Easily inject dynamic page counters, dates, and payment instructions on every page.</p>
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="lock" aria-hidden="true"></i> AES-256 PDF Encryption</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">Send financial statements and sensitive customer invoices securely. Apply 128-bit or 256-bit password protection and restrict printing or copying permissions with one API parameter.</p>
+                    </div>
+                </article>
             </section>
 
             <!-- Step by Step Implementation -->
             <section class="stack" aria-labelledby="implementation-steps-heading">
-                <div class="stack" style="gap:4px">
-                    <h2 id="implementation-steps-heading">How It Works: 3 Steps to Automated Invoicing</h2>
-                    <p>Integrate automated invoice generation into your SaaS billing workflow in minutes.</p>
+                <div class="sec-head">
+                    <h2 id="implementation-steps-heading" class="sec-title">How It Works: 3 Steps to Automated Invoicing</h2>
+                    <span class="sec-sub">3-STEP WORKFLOW</span>
                 </div>
+                <p class="seo-sec-lead">Integrate automated invoice generation into your SaaS billing workflow in minutes.</p>
 
-                <div  class="panel"><div class="panel-b stack">
-                    <div class="row">
-                        <span class="badge b-ac">1</span>
-                        <h3>Define Structure &amp; Data Bindings</h3>
+                <article class="panel">
+                    <div class="panel-h">
+                        <span class="badge b-ac">Step 1</span>
+                        <h3 class="panel-t">Define Structure &amp; Data Bindings</h3>
                     </div>
-                    <p class="t-meta">Use standard HTML and CSS for layout. Mark dynamic values like customer names, amounts, and item tables with double-brace placeholders such as <code>{{invoice.number}}</code> and <code>{{customer.name}}</code>. All bindings are automatically HTML-escaped for security.</p>
-                </div></div>
-
-                <div  class="panel"><div class="panel-b stack">
-                    <div class="row">
-                        <span class="badge b-ac">2</span>
-                        <h3>Send Render Request with Separated JSON</h3>
+                    <div class="panel-b stack">
+                        <p class="seo-card-body">Use standard HTML and CSS for layout. Mark dynamic values like customer names, amounts, and item tables with double-brace placeholders such as <code>{{invoice.number}}</code> and <code>{{customer.name}}</code>. All bindings are automatically HTML-escaped for security.</p>
                     </div>
-                    <p class="t-meta">Submit your template and structured invoice values in a single clean JSON payload. RenderPDF compiles the document and renders it using headless Chromium in under two seconds.</p>
+                </article>
 
-                    <div class="panel">
-                        <div class="panel-h">
-                            <span>POST /api/v1/render &mdash; Invoice Render Example</span>
-                            <button type="button" class="btn btn-sm copy-button" data-copy-target="invoice-curl-code" aria-label="Copy invoice render request">Copy</button>
-                        </div>
-                        <pre class="code" id="invoice-curl-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
+                <article class="panel">
+                    <div class="panel-h">
+                        <span class="badge b-ac">Step 2</span>
+                        <h3 class="panel-t">Send Render Request with Separated JSON</h3>
+                    </div>
+                    <div class="panel-b stack">
+                        <p class="seo-card-body">Submit your template and structured invoice values in a single clean JSON payload. RenderPDF compiles the document and renders it using headless Chromium in under two seconds.</p>
+
+                        <div class="panel">
+                            <div class="panel-h">
+                                <span class="badge b-ac">POST</span>
+                                <span class="panel-t">/api/v1/render &mdash; Invoice Render Example</span>
+                                <div class="spacer"></div>
+                                <button type="button" class="btn btn-sm copy-button" data-copy-target="invoice-curl-code" aria-label="Copy invoice render request"><i data-lucide="copy" aria-hidden="true"></i> <span>Copy</span></button>
+                            </div>
+                            <pre class="code" id="invoice-curl-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -173,33 +197,43 @@
       "footerTemplate": "&lt;div style=\"font-size: 9px; width: 100%; text-align: center; color: #888;\"&gt;Page &lt;span class=\"pageNumber\"&gt;&lt;/span&gt; of &lt;span class=\"totalPages\"&gt;&lt;/span&gt;&lt;/div&gt;"
     }
   }'</code></pre>
+                        </div>
                     </div>
-                </div></div>
+                </article>
 
-                <div  class="panel"><div class="panel-b stack">
-                    <div class="row">
-                        <span class="badge b-ac">3</span>
-                        <h3>Download or Deliver via Webhook</h3>
+                <article class="panel">
+                    <div class="panel-h">
+                        <span class="badge b-ac">Step 3</span>
+                        <h3 class="panel-t">Download or Deliver via Webhook</h3>
                     </div>
-                    <p class="t-meta">RenderPDF saves the generated PDF to encrypted Amazon S3 storage and returns a 15-minute presigned download URL. For asynchronous billing batches, provide a <code>webhookUrl</code> to receive a signed callback when the invoice is ready.</p>
-                </div></div>
+                    <div class="panel-b stack">
+                        <p class="seo-card-body">RenderPDF saves the generated PDF to encrypted Amazon S3 storage and returns a 15-minute presigned download URL. For asynchronous billing batches, provide a <code>webhookUrl</code> to receive a signed callback when the invoice is ready.</p>
+                    </div>
+                </article>
             </section>
 
             <!-- Month-End Batching Feature -->
-            <section class="seo-card" aria-labelledby="batch-billing-heading">
-                <h2 id="batch-billing-heading">Scaling Month-End Invoicing with Batch Processing</h2>
-                <p>Generating thousands of customer invoices on the 1st of every month? RenderPDF includes a durable asynchronous batch API (<code>POST /api/v1/batches</code>). Submit up to 99 invoices per batch job. Our DynamoDB Streams outbox and SQS workers distribute the load across hundreds of concurrent Chromium workers with zero rate-limit errors or timeouts.</p>
+            <section class="panel" aria-labelledby="batch-billing-heading">
+                <div class="panel-h">
+                    <h2 id="batch-billing-heading" class="panel-t"><i data-lucide="layers" aria-hidden="true"></i> Scaling Month-End Invoicing with Batch Processing</h2>
+                    <div class="spacer"></div>
+                    <span class="badge b-ac">Up to 99 / batch</span>
+                </div>
+                <div class="panel-b">
+                    <p class="seo-card-body">Generating thousands of customer invoices on the 1st of every month? RenderPDF includes a durable asynchronous batch API (<code>POST /api/v1/batches</code>). Submit up to 99 invoices per batch job. Our DynamoDB Streams outbox and SQS workers distribute the load across hundreds of concurrent Chromium workers with zero rate-limit errors or timeouts.</p>
+                </div>
             </section>
 
             <!-- FAQ Section -->
-            <section class="faq-section" aria-labelledby="invoices-faq-heading">
-                <div class="stack" style="gap:4px">
-                    <h2 id="invoices-faq-heading">Frequently Asked Questions</h2>
-                    <p>Common questions about generating invoices with RenderPDF.</p>
+            <section class="stack faq-section" aria-labelledby="invoices-faq-heading">
+                <div class="sec-head">
+                    <h2 id="invoices-faq-heading" class="sec-title">Frequently Asked Questions</h2>
+                    <span class="sec-sub">INVOICING FAQ</span>
                 </div>
+                <p class="seo-sec-lead">Common questions about generating invoices with RenderPDF.</p>
 
                 <div class="faq-list">
-                    <details class="faq-item">
+                    <details class="faq-item" open>
                         <summary>How do I prevent invoice table rows from splitting across pages?</summary>
                         <div class="faq-content">
                             <p>In your CSS, add <code>tr { break-inside: avoid; page-break-inside: avoid; }</code> to your table styling. This forces Chromium to keep each line item row together. If a row does not fit at the bottom of page one, it cleanly wraps to page two.</p>
@@ -229,29 +263,42 @@
             <!-- CTA Banner -->
             <section class="seo-cta-banner" aria-labelledby="invoice-cta-heading">
                 <div class="seo-cta-content">
+                    <span class="t-label c-ac">Start in seconds</span>
                     <h2 id="invoice-cta-heading">Automate your invoice PDF pipeline today</h2>
                     <p>Start rendering invoices immediately with 3 free trial renders daily, or grab an API key for your production billing stack.</p>
                 </div>
                 <div class="seo-cta-actions">
-                    <a class="btn btn-pri" href="/#playground">Try the playground</a>
-                    <a class="btn" href="/app/">Create an account</a>
+                    <a class="btn btn-pri" href="/#playground"><i data-lucide="play" aria-hidden="true"></i> Try the playground</a>
+                    <a class="btn" href="/app/"><i data-lucide="key-round" aria-hidden="true"></i> Create an account</a>
                 </div>
             </section>
 
             <!-- Related Guides -->
             <section class="seo-related" aria-labelledby="invoice-related-heading">
-                <h2 id="invoice-related-heading">Developer Guides &amp; Resources</h2>
+                <div class="sec-head">
+                    <h2 id="invoice-related-heading" class="sec-title">Developer Guides &amp; Resources</h2>
+                    <span class="sec-sub">RELATED GUIDES</span>
+                </div>
                 <div class="seo-related-grid">
                     <a class="seo-related-card" href="/guides/html-to-pdf-node-js/">
-                        <strong>HTML to PDF in Node.js &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>HTML to PDF in Node.js</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Code examples using native fetch, TypeScript, and Express.</span>
                     </a>
                     <a class="seo-related-card" href="/guides/html-to-pdf-python/">
-                        <strong>HTML to PDF in Python &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>HTML to PDF in Python</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Generate invoices in Django, Flask, and FastAPI apps.</span>
                     </a>
                     <a class="seo-related-card" href="/alternatives/docraptor-alternative/">
-                        <strong>DocRaptor Alternative &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>DocRaptor Alternative</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Why SaaS billing platforms switch from DocRaptor to RenderPDF.</span>
                     </a>
                 </div>
@@ -323,19 +370,28 @@
     </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
     <script>
+        if (window.hljs) {
+            window.hljs.highlightAll();
+        }
         document.querySelectorAll('.copy-button').forEach((button) => {
             button.addEventListener('click', async () => {
                 const target = document.getElementById(button.dataset.copyTarget);
                 if (!target) return;
-                const originalText = button.textContent;
+                const label = button.querySelector('span') || button;
+                const originalText = label.textContent;
                 try {
                     await navigator.clipboard.writeText(target.textContent);
-                    button.textContent = 'Copied!';
+                    label.textContent = 'Copied!';
+                    button.classList.add('is-copied');
                 } catch {
-                    button.textContent = 'Failed';
+                    label.textContent = 'Failed';
                 }
-                setTimeout(() => { button.textContent = originalText; }, 1600);
+                setTimeout(() => {
+                    label.textContent = originalText;
+                    button.classList.remove('is-copied');
+                }, 1600);
             });
         });
     </script>

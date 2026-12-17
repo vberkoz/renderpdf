@@ -560,11 +560,13 @@
 
                 btn.disabled = true;
                 btn.setAttribute('aria-busy', 'true');
+                btn.setAttribute('data-no-loading', '');
                 btn.classList.add('is-processing');
                 btnLabel.textContent = 'Rendering PDF';
                 if (pgDialogRenderBtn) {
                     pgDialogRenderBtn.disabled = true;
                     pgDialogRenderBtn.setAttribute('aria-busy', 'true');
+                    pgDialogRenderBtn.setAttribute('data-no-loading', '');
                     pgDialogRenderBtn.classList.add('is-processing');
                 }
                 if (pgDialogRenderBtnLabel) pgDialogRenderBtnLabel.textContent = 'Rendering PDF';
@@ -655,11 +657,13 @@
                 } finally {
                     btn.disabled = false;
                     btn.setAttribute('aria-busy', 'false');
+                    btn.removeAttribute('data-no-loading');
                     btn.classList.remove('is-processing');
                     btnLabel.textContent = 'Render PDF';
                     if (pgDialogRenderBtn) {
                         pgDialogRenderBtn.disabled = false;
                         pgDialogRenderBtn.setAttribute('aria-busy', 'false');
+                        pgDialogRenderBtn.removeAttribute('data-no-loading');
                         pgDialogRenderBtn.classList.remove('is-processing');
                     }
                     if (pgDialogRenderBtnLabel) pgDialogRenderBtnLabel.textContent = 'Render PDF';

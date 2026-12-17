@@ -51,15 +51,32 @@
     </header>
 
         <main id="main-content" tabindex="-1" class="wrap site-main">
-            <section  class="panel" aria-labelledby="privacy-title"><div class="panel-b stack">
-                <p class="t-label c-ac">Data Protection &amp; Privacy</p>
-                <h1 id="privacy-title">Privacy Policy</h1>
-                <div class="row">
-                    <span>Effective Date: August 1, 2026</span>
-                    <span>Last Updated: September 16, 2026</span>
-                    <span class="badge">GDPR &amp; CCPA Compliant</span>
+            <section class="hero legal-hero" aria-labelledby="privacy-title">
+                <div class="hero-copy">
+                    <div class="hero-top">
+                        <nav class="crumbs" aria-label="Breadcrumb">
+                            <a href="/">Home</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <a href="/terms/">Legal</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <span aria-current="page">Privacy Policy</span>
+                        </nav>
+                        <h1 id="privacy-title" class="hero-h1">Privacy Policy</h1>
+                        <p class="hero-lead">Data controller and processor roles, document retention schedules, subprocessors, and GDPR/CCPA rights.</p>
+                        <div class="legal-meta">
+                            <span class="legal-meta-item">Effective: <strong>August 1, 2026</strong></span>
+                            <span class="legal-meta-item">Last updated: <strong>September 16, 2026</strong></span>
+                            <span class="badge b-ok">GDPR &amp; CCPA Compliant</span>
+                        </div>
+                        <nav class="legal-doc-tabs" aria-label="Legal documents">
+                            <a class="legal-doc-tab" href="/terms/">Terms of Service</a>
+                            <a class="legal-doc-tab" href="/privacy/" aria-current="page">Privacy Policy</a>
+                            <a class="legal-doc-tab" href="/refund/">Refund Policy</a>
+                            <a class="legal-doc-tab" href="/cancellation/">Cancellation</a>
+                        </nav>
+                    </div>
                 </div>
-            </div></section>
+            </section>
 
             <div class="docs-grid">
                 <aside class="panel panel-b docs-nav" aria-label="Table of contents">
@@ -77,25 +94,28 @@
                 </aside>
 
                 <div class="stack">
-                    <section id="overview"  class="panel" aria-labelledby="overview-heading"><div class="panel-b stack">
-                        <h2 id="overview-heading">1. Overview, Data Controller &amp; Data Processor Role</h2>
+                    <section id="overview" class="panel legal-section" tabindex="-1" aria-labelledby="overview-heading">
+                        <div class="panel-h"><h2 id="overview-heading" class="panel-t">1. Overview, Data Controller &amp; Data Processor Role</h2></div>
+                        <div class="panel-b stack">
                         <p>Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз Василь Сергійович), operating RenderPDF ("RenderPDF", "we", "us", or "our"), is dedicated to safeguarding your privacy and personal data. This Privacy Policy explains how we collect, process, store, retain, and protect personal information when you visit our website, use our API, or interact with our developer dashboard.</p>
                         <p>For the purposes of the General Data Protection Regulation (GDPR), the UK Data Protection Act, and applicable global privacy regulations:</p>
                         <ul>
                             <li><strong>RenderPDF as Data Controller:</strong> We act as a Data Controller for your account registration details (email, display name, OAuth identifier) and telemetry required to maintain service security and account quotas.</li>
                             <li><strong>RenderPDF as Data Processor:</strong> For customer document payloads, HTML, dynamic JSON data, and generated PDFs processed via our APIs, our Customers are the Data Controllers, and RenderPDF operates strictly as a Data Processor under your instructions.</li>
                         </ul>
-                        <div class="panel" style="border-color:var(--wn);background:var(--wn-bg)"><div class="panel-b row" style="align-items:flex-start">
+                        <div class="legal-callout is-info">
                             <div class="legal-callout-icon" aria-hidden="true"><i data-lucide="info"></i></div>
                             <div class="legal-callout-content">
                                 <strong>Data Controller Contact</strong>
                                 <p>Individual Entrepreneur Vasyl Berkoz (ФОП Беркоз Василь Сергійович)<br>Operating from: Chernivtsi, Ukraine<br>Dedicated Privacy Contact: <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
                             </div>
-                        </div></div>
-                    </div></section>
+                        </div>
+                        </div>
+                    </section>
 
-                    <section id="data-collected"  class="panel" aria-labelledby="data-collected-heading"><div class="panel-b stack">
-                        <h2 id="data-collected-heading">2. Information We Collect and Process</h2>
+                    <section id="data-collected" class="panel legal-section" tabindex="-1" aria-labelledby="data-collected-heading">
+                        <div class="panel-h"><h2 id="data-collected-heading" class="panel-t">2. Information We Collect and Process</h2></div>
+                        <div class="panel-b stack">
                         <p>We adhere strictly to the principle of data minimization. We collect only the information necessary to provide, secure, and bill for the Service:</p>
                         <ul>
                             <li><strong>Account &amp; Identity Data:</strong> When you register and sign in via Google OAuth or email and password (managed by Amazon Cognito), we store your verified primary email address, optional display name, and a persistent unique identifier (<code>sub</code> claim). When using Google OAuth, we never receive, store, or have access to your Google account password; email/password credentials are hashed and managed solely by Amazon Cognito.</li>
@@ -103,10 +123,12 @@
                             <li><strong>Usage &amp; Telemetry Data:</strong> We record timestamped event records in Amazon DynamoDB capturing request ID, HTTP method, source type, byte count, render duration, and account quota utilization. For anonymous trial requests, we compute a one-way privacy-preserving SHA-256 hash of the client IP address to enforce daily rate limits; raw IP addresses are never persisted.</li>
                             <li><strong>Billing &amp; Payment Data:</strong> All financial transactions are processed by our Merchant of Record, Paddle.com Market Ltd. RenderPDF does not collect, process, or store full credit card numbers, CVVs, or bank account details. We receive only non-sensitive transaction tokens, subscription status, and customer identifiers required to allocate account quotas.</li>
                         </ul>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="retention"  class="panel" aria-labelledby="retention-heading"><div class="panel-b stack">
-                        <h2 id="retention-heading">3. Explicit Document Retention Schedule</h2>
+                    <section id="retention" class="panel legal-section" tabindex="-1" aria-labelledby="retention-heading">
+                        <div class="panel-h"><h2 id="retention-heading" class="panel-t">3. Explicit Document Retention Schedule</h2></div>
+                        <div class="panel-b stack">
                         <p>We enforce strict, automated data retention and lifecycle deletion policies across all storage layers:</p>
                         <div class="legal-table-wrap">
                             <div class="tbl-wrap"><table class="dt legal-table" data-static>
@@ -164,10 +186,12 @@
                                 </tbody>
                             </table></div>
                         </div>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="processors"  class="panel" aria-labelledby="processors-heading"><div class="panel-b stack">
-                        <h2 id="processors-heading">4. Third-Party Data Processors (Subprocessors)</h2>
+                    <section id="processors" class="panel legal-section" tabindex="-1" aria-labelledby="processors-heading">
+                        <div class="panel-h"><h2 id="processors-heading" class="panel-t">4. Third-Party Data Processors (Subprocessors)</h2></div>
+                        <div class="panel-b stack">
                         <p>We engage trusted, enterprise-grade third-party service providers to support our cloud infrastructure, authentication, and payment workflows. Each subprocessor operates under strict data protection agreements ensuring equivalent privacy standards:</p>
                         <div class="legal-card-grid">
                             <div class="legal-card">
@@ -186,10 +210,12 @@
                                 <p><strong>Purpose:</strong> Optional Single Sign-On (SSO) identity provider via Google OAuth 2.0 to authenticate developers who sign in to the RenderPDF dashboard with Google.</p>
                             </div>
                         </div>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="gdpr-compliance"  class="panel" aria-labelledby="gdpr-heading"><div class="panel-b stack">
-                        <h2 id="gdpr-heading">5. GDPR Compliance (EU &amp; UK Data Subjects)</h2>
+                    <section id="gdpr-compliance" class="panel legal-section" tabindex="-1" aria-labelledby="gdpr-heading">
+                        <div class="panel-h"><h2 id="gdpr-heading" class="panel-t">5. GDPR Compliance (EU &amp; UK Data Subjects)</h2></div>
+                        <div class="panel-b stack">
                         <p>If you reside in the European Economic Area (EEA) or the United Kingdom, our processing of your personal data complies with Regulation (EU) 2016/679 (GDPR) and the UK Data Protection Act 2018.</p>
                         <h3>Legal Bases for Processing (GDPR Article 6)</h3>
                         <ul>
@@ -209,10 +235,12 @@
                             <li><strong>Right to Lodge a Complaint:</strong> Lodge a complaint with your competent supervisory authority (such as the ICO in the UK or the relevant EU Data Protection Authority).</li>
                         </ul>
                         <p>To exercise any of these rights, email our Data Protection team at <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a>. We respond to all verified requests within thirty (30) days without fee.</p>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="ccpa-compliance"  class="panel" aria-labelledby="ccpa-heading"><div class="panel-b stack">
-                        <h2 id="ccpa-heading">6. CCPA and CPRA Compliance (California Residents)</h2>
+                    <section id="ccpa-compliance" class="panel legal-section" tabindex="-1" aria-labelledby="ccpa-heading">
+                        <div class="panel-h"><h2 id="ccpa-heading" class="panel-t">6. CCPA and CPRA Compliance (California Residents)</h2></div>
+                        <div class="panel-b stack">
                         <p>This section applies to California residents pursuant to the California Consumer Privacy Act of 2018 (CCPA) and the California Privacy Rights Act of 2020 (CPRA).</p>
                         <ul>
                             <li><strong>No Sale or Sharing of Personal Information:</strong> RenderPDF has never sold, and will never sell or share, your personal information or document contents with third parties for monetary or other valuable consideration, nor for cross-context behavioral advertising.</li>
@@ -220,10 +248,12 @@
                             <li><strong>California Consumer Rights:</strong> You have the right to know what personal information we collect, the right to delete your personal information, the right to correct inaccurate personal information, and the right not to receive discriminatory treatment for exercising your privacy rights.</li>
                             <li><strong>Exercising Your Rights:</strong> You may submit a request by contacting <a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a> with the subject line "CCPA Request".</li>
                         </ul>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="security"  class="panel" aria-labelledby="security-heading"><div class="panel-b stack">
-                        <h2 id="security-heading">7. Technical and Organizational Security Practices</h2>
+                    <section id="security" class="panel legal-section" tabindex="-1" aria-labelledby="security-heading">
+                        <div class="panel-h"><h2 id="security-heading" class="panel-t">7. Technical and Organizational Security Practices</h2></div>
+                        <div class="panel-b stack">
                         <p>We employ multi-layered technical, physical, and administrative safeguards to protect your documents and credentials:</p>
                         <ul>
                             <li><strong>Encryption in Transit:</strong> All HTTP communications require TLS 1.3 or TLS 1.2 with modern cryptographic cipher suites; unencrypted HTTP requests are automatically redirected to HTTPS.</li>
@@ -231,28 +261,31 @@
                             <li><strong>Strict Isolation:</strong> Customer API keys and stored templates are isolated per customer account and verified through AWS Lambda authorizers. Documents cannot be accessed across account boundaries.</li>
                             <li><strong>Expiring Signed URLs:</strong> Rendered PDFs are delivered through private Amazon S3 presigned URLs that automatically expire after 15 minutes, preventing unauthorized URL indexing or sharing.</li>
                         </ul>
-                    </div></section>
+                        </div>
+                    </section>
 
-                    <section id="contact"  class="panel" aria-labelledby="contact-heading"><div class="panel-b stack">
-                        <h2 id="contact-heading">8. How to Contact the Data Controller</h2>
+                    <section id="contact" class="panel legal-section" tabindex="-1" aria-labelledby="contact-heading">
+                        <div class="panel-h"><h2 id="contact-heading" class="panel-t">8. How to Contact the Data Controller</h2></div>
+                        <div class="panel-b stack">
                         <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data protection practices, please contact us:</p>
                         <div class="legal-card-grid">
                             <div class="legal-card">
-                                <span class="legal-card-title">Data Controller</span>
+                                <span class="legal-card-title"><i data-lucide="building-2" aria-hidden="true"></i> Data Controller</span>
                                 <p><strong>Individual Entrepreneur Vasyl Berkoz</strong></p>
                                 <p>ФОП Беркоз Василь Сергійович</p>
                             </div>
                             <div class="legal-card">
-                                <span class="legal-card-title">Operating Location</span>
+                                <span class="legal-card-title"><i data-lucide="map-pin" aria-hidden="true"></i> Operating Location</span>
                                 <p>Chernivtsi, Ukraine<br>Postal Region 58000</p>
                             </div>
                             <div class="legal-card">
-                                <span class="legal-card-title">Dedicated Support Email</span>
+                                <span class="legal-card-title"><i data-lucide="mail" aria-hidden="true"></i> Dedicated Support Email</span>
                                 <p><a href="mailto:support@renderpdf.vberkoz.com">support@renderpdf.vberkoz.com</a></p>
                                 <p>Subject: Privacy &amp; Data Subject Request</p>
                             </div>
                         </div>
-                    </div></section>
+                        </div>
+                    </section>
                 </div>
             </div>
         </main>

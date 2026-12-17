@@ -408,6 +408,7 @@
       sendBtn.disabled = true;
       sendBtn.classList.add('is-processing');
       sendBtn.setAttribute('aria-busy', 'true');
+      sendBtn.setAttribute('data-no-loading', '');
 
       // Append user message
       const userMsg = {
@@ -481,6 +482,7 @@
         isSending = false;
         sendBtn.classList.remove('is-processing');
         sendBtn.removeAttribute('aria-busy');
+        sendBtn.removeAttribute('data-no-loading');
         sendBtn.disabled = !inputEl.value.trim();
         scrollToBottom();
       }

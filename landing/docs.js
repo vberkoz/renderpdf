@@ -118,7 +118,88 @@ function initDocs() {
         });
     }
 
-    // 6. Ensure cookie consent manager is loaded
+    // 6. Progressive-enhancement scrollspy for in-page TOC links (.docs-nav nav)
+    function initScrollspy() {
+        const nav = docsNav?.querySelector('nav');
+        if (!nav) return;
+
+        const links = [...nav.querySelectorAll('a[href^="#"]')];
+        if (!links.length) return;
+
+        const sections = links
+            .map((link) => {
+                const id = link.getAttribute('href').slice(1);
+                return id ? document.getElementById(id) : null;
+            })
+            .filter(Boolean);
+        if (!sections.length) return;
+
+        const drawerNav = drawerBody?.querySelector('nav');
+
+        function applyAriaCurrent(activeHref) {
+            [nav, drawerNav].filter(Boolean).forEach((container) => {
+                container.querySelectorAll('a[href^="#"]').forEach((link) => {
+                    if (link.getAttribute('href') === activeHref) {
+                        link.setAttribute('aria-current', 'true');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+            });
+        }
+
+        if (window.CSS?.supports?.('scroll-target-group', 'auto')) {
+            const syncAriaCurrent = () => {
+                const currentLink = nav.querySelector('a:target-current');
+                const activeHref = currentLink ? currentLink.getAttribute('href') : links[0].getAttribute('href');
+                applyAriaCurrent(activeHref);
+            };
+            syncAriaCurrent();
+            document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+            nav.addEventListener('click', (event) => {
+                const clicked = event.target.closest('a[href^="#"]');
+                if (clicked) applyAriaCurrent(clicked.getAttribute('href'));
+            });
+            return;
+        }
+
+        if ('IntersectionObserver' in window) {
+            const setFallbackActive = (activeHref) => {
+                [nav, drawerNav].filter(Boolean).forEach((container) => {
+                    container.querySelectorAll('a[href^="#"]').forEach((link) => {
+                        const isActive = link.getAttribute('href') === activeHref;
+                        link.classList.toggle('target-current', isActive);
+                        if (isActive) {
+                            link.setAttribute('aria-current', 'true');
+                        } else {
+                            link.removeAttribute('aria-current');
+                        }
+                    });
+                });
+            };
+
+            const initialHash = window.location.hash;
+            const hasMatchingInitial = initialHash && links.some((l) => l.getAttribute('href') === initialHash);
+            setFallbackActive(hasMatchingInitial ? initialHash : links[0].getAttribute('href'));
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting) {
+                            setFallbackActive(`#${entry.target.id}`);
+                            break;
+                        }
+                    }
+                },
+                { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
+            );
+            sections.forEach((section) => observer.observe(section));
+        }
+    }
+
+    initScrollspy();
+
+    // 7. Ensure cookie consent manager is loaded
     if (!window.RenderPdfCookieConsent && !document.querySelector('script[src*="cookie-consent.js"]')) {
         const script = document.createElement('script');
         script.src = '/cookie-consent.js';

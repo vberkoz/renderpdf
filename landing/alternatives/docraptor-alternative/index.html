@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds.css">
     <link rel="stylesheet" href="https://dense.vberkoz.com/src/ds-public.css">
     <link rel="stylesheet" href="/styles/app-overrides.css">
+    <link rel="stylesheet" href="/chat-widget.css?v=6">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -52,6 +53,7 @@
     <script src="https://dense.vberkoz.com/src/ds.js" defer></script>
     <script src="/drawer-controls.js" defer></script>
     <script src="/cookie-consent.js" defer></script>
+    <script src="/chat-widget.js?v=6" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -84,122 +86,139 @@
 
         <main id="main-content" tabindex="-1" class="wrap site-main">
             <!-- Hero Section -->
-            <section  class="panel" aria-labelledby="docraptor-alt-heading"><div class="panel-b stack">
-                <nav class="crumbs" aria-label="Breadcrumb">
-                    <a href="/">Home</a>
-                    <span aria-hidden="true">/</span>
-                    <a href="/alternatives/docraptor-alternative/">Alternatives</a>
-                    <span aria-hidden="true">/</span>
-                    <span>DocRaptor</span>
-                </nav>
-                <h1 id="docraptor-alt-heading">The Modern Headless Chrome Alternative to DocRaptor</h1>
-                <p class="lead">DocRaptor relies on PrinceXML with proprietary print styling and steep pricing curves. RenderPDF gives engineering teams standard Chromium rendering, automatic serverless scaling, and predictable developer pricing.</p>
-                
-                <div class="row">
-                    <a class="btn btn-pri" href="/#playground">Try the live playground</a>
-                    <a class="btn" href="/docs/api/">View API docs</a>
+            <section class="hero" aria-labelledby="docraptor-alt-heading">
+                <div class="hero-copy">
+                    <div class="hero-top">
+                        <nav class="crumbs" aria-label="Breadcrumb">
+                            <a href="/">Home</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <a href="/alternatives/docraptor-alternative/">Alternatives</a>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            <span aria-current="page">DocRaptor</span>
+                        </nav>
+                        <h1 id="docraptor-alt-heading" class="hero-h1">The Modern Headless Chrome Alternative to DocRaptor</h1>
+                        <p class="hero-lead">DocRaptor relies on PrinceXML with proprietary print styling and steep pricing curves. RenderPDF gives engineering teams standard Chromium rendering, automatic serverless scaling, and predictable developer pricing.</p>
+                        <div class="hero-ctas" role="group" aria-label="Get started">
+                            <a class="btn btn-pri" href="/#playground"><i data-lucide="play" aria-hidden="true"></i> Try the live playground</a>
+                            <a class="btn" href="/docs/api/"><i data-lucide="book-open" aria-hidden="true"></i> View API docs</a>
+                        </div>
+                        <div class="hero-badges">
+                            <span class="badge b-ac b-dot">Headless Chromium (chromedp)</span>
+                            <span class="badge">Standard CSS Grid &amp; Flexbox</span>
+                            <span class="badge">AES-256 PDF Encryption</span>
+                            <span class="badge b-ok">3 Free Daily Renders</span>
+                        </div>
+                    </div>
                 </div>
-
-                <div class="row">
-                    <span class="badge">Headless Chromium (chromedp)</span>
-                    <span class="badge">Standard CSS Grid &amp; Flexbox</span>
-                    <span class="badge">AES-256 PDF Encryption</span>
-                    <span class="badge">3 Free Daily Renders Without API Key</span>
-                </div>
-            </div></section>
+            </section>
 
             <!-- Why Switch Overview -->
             <section class="grid-3" aria-label="Key Advantages">
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>Native Web Standards</h2>
-                    <p>DocRaptor uses PrinceXML, which requires learning vendor-specific CSS extensions and frequently breaks standard web layouts. RenderPDF renders with genuine headless Chromium—if it renders in Chrome, it renders in your PDF.</p>
-                </div></div>
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>Over 80% Cost Savings</h2>
-                    <p>DocRaptor plans start at $15/month for only 125 documents ($0.12/document). RenderPDF provides 1,000 PDFs for $19/month ($0.019/document) and $5 on-demand packs for 1,000 additional documents.</p>
-                </div></div>
-                <div  class="panel"><div class="panel-b stack">
-                    <h2>Modern Cloud Infrastructure</h2>
-                    <p>Built serverless on AWS Lambda with presigned S3 delivery, asynchronous webhooks, and durable batch processing queues. No maintenance, no cold starts, and zero infrastructure overhead.</p>
-                </div></div>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="globe" aria-hidden="true"></i> Native Web Standards</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">DocRaptor uses PrinceXML, which requires learning vendor-specific CSS extensions and frequently breaks standard web layouts. RenderPDF renders with genuine headless Chromium—if it renders in Chrome, it renders in your PDF.</p>
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="trending-down" aria-hidden="true"></i> Over 80% Cost Savings</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">DocRaptor plans start at $15/month for only 125 documents ($0.12/document). RenderPDF provides 1,000 PDFs for $19/month ($0.019/document) and $5 on-demand packs for 1,000 additional documents.</p>
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="panel-h">
+                        <h2 class="panel-t"><i data-lucide="server" aria-hidden="true"></i> Modern Cloud Infrastructure</h2>
+                    </div>
+                    <div class="panel-b">
+                        <p class="seo-card-body">Built serverless on AWS Lambda with presigned S3 delivery, asynchronous webhooks, and durable batch processing queues. No maintenance, no cold starts, and zero infrastructure overhead.</p>
+                    </div>
+                </article>
             </section>
 
             <!-- Detailed Comparison Table -->
-            <section aria-labelledby="comparison-table-heading">
-                <div class="stack" style="gap:4px" style="margin-bottom: 16px;">
-                    <h2 id="comparison-table-heading">Feature by Feature: DocRaptor vs RenderPDF</h2>
-                    <p>See how RenderPDF compares to DocRaptor for developer workloads and production applications.</p>
+            <section class="stack" aria-labelledby="comparison-table-heading">
+                <div class="sec-head">
+                    <h2 id="comparison-table-heading" class="sec-title">Feature by Feature: DocRaptor vs RenderPDF</h2>
+                    <span class="sec-sub">SIDE-BY-SIDE COMPARISON</span>
                 </div>
+                <p class="seo-sec-lead">See how RenderPDF compares to DocRaptor for developer workloads and production applications.</p>
 
-                <div class="comparison-table-wrap">
-                    <div class="tbl-wrap"><table class="dt comparison-table" data-static>
+                <div class="comparison-table-wrap" tabindex="0" role="region" aria-labelledby="comparison-table-heading">
+                    <table class="comparison-table">
+                        <caption class="vh">Feature by feature comparison of DocRaptor and RenderPDF</caption>
                         <thead>
                             <tr>
                                 <th scope="col">Feature</th>
                                 <th scope="col">DocRaptor</th>
-                                <th scope="col" class="highlight-col">RenderPDF</th>
+                                <th scope="col" class="highlight-col"><span class="comparison-head-cell"><span>RenderPDF</span><span class="badge b-ac">Modern</span></span></th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td class="feature-title">Rendering Engine</td>
+                                <th scope="row" class="feature-title">Rendering Engine</th>
                                 <td>PrinceXML (Proprietary print engine)</td>
-                                <td class="highlight-col"><strong>Headless Chromium</strong> <span class="badge-winner">Modern</span></td>
+                                <td class="highlight-col"><span class="comparison-cell-head"><strong>Headless Chromium</strong><span class="badge b-ok">Modern</span></span><span class="comparison-detail">Identical output to desktop Chrome</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">CSS Compatibility</td>
+                                <th scope="row" class="feature-title">CSS Compatibility</th>
                                 <td>Proprietary print CSS; limited CSS Grid support</td>
-                                <td class="highlight-col"><strong>Full CSS3</strong> (Flexbox, CSS Grid, Custom Fonts, SVG)</td>
+                                <td class="highlight-col"><strong>Full CSS3</strong><span class="comparison-detail">Flexbox, CSS Grid, Custom Fonts, SVG</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">Starting Price</td>
+                                <th scope="row" class="feature-title">Starting Price</th>
                                 <td>$15 / mo for 125 documents ($0.12/doc)</td>
-                                <td class="highlight-col"><strong>$19 / mo for 1,000 documents</strong> ($0.019/doc)</td>
+                                <td class="highlight-col"><strong>$19 / mo for 1,000 documents</strong><span class="comparison-detail">$0.019/doc effective rate</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">Overage Costs</td>
+                                <th scope="row" class="feature-title">Overage Costs</th>
                                 <td>Expensive tier upgrades required</td>
-                                <td class="highlight-col"><strong>$5 per 1,000 PDFs</strong> flat on-demand rate</td>
+                                <td class="highlight-col"><strong>$5 per 1,000 PDFs</strong><span class="comparison-detail">Flat on-demand top-up rate</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">Free Evaluation</td>
+                                <th scope="row" class="feature-title">Free Evaluation</th>
                                 <td>Watermarked / Requires account signup</td>
-                                <td class="highlight-col"><strong>3 free renders daily</strong> without account or API key</td>
+                                <td class="highlight-col"><strong>3 free renders daily</strong><span class="comparison-detail">Without account or API key</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">PDF Encryption</td>
+                                <th scope="row" class="feature-title">PDF Encryption</th>
                                 <td>Standard password option</td>
-                                <td class="highlight-col"><strong>AES-256 owner/user passwords</strong> and granular permission flags</td>
+                                <td class="highlight-col"><strong>AES-256 owner/user passwords</strong><span class="comparison-detail">Granular print and copy permission flags</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">Batch Processing</td>
+                                <th scope="row" class="feature-title">Batch Processing</th>
                                 <td>Limited asynchronous polling</td>
-                                <td class="highlight-col"><strong>Durable DynamoDB Streams + SQS outbox</strong> for up to 99 items</td>
+                                <td class="highlight-col"><strong>Durable DynamoDB Streams + SQS outbox</strong><span class="comparison-detail">Queue up to 99 items per batch</span></td>
                             </tr>
                             <tr>
-                                <td class="feature-title">Webhook Callbacks</td>
+                                <th scope="row" class="feature-title">Webhook Callbacks</th>
                                 <td>Basic webhook notifications</td>
-                                <td class="highlight-col"><strong>Signed HMAC-SHA256 webhooks</strong> with 4 automatic retries and DLQ</td>
+                                <td class="highlight-col"><strong>Signed HMAC-SHA256 webhooks</strong><span class="comparison-detail">4 automatic retries and dead-letter queue</span></td>
                             </tr>
                         </tbody>
-                    </table></div>
+                    </table>
                 </div>
             </section>
 
             <!-- Migration Code Comparison -->
-            <section class="step-card" aria-labelledby="migration-guide-heading">
-                <div class="row">
-                    <span class="badge b-ac" aria-hidden="true">&rarr;</span>
-                    <h2 id="migration-guide-heading">Simple Migration from DocRaptor to RenderPDF</h2>
+            <section class="stack" aria-labelledby="migration-guide-heading">
+                <div class="sec-head">
+                    <h2 id="migration-guide-heading" class="sec-title">Simple Migration from DocRaptor to RenderPDF</h2>
+                    <span class="sec-sub">DROP-IN API SWITCH</span>
                 </div>
-                <p class="t-meta">Migrating from DocRaptor requires only updating your endpoint and JSON payload. Here is a direct comparison using cURL:</p>
+                <p class="seo-sec-lead">Migrating from DocRaptor requires only updating your endpoint and JSON payload. Here is a direct comparison using cURL:</p>
 
-                <div class="seo-grid-2">
+                <div class="stack seo-code-compare">
                     <div class="panel">
                         <div class="panel-h">
-                            <span>DocRaptor Request</span>
+                            <span class="badge b-mu">Before</span>
+                            <span class="panel-t">DocRaptor Request</span>
                         </div>
-                        <pre class="code"><code>curl -X POST https://docraptor.com/docs \
+                        <pre class="code"><code class="language-bash">curl -X POST https://docraptor.com/docs \
   -u YOUR_API_KEY: \
   -H "Content-Type: application/json" \
   -d '{
@@ -211,12 +230,14 @@
   }'</code></pre>
                     </div>
 
-                    <div class="panel">
+                    <div class="panel seo-code-panel-after">
                         <div class="panel-h">
-                            <span>RenderPDF Request (Modern &amp; Clean)</span>
-                            <button type="button" class="btn btn-sm copy-button" data-copy-target="renderpdf-code" aria-label="Copy RenderPDF snippet">Copy</button>
+                            <span class="badge b-ac">After</span>
+                            <span class="panel-t">RenderPDF Request (Modern &amp; Clean)</span>
+                            <div class="spacer"></div>
+                            <button type="button" class="btn btn-sm copy-button" data-copy-target="renderpdf-code" aria-label="Copy RenderPDF snippet"><i data-lucide="copy" aria-hidden="true"></i> <span>Copy</span></button>
                         </div>
-                        <pre class="code" id="renderpdf-code"><code>curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
+                        <pre class="code" id="renderpdf-code"><code class="language-bash">curl -X POST https://renderpdf.vberkoz.com/api/v1/render \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -235,14 +256,15 @@
             </section>
 
             <!-- FAQ Section -->
-            <section class="faq-section" aria-labelledby="docraptor-faq-heading">
-                <div class="stack" style="gap:4px">
-                    <h2 id="docraptor-faq-heading">Frequently Asked Questions</h2>
-                    <p>Common questions from developers migrating from DocRaptor to RenderPDF.</p>
+            <section class="stack faq-section" aria-labelledby="docraptor-faq-heading">
+                <div class="sec-head">
+                    <h2 id="docraptor-faq-heading" class="sec-title">Frequently Asked Questions</h2>
+                    <span class="sec-sub">MIGRATION FAQ</span>
                 </div>
+                <p class="seo-sec-lead">Common questions from developers migrating from DocRaptor to RenderPDF.</p>
 
                 <div class="faq-list">
-                    <details class="faq-item">
+                    <details class="faq-item" open>
                         <summary>Why should I switch from DocRaptor to RenderPDF?</summary>
                         <div class="faq-content">
                             <p>DocRaptor relies on PrinceXML, a proprietary print formatter that behaves differently from modern web browsers. CSS Grid, modern Flexbox layouts, web fonts, and SVG graphics often require idiosyncratic workarounds. RenderPDF runs genuine headless Chromium, meaning your documents render with pixel precision identical to what you see in desktop Chrome, at an 80%+ cost savings.</p>
@@ -272,29 +294,42 @@
             <!-- CTA Banner -->
             <section class="seo-cta-banner" aria-labelledby="cta-banner-heading">
                 <div class="seo-cta-content">
+                    <span class="t-label c-ac">Start in 10 seconds</span>
                     <h2 id="cta-banner-heading">Ready to switch to modern HTML-to-PDF generation?</h2>
                     <p>Generate your first PDF in 10 seconds. Try our interactive playground or create an account for full API access.</p>
                 </div>
                 <div class="seo-cta-actions">
-                    <a class="btn btn-pri" href="/#playground">Try the playground</a>
-                    <a class="btn" href="/app/">Get an API key</a>
+                    <a class="btn btn-pri" href="/#playground"><i data-lucide="play" aria-hidden="true"></i> Try the playground</a>
+                    <a class="btn" href="/app/"><i data-lucide="key-round" aria-hidden="true"></i> Get an API key</a>
                 </div>
             </section>
 
             <!-- Related Guides -->
             <section class="seo-related" aria-labelledby="related-heading">
-                <h2 id="related-heading">Explore Guides &amp; Use Cases</h2>
+                <div class="sec-head">
+                    <h2 id="related-heading" class="sec-title">Explore Guides &amp; Use Cases</h2>
+                    <span class="sec-sub">RELATED GUIDES</span>
+                </div>
                 <div class="seo-related-grid">
                     <a class="seo-related-card" href="/use-cases/generate-invoices-pdf-api/">
-                        <strong>Generate Invoices with PDF API &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>Generate Invoices with PDF API</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Pixel-perfect multi-page invoices with dynamic pagination.</span>
                     </a>
                     <a class="seo-related-card" href="/guides/html-to-pdf-node-js/">
-                        <strong>HTML to PDF in Node.js &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>HTML to PDF in Node.js</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Render PDFs in Node.js with zero dependencies using native fetch.</span>
                     </a>
                     <a class="seo-related-card" href="/guides/html-to-pdf-python/">
-                        <strong>HTML to PDF in Python &rarr;</strong>
+                        <div class="seo-related-title">
+                            <strong>HTML to PDF in Python</strong>
+                            <i data-lucide="arrow-right" class="rpdf-tile-arrow" aria-hidden="true"></i>
+                        </div>
                         <span>Fast, lightweight PDF generation for Django, FastAPI, and Flask.</span>
                     </a>
                 </div>
@@ -366,19 +401,28 @@
     </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
     <script>
+        if (window.hljs) {
+            window.hljs.highlightAll();
+        }
         document.querySelectorAll('.copy-button').forEach((button) => {
             button.addEventListener('click', async () => {
                 const target = document.getElementById(button.dataset.copyTarget);
                 if (!target) return;
-                const originalText = button.textContent;
+                const label = button.querySelector('span') || button;
+                const originalText = label.textContent;
                 try {
                     await navigator.clipboard.writeText(target.textContent);
-                    button.textContent = 'Copied!';
+                    label.textContent = 'Copied!';
+                    button.classList.add('is-copied');
                 } catch {
-                    button.textContent = 'Failed';
+                    label.textContent = 'Failed';
                 }
-                setTimeout(() => { button.textContent = originalText; }, 1600);
+                setTimeout(() => {
+                    label.textContent = originalText;
+                    button.classList.remove('is-copied');
+                }, 1600);
             });
         });
     </script>
