@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "app": "RenderPDF Developer Dashboard",
+    "baseUrl": "/app/",
+    "designSystem": {
+      "name": "DENSE//DS",
+      "stylesheets": [
+        "https://dense.vberkoz.com/src/ds.css",
+        "https://dense.vberkoz.com/src/ds-public.css",
+        "/styles/app-overrides.css",
+        "/styles/codemirror.min.css",
+        "chat-widget.css"
+      ],
+      "icons": "lucide",
+      "defaultColorScheme": "dark",
+      "defaultPreset": "violet"
+    },
+    "sourceFiles": [
+      "dashboard/index.html",
+      "dashboard/login.html",
+      "dashboard/callback.html",
+      "dashboard/create-render.html",
+      "dashboard/app.js",
+      "dashboard/template-client.js",
+      "dashboard/features/router.js",
+      "dashboard/features/dialog.js",
+      "dashboard/features/table.js",
+      "dashboard/features/create-render.js",
+      "dashboard/features/create-render-preview.js",
+      "dashboard/features/keys.js",
+      "dashboard/features/billing.js",
+      "dashboard/features/logs.js",
+      "dashboard/features/templates.js",
+      "dashboard/features/batches.js",
+      "dashboard/features/assets.js",
+      "dashboard/features/merge.js"
+    ]
+  },
+  "entrypoints": [
+    {
+      "id": "login",
+      "file": "dashboard/login.html",
+      "route": "/app/login",
+      "title": "RenderPDF | Sign in",
+      "layout": "public-auth",
+      "sections": [
+        {
+          "type": "site-header",
+          "links": ["/", "/#pricing", "/docs/api/", "/app/", "https://github.com/vberkoz/renderpdf"],
+          "controls": ["menu-btn (opens #site-drawer)", "theme-toggle"]
+        },
+        {
+          "type": "auth-grid",
+          "intro": {
+            "kicker": "Developer dashboard",
+            "title": "Manage your PDF workflow.",
+            "description": "Create API keys, test authenticated requests, and review usage from one workspace."
+          },
+          "card": {
+            "id": "sign-in-title",
+            "oauth": {
+              "id": "oauthSection",
+              "buttonId": "loginBtn",
+              "label": "Continue with Google"
+            },
+            "forms": [
+              {
+                "id": "emailSignInForm",
+                "fields": ["signInUsername", "signInPassword"],
+                "actions": ["emailLoginBtn", "showForgotBtn", "emailSignUpBtn"]
+              },
+              {
+                "id": "emailSignUpForm",
+                "hidden": true,
+                "fields": ["signUpEmail", "signUpPassword"],
+                "actions": ["signUpSubmitBtn", "backToSignInFromSignUp"]
+              },
+              {
+                "id": "verifyCodeForm",
+                "hidden": true,
+                "fields": ["verifyCode"],
+                "actions": ["verifySubmitBtn", "resendCodeBtn", "backToSignInFromVerify"]
+              },
+              {
+                "id": "forgotPasswordForm",
+                "hidden": true,
+                "fields": ["forgotUsername", "resetCode", "resetNewPassword"],
+                "actions": ["forgotSubmitBtn", "backToSignInFromForgot"]
+              }
+            ],
+            "statusElements": ["loginSuccess", "loginError"]
+          },
+          "highlights": [
+            "API keys & usage telemetry",
+            "Templates & Factur-X compliance",
+            "Isolated Chromium rendering"
+          ]
+        },
+        {
+          "type": "site-footer",
+          "links": ["/terms/", "/privacy/", "/refund/", "/cancellation/"]
+        }
+      ],
+      "dialogs": ["site-drawer"]
+    },
+    {
+      "id": "callback",
+      "file": "dashboard/callback.html",
+      "route": "/app/callback",
+      "title": "RenderPDF | Completing sign-in",
+      "layout": "public-auth",
+      "sections": [
+        {
+          "type": "site-header"
+        },
+        {
+          "type": "status-card",
+          "id": "callbackCard",
+          "dataState": "pending",
+          "elements": ["callbackIcon", "statusTitle", "statusMessage", "progress.prog", "retryLink"]
+        },
+        {
+          "type": "site-footer"
+        }
+      ],
+      "dialogs": ["site-drawer"]
+    },
+    {
+      "id": "create-render-redirect",
+      "file": "dashboard/create-render.html",
+      "route": "/app/create-render",
+      "title": "RenderPDF | Create & render",
+      "layout": "redirect-shim",
+      "redirectsTo": "/app/?view=create-render",
+      "fallbackPanel": {
+        "title": "Opening the renderer",
+        "cta": { "label": "Open Create & render", "href": "/app/?view=create-render" }
+      },
+      "dialogs": ["site-drawer"]
+    },
+    {
+      "id": "workspace",
+      "file": "dashboard/index.html",
+      "route": "/app/?view=<view>",
+      "authGuard": "JWT id_token check in localStorage (skipped on localhost/127.0.0.1/file: when absent); redirects to /app/login",
+      "defaultView": "overview"
+    }
+  ],
+  "shell": {
+    "sidebar": {
+      "brand": {
+        "logo": "RP",
+        "name": "RENDERPDF//APP"
+      },
+      "groups": [
+        {
+          "label": "Workspace",
+          "items": [
+            { "view": "overview", "label": "Home", "icon": "layout-dashboard" },
+            { "view": "create-render", "label": "Create PDF", "icon": "file-plus-2" },
+            { "view": "merge", "label": "Merge PDFs", "icon": "copy-plus" }
+          ]
+        },
+        {
+          "label": "Manage",
+          "items": [
+            { "view": "sources", "label": "Saved sources", "icon": "code-2" },
+            { "view": "files", "label": "Files", "icon": "folder" },
+            { "view": "batches", "label": "Batches", "icon": "layers" },
+            { "view": "logs", "label": "Activity", "icon": "activity" }
+          ]
+        },
+        {
+          "label": "Account",
+          "items": [
+            { "view": "keys", "label": "API Keys", "icon": "key-round" },
+            { "view": "billing", "label": "Billing", "icon": "credit-card" }
+          ]
+        }
+      ],
+      "footer": [
+        { "view": "settings", "label": "Settings", "icon": "settings" },
+        { "id": "logoutBtn", "label": "Sign out", "icon": "log-out", "href": "/app/login" }
+      ]
+    },
+    "topbar": {
+      "sidebarToggle": { "action": "nav", "icon": "panel-left" },
+      "breadcrumbs": [
+        { "label": "RENDERPDF", "href": "/" },
+        { "label": "Dashboard", "href": "/app/?view=overview", "viewLink": "overview" },
+        { "id": "dashboardBreadcrumbView", "current": true }
+      ],
+      "planBadge": {
+        "id": "topbarPlanBadge",
+        "labelId": "topbarPlanLabel",
+        "defaultLabel": "Free",
+        "href": "/app/?view=billing",
+        "viewLink": "billing",
+        "hideOnSmall": true
+      },
+      "siteNav": {
+        "mobileDrawerTrigger": { "opens": "site-drawer", "icon": "menu" },
+        "links": [
+          { "label": "Home", "href": "/" },
+          { "label": "Pricing", "href": "/#pricing" },
+          { "label": "API docs", "href": "/docs/api/" },
+          { "label": "Dashboard", "href": "/app/", "current": true },
+          { "label": "GitHub", "href": "https://github.com/vberkoz/renderpdf" }
+        ]
+      }
+    },
+    "pageHeader": {
+      "kickerId": "dashboardPageKicker",
+      "titleId": "dashboardPageTitle",
+      "descriptionId": "dashboardPageDescription",
+      "actionsContainerId": "dashboardPageActions",
+      "perViewActions": [
+        { "forView": "overview", "type": "link", "label": "Create PDF", "icon": "file-plus-2", "viewLink": "create-render" },
+        { "forView": "sources", "type": "link", "label": "New template", "icon": "file-plus-2", "viewLink": "create-render" },
+        { "forView": "logs", "type": "button", "id": "refreshLogsBtn", "label": "Refresh", "icon": "refresh-cw" }
+      ]
+    },
+    "statusbar": {
+      "id": "dashboardStatusbar",
+      "hiddenByDefault": true,
+      "elements": ["statusbarIndicator", "statusbarDot", "statusbarLabel", "statusbarMessage", "statusbarDismissBtn"]
+    },
+    "globalWidgets": [
+      {
+        "id": "chat-widget",
+        "script": "dashboard/chat-widget.js",
+        "style": "dashboard/chat-widget.css"
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "overview",
+      "navGroup": "Workspace",
+      "kicker": "Workspace",
+      "title": "Home",
+      "description": "Your PDF activity, capacity, and next steps.",
+      "module": "dashboard/app.js",
+      "headerActions": ["Create PDF (create-render)"],
+      "sections": [
+        {
+          "id": "overviewDefaultKeyCard",
+          "type": "conditional-banner",
+          "hiddenByDefault": true,
+          "title": "Default API Key",
+          "description": "Shown once when an initial default key is auto-generated.",
+          "elements": ["overviewDefaultKeyValue"],
+          "actions": [
+            { "id": "copyOverviewDefaultKeyBtn", "label": "Copy Key", "variant": "primary" },
+            { "id": "quickstartOverviewDefaultKeyBtn", "label": "Quickstart Guide" },
+            { "id": "dismissOverviewDefaultKeyBtn", "label": "Dismiss", "variant": "ghost" }
+          ]
+        },
+        {
+          "id": "overview-usage-title",
+          "type": "kpi-grid",
+          "layout": "rpdf-kpi-grid",
+          "title": "Usage",
+          "tiles": [
+            { "label": "This month", "icon": "file-text", "valueId": "monthlyUsage", "progressId": "quotaProgressBar", "footerId": "quotaDetail" },
+            { "label": "Today", "icon": "activity", "valueId": "pdfsToday", "footerId": "dailyActivityDetail" },
+            { "label": "Plan", "icon": "credit-card", "valueId": "overviewPlanName", "footerId": "overviewPlanDetail" },
+            { "label": "API keys", "icon": "key-round", "valueId": "overviewKeyCount", "footerId": "overviewKeyDetail" }
+          ]
+        },
+        {
+          "id": "overview-actions-title",
+          "type": "action-grid",
+          "layout": "grid-3",
+          "title": "Next actions",
+          "tiles": [
+            { "kicker": "Render", "title": "Create PDF", "description": "Start from a template or document.", "targetView": "create-render" },
+            { "id": "overviewPlanAction", "kicker": "Capacity", "title": "Upgrade plan", "description": "Increase your monthly PDF capacity.", "targetView": "billing" },
+            { "id": "overviewQuickstartAction", "kicker": "SDKs", "title": "Quickstart guide", "description": "Code snippets with your live API key.", "opensDialog": "quickstartDialog" }
+          ]
+        },
+        {
+          "id": "overview-activity-title",
+          "type": "panel",
+          "title": "Recent activity",
+          "headerAction": { "label": "View activity", "targetView": "logs" },
+          "bodyId": "recentActivityList"
+        }
+      ]
+    },
+    {
+      "id": "create-render",
+      "navGroup": "Workspace",
+      "kicker": "Workspace",
+      "title": "Create a PDF",
+      "description": "Start with a template, saved source, or inline document, then render a PDF.",
+      "module": "dashboard/features/create-render.js",
+      "supportingModules": ["dashboard/features/create-render-preview.js", "dashboard/features/templates.js", "dashboard/template-client.js"],
+      "headerActions": [],
+      "sections": [
+        {
+          "id": "templatesStatus",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "id": "createSourceToolbar",
+          "type": "mode-switcher",
+          "inputId": "createRenderModeInput",
+          "choices": [
+            { "value": "template", "label": "Template", "default": true, "shows": "templateWorkspace" },
+            { "value": "stored", "label": "Saved source", "shows": "storedSourceWorkspace" },
+            { "value": "html", "label": "Inline HTML/CSS", "shows": "documentWorkspace" },
+            { "value": "markdown", "label": "Markdown", "shows": "documentWorkspace" }
+          ]
+        },
+        {
+          "id": "templateWorkspace",
+          "type": "split-workspace",
+          "layout": "grid-2",
+          "left": {
+            "title": "Edit your template",
+            "formId": "templateForm",
+            "fields": [
+              {
+                "id": "templatePickerInput",
+                "type": "select",
+                "label": "Template",
+                "groups": [
+                  { "label": "Custom templates", "options": ["new (Blank custom template)"] },
+                  { "label": "Starter templates", "options": ["starter:invoice", "starter:contract", "starter:certificate", "starter:receipt"] }
+                ]
+              },
+              { "id": "templateNameInput", "type": "text", "label": "Name", "required": true, "maxlength": 120 },
+              { "id": "templateHtmlInput", "type": "codemirror", "label": "Template HTML", "required": true },
+              { "id": "templateVariablesInput", "type": "codemirror", "label": "Variable JSON" }
+            ]
+          },
+          "right": {
+            "title": "Live preview",
+            "meta": "Paged A4",
+            "actions": [
+              { "id": "deleteTemplateBtn", "label": "Delete", "variant": "danger", "hiddenByDefault": true },
+              { "id": "saveTemplateBtn", "label": "Save template", "type": "submit", "form": "templateForm" },
+              { "id": "renderTemplateBtn", "label": "Render PDF", "variant": "primary" }
+            ],
+            "previewFrameId": "templatePreview",
+            "resultSinkId": "templateRenderResult"
+          }
+        },
+        {
+          "id": "storedSourceWorkspace",
+          "type": "panel",
+          "hiddenByDefault": true,
+          "title": "Choose a saved source",
+          "headerAction": { "id": "continueSavedSourceBtn", "label": "Continue to batch", "variant": "primary" },
+          "fields": [
+            { "id": "storedSourcePickerInput", "type": "select", "label": "Saved source" }
+          ],
+          "statusSinkId": "storedSourceStatus"
+        },
+        {
+          "id": "documentWorkspace",
+          "type": "split-workspace",
+          "layout": "grid-2",
+          "hiddenByDefault": true,
+          "statusSinkId": "documentJsonStatus",
+          "left": {
+            "title": "Edit your source",
+            "descriptionId": "documentEditorDescription",
+            "modes": {
+              "html": {
+                "containerId": "documentJsonField",
+                "fields": [{ "id": "documentJsonInput", "type": "codemirror", "label": "JSON payload" }]
+              },
+              "markdown": {
+                "containerId": "documentMarkdownFields",
+                "fields": [
+                  { "id": "documentMarkdownInput", "type": "codemirror", "label": "Markdown source" },
+                  { "id": "documentMarkdownSettingsInput", "type": "codemirror", "label": "Data, CSS, and options JSON" }
+                ]
+              }
+            },
+            "sharedOptionsSection": {
+              "id": "renderOptionsDetails",
+              "title": "Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)",
+              "fields": [
+                { "id": "optionWatermarkText", "type": "text", "label": "Watermark text" },
+                { "id": "optionPassword", "type": "password", "label": "Password protection" },
+                { "id": "optionPageNumberFormat", "type": "text", "label": "Page numbering format" },
+                {
+                  "id": "optionComplianceProfile",
+                  "type": "select",
+                  "label": "Compliance profile",
+                  "options": ["", "pdfa-1b", "pdfa-2b", "pdfa-3b", "pdfua-1"]
+                },
+                { "id": "optionZeroRetention", "type": "checkbox", "label": "Zero-retention mode (skip S3 storage; return inline)" }
+              ],
+              "docLinks": ["/docs/api/compliance/", "/docs/api/render/"]
+            }
+          },
+          "right": {
+            "title": "Live preview",
+            "meta": "Bound values · network disabled",
+            "actions": [
+              {
+                "type": "popover-menu",
+                "target": "docMoreActionsMenu",
+                "label": "More",
+                "items": [
+                  { "id": "saveDocumentSourceBtn", "label": "Save source" },
+                  { "id": "resetDocumentJsonBtn", "label": "Load sample" }
+                ]
+              },
+              { "id": "renderDocumentJsonBtn", "label": "Render PDF", "variant": "primary" }
+            ],
+            "previewFrameId": "documentJsonPreview",
+            "resultSinkId": "documentJsonResult"
+          }
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "navGroup": "Workspace",
+      "kicker": "Workspace",
+      "title": "Merge PDFs",
+      "description": "Concatenate multiple rendered PDFs into a single unified document with continuous page numbers.",
+      "module": "dashboard/features/merge.js",
+      "headerActions": [],
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Concatenate PDF documents",
+          "headerAction": { "id": "refreshMergeFilesBtn", "label": "Refresh files" }
+        },
+        {
+          "id": "mergeNotice",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "type": "split-workspace",
+          "layout": "grid-2",
+          "left": {
+            "title": "Select PDFs",
+            "containerId": "mergeFilesContainer",
+            "dataSource": "GET /dashboard/files (filtered to PDFs)",
+            "emptyStateCta": { "label": "Create PDF", "targetView": "create-render" }
+          },
+          "right": {
+            "title": "Merge options & run",
+            "headerAction": { "id": "submitMergeBtn", "label": "Merge PDFs", "variant": "primary", "disabledUntilMinSelected": 2 },
+            "formId": "mergeOptionsForm",
+            "fields": [
+              { "id": "mergeWatermarkInput", "type": "text", "label": "Watermark text", "optional": true },
+              { "id": "mergePasswordInput", "type": "password", "label": "Document password", "optional": true },
+              { "id": "mergePageNumberFormat", "type": "text", "label": "Page numbering format", "optional": true }
+            ],
+            "docLink": "/docs/api/merge/",
+            "resultSinkId": "mergeResult"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "navGroup": "Manage",
+      "kicker": "Manage",
+      "title": "Saved sources",
+      "description": "Choose and manage templates alongside reusable document definitions for future renders and batches.",
+      "module": "dashboard/features/assets.js",
+      "headerActions": ["New template (create-render)"],
+      "sections": [
+        {
+          "type": "action-row",
+          "actions": [{ "id": "refreshSourcesBtn", "label": "Refresh" }]
+        },
+        {
+          "id": "sourcesStatus",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "id": "templatesManager",
+          "type": "table-shell",
+          "title": "Templates",
+          "subtitle": "Layouts with variable data.",
+          "columns": ["Template", "Actions"],
+          "rowActions": ["Use in Create", "Delete"]
+        },
+        {
+          "id": "sourcesManager",
+          "type": "table-shell",
+          "title": "Document sources",
+          "subtitle": "HTML and Markdown inputs for repeat renders and batches.",
+          "columns": ["Source", "Actions"],
+          "rowActions": ["Use in Create", "Delete"]
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "navGroup": "Manage",
+      "kicker": "Manage",
+      "title": "Files",
+      "description": "Browse rendered PDFs and uploaded ZIP asset packages in private storage.",
+      "module": "dashboard/features/assets.js",
+      "headerActions": [],
+      "sections": [
+        {
+          "id": "filesStatus",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "id": "filesManager",
+          "type": "table-shell",
+          "title": "Private files",
+          "toolbarActions": [
+            { "id": "packageUploadButton", "inputId": "packageUploadInput", "accept": ".zip,application/zip", "label": "Upload ZIP", "variant": "primary" }
+          ],
+          "columns": ["File", "Kind", "Actions"],
+          "rowActions": ["Render (for ZIP packages)", "Download", "Delete"]
+        }
+      ]
+    },
+    {
+      "id": "batches",
+      "navGroup": "Manage",
+      "kicker": "Manage",
+      "title": "Batch jobs",
+      "description": "Monitor queued batch jobs or submit a new bulk render from a saved source.",
+      "module": "dashboard/features/batches.js",
+      "supportingModules": ["dashboard/features/assets.js"],
+      "headerActions": [],
+      "sections": [
+        {
+          "id": "batchesStatus",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "id": "batchesManager",
+          "type": "table-shell",
+          "title": "Existing jobs",
+          "toolbarActions": [{ "id": "refreshBatchesBtn", "label": "Refresh jobs" }],
+          "columns": ["Batch", "Status", "Actions"],
+          "rowActions": ["Download ZIP (completed)", "Download PDF (completed)", "Cancel batch (queued/running)"]
+        },
+        {
+          "type": "panel",
+          "title": "New batch",
+          "subtitle": "Select a saved source, provide item data, and submit.",
+          "fields": [
+            { "id": "batchSourceSelect", "type": "select", "label": "Saved source" },
+            {
+              "id": "batchItemsInput",
+              "type": "textarea",
+              "label": "Item data JSON array",
+              "required": true,
+              "uploadHelper": { "buttonId": "batchDataUploadBtn", "inputId": "batchDataUpload", "accept": "application/json,.json", "label": "Upload JSON file" }
+            },
+            { "id": "batchMergeOutput", "type": "checkbox", "label": "Merge batch items into a single unified PDF (mergeOutput: true)" }
+          ],
+          "actions": [{ "id": "submitBatchBtn", "label": "Submit batch", "variant": "primary", "disabledByDefault": true }],
+          "reviewTextId": "batchReview"
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "navGroup": "Manage",
+      "kicker": "Manage",
+      "title": "Activity",
+      "description": "Review authenticated PDF render requests, statuses, and errors.",
+      "module": "dashboard/features/logs.js",
+      "headerActions": ["Refresh (#refreshLogsBtn)"],
+      "sections": [
+        {
+          "type": "list-shell",
+          "title": "Request logs",
+          "toolbarControls": [
+            { "id": "logsStatusFilter", "type": "select", "options": ["all", "success", "error"] },
+            { "id": "logsSort", "type": "select", "options": ["newest", "oldest"] }
+          ],
+          "listId": "logsList",
+          "pagination": {
+            "id": "logsPagination",
+            "statusId": "logsPageStatus",
+            "previousId": "logsPreviousPage",
+            "nextId": "logsNextPage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "navGroup": "Account",
+      "kicker": "Account",
+      "title": "API Keys",
+      "description": "Create credentials for trusted server-side use, then store each key securely and revoke keys you no longer need.",
+      "module": "dashboard/features/keys.js",
+      "headerActions": [],
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Server credentials",
+          "headerAction": { "id": "generateKeyBtn", "label": "Create API key", "variant": "primary" }
+        },
+        {
+          "id": "keysStatus",
+          "type": "status-sink",
+          "hiddenByDefault": true
+        },
+        {
+          "id": "newKeyCard",
+          "type": "conditional-banner",
+          "hiddenByDefault": true,
+          "title": "Copy this key now",
+          "elements": ["newKeyValue"],
+          "actions": [
+            { "id": "copyNewKeyBtn", "label": "Copy Key", "variant": "primary" },
+            { "id": "quickstartNewKeyBtn", "label": "Quickstart Code" }
+          ]
+        },
+        {
+          "id": "keysList",
+          "type": "table-shell",
+          "title": "Existing keys",
+          "subtitle": "Revoke keys you no longer use to stop requests immediately.",
+          "columns": ["Name", "Key ID", "Created", "Last used", "Action"],
+          "rowActions": ["Revoke (with confirmation dialog)"]
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "navGroup": "Account",
+      "kicker": "Account",
+      "title": "Plan and billing",
+      "description": "Review your current PDF capacity and manage your subscription.",
+      "module": "dashboard/features/billing.js",
+      "headerActions": [],
+      "sections": [
+        {
+          "type": "panel",
+          "titleId": "billingPlan",
+          "defaultTitle": "Free",
+          "headerActions": [
+            { "id": "upgradePlanBtn", "label": "Upgrade plan", "variant": "primary" },
+            { "id": "buyOverageBtn", "label": "Buy 1,000 PDFs — $5 USD" },
+            { "id": "manageBillingBtn", "label": "Manage billing", "variant": "primary", "hiddenByDefault": true }
+          ],
+          "elements": ["billingDetail", "billingUsageDetail", "billingQuotaBar", "billingStatus"]
+        },
+        {
+          "type": "info-grid",
+          "layout": "grid-3",
+          "panels": [
+            { "title": "Billing terms & currency" },
+            { "title": "Quota exhaustion policy" },
+            { "title": "Cancellation & refunds", "link": "/refund/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "navGroup": "Footer",
+      "kicker": "Preferences",
+      "title": "Settings",
+      "description": "Configure color scheme and visual preset.",
+      "module": "dashboard/app.js",
+      "headerActions": [],
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Color Scheme",
+          "control": {
+            "id": "settingsSchemeSeg",
+            "type": "segmented",
+            "options": [
+              { "value": "dark", "label": "Dark", "default": true },
+              { "value": "light", "label": "Light" }
+            ]
+          }
+        },
+        {
+          "type": "panel",
+          "title": "Visual Preset",
+          "control": {
+            "id": "settingsPresetGrid",
+            "type": "preset-grid",
+            "source": "DS.preset.list"
+          }
+        }
+      ]
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "dashboardTextDialog",
+      "module": "dashboard/features/dialog.js",
+      "purpose": "Reusable text prompt and confirmation modal",
+      "elements": [
+        "dashboardTextDialogForm",
+        "dashboardDialogKicker",
+        "dashboardDialogTitle",
+        "dashboardDialogDescription",
+        "dashboardDialogField",
+        "dashboardDialogLabel",
+        "dashboardDialogInput",
+        "dashboardDialogCancel",
+        "dashboardDialogConfirm"
+      ]
+    },
+    {
+      "id": "billingPlanDialog",
+      "module": "dashboard/features/billing.js",
+      "purpose": "Plan selection and overage pack purchase modal",
+      "elements": [
+        "billingPlanDialogTitle",
+        "data-dialog-interval (monthly | annual)",
+        "monthlyPlanOptions (starter $19/mo, pro $49/mo)",
+        "annualPlanOptions (starter_annual $190/yr, pro_annual $490/yr)",
+        "dialogBuyOverageBtn ($5 / 1,000 PDFs)",
+        "billingPlanDialogClose"
+      ]
+    },
+    {
+      "id": "quickstartDialog",
+      "module": "dashboard/features/keys.js",
+      "purpose": "Developer quickstart code snippets using active API key",
+      "elements": [
+        "quickstartKeyValue",
+        "quickstartCopyKeyBtn",
+        "tabs: cURL | Node.js | Python | Go | AI Agent",
+        "copyButtons: quickstartCopyCurlBtn | quickstartCopyNodeBtn | quickstartCopyPythonBtn | quickstartCopyGoBtn | quickstartCopyAiBtn",
+        "quickstartDialogClose"
+      ]
+    },
+    {
+      "id": "site-drawer",
+      "module": "drawer-controls.js",
+      "purpose": "Mobile navigation drawer with visual preset and theme controls",
+      "elements": [
+        "mob-nav links: Home, Pricing, API docs, Dashboard, GitHub",
+        "site-drawer-presets: cobalt, emerald, amber, violet, rose, cyan",
+        "theme toggle button (data-action='theme')"
+      ]
+    }
+  ],
+  "redesignNotes": [
+    "Inconsistent Refresh button placement: logs puts Refresh in #dashboardPageActions; sources puts #refreshSourcesBtn in a standalone top row; batches puts #refreshBatchesBtn inside the table toolbar; merge puts #refreshMergeFilesBtn inside a header panel.",
+    "Duplicated appearance controls: theme and visual preset appear both in the settings view and inside the mobile site-drawer.",
+    "create-render mixes 4 source modes where 'Saved source' (#storedSourceWorkspace) does not render inline—it redirects to the batch workflow instead.",
+    "Mental model overlap across Manage views: 'Saved sources' (templates + document sources), 'Files' (rendered PDFs + uploaded ZIPs), and 'Batches' (which consumes saved sources and outputs ZIPs/PDFs).",
+    "billing view gives equal visual weight (3-column grid) to static policy prose alongside the primary plan & quota card."
+  ]
+}
