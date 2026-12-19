@@ -13,6 +13,7 @@ ECR_LIFECYCLE_POLICY_FILE="${ROOT_DIR}/infra/ecr-lifecycle-policy.json"
 
 STACK_NAME="renderpdf"
 ANALYTICS_FUNCTION_NAME="${STACK_NAME}-analytics-node"
+PADDLE_ROTATOR_FUNCTION_NAME="${STACK_NAME}-paddle-key-rotator"
 WEBHOOK_WORKER_FUNCTION_NAME="${STACK_NAME}-webhook-worker"
 ACCOUNT_LINKER_FUNCTION_NAME="${STACK_NAME}-account-linker"
 REGION="us-east-1"
@@ -225,6 +226,14 @@ aws lambda update-function-code \
   --output text 2>/dev/null || echo "Analytics function not yet created"
 
 aws lambda update-function-code \
+  --function-name ${PADDLE_ROTATOR_FUNCTION_NAME} \
+  --zip-file fileb://${ANALYTICS_ZIP} \
+  --region ${REGION} \
+  --profile ${PROFILE} \
+  --query 'LastUpdateStatus' \
+  --output text 2>/dev/null || echo "Paddle key rotator function not yet created"
+
+aws lambda update-function-code \
   --function-name ${WEBHOOK_WORKER_FUNCTION_NAME} \
   --zip-file fileb://${WEBHOOKS_ZIP} \
   --region ${REGION} \
@@ -260,6 +269,11 @@ done
 
 aws lambda wait function-updated \
   --function-name ${ANALYTICS_FUNCTION_NAME} \
+  --region ${REGION} \
+  --profile ${PROFILE} 2>/dev/null || true
+
+aws lambda wait function-updated \
+  --function-name ${PADDLE_ROTATOR_FUNCTION_NAME} \
   --region ${REGION} \
   --profile ${PROFILE} 2>/dev/null || true
 

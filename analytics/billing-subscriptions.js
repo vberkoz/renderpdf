@@ -36,6 +36,7 @@ const {
   OVERAGE_RENDER_CREDITS,
   dateKey,
   paddleRequest,
+  getPaddleApiKey,
 } = require('./billing-common');
 
 function tierFromAttributes(attributes) {
@@ -305,7 +306,7 @@ async function updateQuotaOnSubscriptionChange(userId, occurredAt, attributes, p
 }
 
 async function syncSubscriptionWithPaddle(userId, billing, saveBillingWebhookFn) {
-  const apiKey = process.env.PADDLE_API_KEY || PADDLE_API_KEY;
+  const apiKey = await getPaddleApiKey();
   if (!billing?.subscriptionId || !apiKey) return billing;
   try {
     const result = await paddleRequest(

@@ -132,6 +132,7 @@ const {
   stringValue,
   dateKey,
   paddleRequest,
+  getPaddleApiKey,
 } = require('./billing-common');
 
 const VALID_TIERS = new Set(['free', 'starter', 'pro', 'enterprise']);
@@ -786,7 +787,8 @@ async function deleteAdminUser(event, userId) {
   try {
     // 0. Cancel active Paddle subscription & archive customer before deleting local/Cognito records
     const billing = await getBilling(user.sub);
-    if (process.env.PADDLE_API_KEY && billing) {
+    const paddleApiKey = await getPaddleApiKey();
+    if (paddleApiKey && billing) {
       const activeStatuses = new Set(['active', 'trialing', 'past_due', 'paused']);
       if (
         billing.subscriptionId &&

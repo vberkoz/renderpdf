@@ -63,11 +63,33 @@ try {
   };
 }
 
+let SecretsManagerClient;
+let GetSecretValueCommand;
+try {
+  ({
+    SecretsManagerClient,
+    GetSecretValueCommand,
+  } = require('@aws-sdk/client-secrets-manager'));
+} catch {
+  SecretsManagerClient = class MockSecretsManagerClient {
+    async send() {
+      return {};
+    }
+  };
+  GetSecretValueCommand = class GetSecretValueCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  };
+}
+
 const ddb = new DynamoDBClient({});
 const apigw = new APIGatewayClient({});
+const secretsManager = new SecretsManagerClient({});
 
 let customDdbClient = null;
 let customApigwClient = null;
+let customSecretsManagerClient = null;
 
 function setDdbClient(client) {
   customDdbClient = client;
@@ -77,12 +99,20 @@ function setApigwClient(client) {
   customApigwClient = client;
 }
 
+function setSecretsManagerClient(client) {
+  customSecretsManagerClient = client;
+}
+
 function getDdbClient() {
   return customDdbClient || ddb;
 }
 
 function getApigwClient() {
   return customApigwClient || apigw;
+}
+
+function getSecretsManagerClient() {
+  return customSecretsManagerClient || secretsManager;
 }
 
 const ANALYTICS_INDEX = 'AnalyticsDateIndex';
@@ -203,27 +233,99 @@ function signaturePartsFrom(value) {
   return parts;
 }
 
+const PADDLE_KEY_CACHE_TTL_MS = 5 * 60 * 1000;
+let cachedPaddleSecret = { arn: '', apiKey: '', expiresAt: 0 };
+
+function clearPaddleApiKeyCache() {
+  cachedPaddleSecret = { arn: '', apiKey: '', expiresAt: 0 };
+}
+
+function extractPaddleApiKeyId(apiKey) {
+  const match = String(apiKey || '').trim().match(/^pdl_(?:live|sdbx)_(apikey_[a-z0-9]+)_/i);
+  return match ? match[1] : '';
+}
+
+function parsePaddleSecretString(secretString) {
+  const raw = String(secretString || '').trim();
+  if (!raw) return { apiKey: '', apiKeyId: '' };
+  if (raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        apiKey: String(parsed.apiKey || parsed.PADDLE_API_KEY || '').trim(),
+        apiKeyId: String(parsed.apiKeyId || parsed.PADDLE_API_KEY_ID || '').trim(),
+      };
+    } catch {}
+  }
+  return { apiKey: raw, apiKeyId: '' };
+}
+
+async function getPaddleApiKey({ forceRefresh = false } = {}) {
+  const secretArn = String(process.env.PADDLE_API_KEY_SECRET_ARN || '').trim();
+  const fallback = String(process.env.PADDLE_API_KEY || PADDLE_API_KEY || '').trim();
+  if (!secretArn) return fallback;
+
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    cachedPaddleSecret.arn === secretArn &&
+    cachedPaddleSecret.apiKey &&
+    now < cachedPaddleSecret.expiresAt
+  ) {
+    return cachedPaddleSecret.apiKey;
+  }
+
+  try {
+    const result = await getSecretsManagerClient().send(
+      new GetSecretValueCommand({ SecretId: secretArn })
+    );
+    const parsed = parsePaddleSecretString(result?.SecretString);
+    if (parsed.apiKey) {
+      cachedPaddleSecret = {
+        arn: secretArn,
+        apiKey: parsed.apiKey,
+        expiresAt: now + PADDLE_KEY_CACHE_TTL_MS,
+      };
+      return parsed.apiKey;
+    }
+  } catch (err) {
+    console.warn('Could not load Paddle API key from Secrets Manager:', err?.message || err);
+  }
+  return fallback;
+}
+
 async function paddleRequest(path, options = {}) {
   const apiBase = String(process.env.PADDLE_API_BASE || PADDLE_API_BASE || 'https://api.paddle.com').replace(
     /\/+$/,
     ''
   );
-  const apiKey = process.env.PADDLE_API_KEY || PADDLE_API_KEY;
-  const res = await fetch(`${apiBase}${path}`, {
-    ...options,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'Paddle-Version': '1',
-      Authorization: `Bearer ${apiKey}`,
-      ...(options.headers || {}),
-    },
-  });
-  let payload;
-  try {
-    payload = await res.json();
-  } catch {
-    payload = null;
+  const doFetch = async (apiKey) => {
+    const res = await fetch(`${apiBase}${path}`, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'Paddle-Version': '1',
+        Authorization: `Bearer ${apiKey}`,
+        ...(options.headers || {}),
+      },
+    });
+    let payload;
+    try {
+      payload = await res.json();
+    } catch {
+      payload = null;
+    }
+    return { res, payload };
+  };
+
+  let apiKey = await getPaddleApiKey();
+  let { res, payload } = await doFetch(apiKey);
+  if ((res.status === 401 || res.status === 403) && process.env.PADDLE_API_KEY_SECRET_ARN) {
+    const refreshedKey = await getPaddleApiKey({ forceRefresh: true });
+    if (refreshedKey && refreshedKey !== apiKey) {
+      ({ res, payload } = await doFetch(refreshedKey));
+    }
   }
   if (!res.ok) {
     const error = new Error(payload?.error?.detail || `Paddle API returned ${res.status}`);
@@ -438,8 +540,14 @@ module.exports = {
   apigw,
   setDdbClient,
   setApigwClient,
+  setSecretsManagerClient,
   getDdbClient,
   getApigwClient,
+  getSecretsManagerClient,
+  clearPaddleApiKeyCache,
+  extractPaddleApiKeyId,
+  parsePaddleSecretString,
+  getPaddleApiKey,
   unwrap,
   queryDay,
   monthlyQuotaForBilling,

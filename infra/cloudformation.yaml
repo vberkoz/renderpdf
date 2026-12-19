@@ -59,6 +59,12 @@ Parameters:
     NoEcho: true
     Default: ''
     Description: Paddle API key used to create checkout transactions and portal sessions
+  PaddleRotationDays:
+    Type: Number
+    Default: 60
+    MinValue: 1
+    MaxValue: 365
+    Description: Automatic rotation interval in days for the Paddle API key secret
   PaddleApiBase:
     Type: String
     Default: https://api.paddle.com
@@ -942,6 +948,10 @@ Resources:
                   - 'bedrock:InvokeModel'
                 Resource:
                   - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
+              - Effect: Allow
+                Action:
+                  - 'secretsmanager:GetSecretValue'
+                Resource: !Ref PaddleApiKeySecret
 
   TrialLambdaExecutionRole:
     Type: AWS::IAM::Role
@@ -1275,6 +1285,7 @@ Resources:
           STATS_AUTH_USER: !Ref StatsAuthUsername
           STATS_AUTH_PASSWORD: !Ref StatsAuthPassword
           PADDLE_API_KEY: !Ref PaddleApiKey
+          PADDLE_API_KEY_SECRET_ARN: !Ref PaddleApiKeySecret
           PADDLE_API_BASE: !Ref PaddleApiBase
           PADDLE_CLIENT_TOKEN: !Ref PaddleClientToken
           PADDLE_ENVIRONMENT: !Ref PaddleEnvironment
@@ -1296,6 +1307,73 @@ Resources:
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
           TELEGRAM_CHAT_ID: !Ref TelegramChatId
           BEDROCK_MODEL_ID: amazon.nova-micro-v1:0
+
+  PaddleApiKeySecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub '${AppName}/paddle-api-key'
+      Description: Paddle Billing API key (automatically rotated via AWS Secrets Manager)
+      SecretString: !Sub '{"apiKey":"${PaddleApiKey}"}'
+
+  PaddleKeyRotatorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: 'sts:AssumeRole'
+      ManagedPolicyArns:
+        - 'arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: PaddleSecretRotationAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - 'secretsmanager:DescribeSecret'
+                  - 'secretsmanager:GetSecretValue'
+                  - 'secretsmanager:PutSecretValue'
+                  - 'secretsmanager:UpdateSecretVersionStage'
+                Resource: !Ref PaddleApiKeySecret
+
+  PaddleKeyRotatorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AppName}-paddle-key-rotator'
+      Runtime: nodejs22.x
+      Handler: paddle-key-rotator.handler
+      Role: !GetAtt PaddleKeyRotatorRole.Arn
+      Code:
+        ZipFile: |
+          exports.handler = async () => { throw new Error('Paddle key rotator is initializing'); };
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          PADDLE_API_BASE: !Ref PaddleApiBase
+          PADDLE_ROTATION_GRACE_PERIOD_SECONDS: '3600'
+          PADDLE_KEY_EXPIRY_DAYS: '90'
+
+  PaddleKeyRotatorPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PaddleKeyRotatorFunction
+      Action: lambda:InvokeFunction
+      Principal: secretsmanager.amazonaws.com
+
+  PaddleApiKeyRotationSchedule:
+    Type: AWS::SecretsManager::RotationSchedule
+    DependsOn: PaddleKeyRotatorPermission
+    Properties:
+      SecretId: !Ref PaddleApiKeySecret
+      RotationLambdaARN: !GetAtt PaddleKeyRotatorFunction.Arn
+      RotateImmediatelyOnUpdate: false
+      RotationRules:
+        AutomaticallyAfterDays: !Ref PaddleRotationDays
 
   RestApi:
     Type: AWS::ApiGateway::RestApi
@@ -2840,7 +2918,7 @@ Resources:
 
   # API Gateway deployments are immutable snapshots. Bump this logical ID when
   # routes or methods change so CloudFormation publishes them to the prod stage.
-  ApiDeploymentV40:
+  ApiDeploymentV42:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - ApiRootGetMethod

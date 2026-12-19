@@ -43,6 +43,7 @@ const {
   stringValue,
   numberValue,
   paddleRequest,
+  getPaddleApiKey,
 } = common;
 
 const {
@@ -233,7 +234,7 @@ async function createCheckout(request) {
   const isOverage = tier === 'overage';
   if (!isOverage && !Object.hasOwn(PADDLE_PRICES, tier))
     return customerResponse(422, { error: 'Choose a valid plan' });
-  const apiKey = process.env.PADDLE_API_KEY || PADDLE_API_KEY;
+  const apiKey = await getPaddleApiKey();
   const clientToken = process.env.PADDLE_CLIENT_TOKEN || PADDLE_CLIENT_TOKEN;
   const checkoutUrl = process.env.PADDLE_CHECKOUT_URL || PADDLE_CHECKOUT_URL;
   const environment = process.env.PADDLE_ENVIRONMENT || PADDLE_ENVIRONMENT;
@@ -270,7 +271,10 @@ async function createCheckout(request) {
     return customerResponse(200, { transactionId, clientToken, environment });
   } catch (err) {
     console.error('Could not create Paddle checkout', err);
-    return customerResponse(502, { error: 'Could not start checkout' });
+    return customerResponse(502, {
+      error: 'Could not start checkout',
+      ...(err?.code ? { code: err.code } : {}),
+    });
   }
 }
 
@@ -280,7 +284,7 @@ async function openBillingPortal(request) {
   const billing = await getBilling(userId);
   if (!billing?.paddleCustomerId)
     return customerResponse(404, { error: 'No subscription is linked to this account' });
-  const apiKey = process.env.PADDLE_API_KEY || PADDLE_API_KEY;
+  const apiKey = await getPaddleApiKey();
   if (!apiKey) return customerResponse(503, { error: 'Billing is not configured yet' });
   try {
     const result = await paddleRequest(
@@ -324,7 +328,7 @@ async function changePlan(request) {
     ] ||
     '';
   if (!priceID) return customerResponse(422, { error: 'Choose a valid plan' });
-  const apiKey = process.env.PADDLE_API_KEY || PADDLE_API_KEY;
+  const apiKey = await getPaddleApiKey();
   if (!apiKey)
     return customerResponse(503, { error: 'Billing is not configured yet' });
 
