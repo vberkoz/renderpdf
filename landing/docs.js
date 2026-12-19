@@ -22,7 +22,6 @@ function initDocs() {
         '#render-document': '/docs/api/render-document/',
         '#pdf-security': '/docs/api/pdf-security/',
         '#markdown': '/docs/api/markdown/',
-        '#render-url': '/docs/api/render-url/',
         '#render-upload': '/docs/api/render-upload/',
         '#templates': '/docs/api/templates/',
         '#render-template': '/docs/api/render-template/',

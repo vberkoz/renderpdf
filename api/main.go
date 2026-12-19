@@ -34,15 +34,6 @@ type Request struct {
 	Options       *documentRenderOptions `json:"options,omitempty"`
 }
 
-type URLRequest struct {
-	URL           string                 `json:"url"`
-	Headers       map[string]string      `json:"headers,omitempty"`
-	Cookies       []urlCookie            `json:"cookies,omitempty"`
-	WebhookURL    string                 `json:"webhookUrl,omitempty"`
-	WebhookSecret string                 `json:"webhookSecret,omitempty"`
-	Options       *documentRenderOptions `json:"options,omitempty"`
-}
-
 type Response struct {
 	RequestID     string          `json:"requestId"`
 	FileID        string          `json:"fileId,omitempty"`
@@ -183,11 +174,10 @@ func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events
 	if normalizeErr != nil {
 		return renderErrorResponse(normalizeErr, corsHeaders), nil
 	}
-	isURLRender := normalized.Kind == renderKindURL
 	isPackageRender := normalized.Kind == renderKindUpload
 	isTemplateRender := normalized.Kind == renderKindTemplate
 	isDocumentRender := normalized.Kind == renderKindDocument
-	if (isCanonicalRenderRequest(request) || isDocumentRender || isTemplateRender || isURLRender || isPackageRender) && request.HTTPMethod != "POST" {
+	if (isCanonicalRenderRequest(request) || isDocumentRender || isTemplateRender || isPackageRender) && request.HTTPMethod != "POST" {
 		return errorResponse(404, "Not found", corsHeaders), nil
 	}
 	plan := "api"
@@ -233,7 +223,7 @@ func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events
 		}
 	}
 
-	var html, renderURL, packageURL, webhookURL, webhookSecret, displayName string
+	var html, packageURL, webhookURL, webhookSecret, displayName string
 	var documentOptions documentRenderOptions
 	var packageCleanup func()
 	defer func() {
@@ -275,40 +265,6 @@ func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events
 		displayName = templateRequest.Label
 		webhookURL, webhookSecret = templateRequest.WebhookURL, templateRequest.WebhookSecret
 		analytics.HTMLBytes = int64(len(html))
-	} else if isURLRender {
-		var req URLRequest
-		if err := json.Unmarshal([]byte(normalized.Body), &req); err != nil {
-			analytics.ErrorType = "validation"
-			return errorResponse(400, "Invalid request", corsHeaders), nil
-		}
-		validatedURL, err := validateRenderURL(req.URL)
-		if err != nil {
-			analytics.ErrorType = "validation"
-			return errorResponse(400, err.Error(), corsHeaders), nil
-		}
-		scrubbedHeaders, err := validateAndScrubURLHeaders(validatedURL, req.Headers)
-		if err != nil {
-			analytics.ErrorType = "validation"
-			return renderErrorResponse(err, corsHeaders), nil
-		}
-		validatedCookies, err := validateURLCookies(validatedURL, req.Cookies)
-		if err != nil {
-			analytics.ErrorType = "validation"
-			return renderErrorResponse(err, corsHeaders), nil
-		}
-		if req.Options != nil {
-			if err := validateDocumentOptions(req.Options); err != nil {
-				analytics.ErrorType = "validation"
-				return renderErrorResponse(err, corsHeaders), nil
-			}
-			documentOptions = *req.Options
-		}
-		documentOptions.CustomHeaders = scrubbedHeaders
-		documentOptions.CustomCookies = validatedCookies
-		renderURL = validatedURL
-		webhookURL = req.WebhookURL
-		webhookSecret = req.WebhookSecret
-		analytics.HTMLBytes = int64(len(renderURL))
 	} else if isPackageRender {
 		var req packageRenderRequest
 		if err := json.Unmarshal([]byte(normalized.Body), &req); err != nil {
@@ -465,8 +421,6 @@ func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events
 	var err error
 	if isDocumentRender {
 		pdfBytes, err = generateDocumentPDFWithOptions(renderCtx, html, documentOptions)
-	} else if isURLRender {
-		pdfBytes, err = generatePDFURLWithDocumentOptions(renderCtx, renderURL, documentOptions)
 	} else if isPackageRender {
 		pdfBytes, err = generatePDFURLWithDocumentOptions(renderCtx, packageURL, documentOptions)
 	} else {

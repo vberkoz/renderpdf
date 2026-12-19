@@ -41,10 +41,9 @@ Request shape:
 ```
 
 ### Supported `source.type` Modes
-- `html`: `{"type": "html", "content": "..."}`. When `data` or `css` is also provided (Document JSON mode), `<script>`, `<iframe>`, `<link>`, event handlers (`on*`), asset attributes (`src`, `srcset`, `poster`, `data`, `background`), and CSS `url()`/`@import`/`@page` are rejected (`422`) — use inline `<svg>`, built-in `{{qrcode}}`/`{{barcode}}` helpers, or `url`/`upload` for external assets.
+- `html`: `{"type": "html", "content": "..."}`. When `data` or `css` is also provided (Document JSON mode), `<script>`, `<iframe>`, `<link>`, event handlers (`on*`), asset attributes (`src`, `srcset`, `poster`, `data`, `background`), and CSS `url()`/`@import`/`@page` are rejected (`422`) — use inline `<svg>`, built-in `{{qrcode}}`/`{{barcode}}` helpers, or `upload` for external assets.
 - `markdown`: `{"type": "markdown", "content": "# {{title}}"}` (GitHub-Flavored Markdown with auto-escaped bindings).
 - `template`: `{"type": "template", "templateId": "tmpl_...", "variables": {...}}`
-- `url`: `{"type": "url", "url": "https://example.com", "headers": {...}, "cookies": [...]}` (SSRF-protected; custom headers are scoped to the target origin).
 - `upload`: `{"type": "upload", "uploadId": "upload_...", "entrypoint": "index.html"}` (ZIP bundle from `POST /files/upload`).
 - `stored`: `{"type": "stored", "id": "src_...", "variables": {...}}` (reusable saved source or template).
 

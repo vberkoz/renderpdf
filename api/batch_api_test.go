@@ -377,20 +377,7 @@ func TestRenderBatchNormalizedSourcePropagatesOptions(t *testing.T) {
 		t.Fatalf("expected template variable preserved in batch template: %s", gotHTML)
 	}
 
-	// 4. renderKindURL
-	gotURL, gotURLOpts = "", documentRenderOptions{}
-	normURL, err := normalizeCanonicalRenderRequestWithOwner(context.Background(), `{"version":"1","source":{"type":"url","url":"https://93.184.216.34/doc.html"},`+optsJSON+`}`, "customer-a")
-	if err != nil || normURL.Kind != renderKindURL {
-		t.Fatalf("normalize url = %#v, err = %v", normURL, err)
-	}
-	if _, err := renderBatchNormalizedSource(context.Background(), "customer-a", normURL); err != nil {
-		t.Fatalf("renderBatchNormalizedSource(url) err = %v", err)
-	}
-	if gotURL != "https://93.184.216.34/doc.html" || gotURLOpts.Format != "Letter" || gotURLOpts.Margin != "12mm" || !gotURLOpts.isLandscape() || gotURLOpts.DisplayHeaderFooter == nil || *gotURLOpts.DisplayHeaderFooter != false {
-		t.Fatalf("url propagation failed: url=%q opts=%#v", gotURL, gotURLOpts)
-	}
-
-	// 5. renderKindUpload
+	// 4. renderKindUpload
 	gotURL, gotURLOpts = "", documentRenderOptions{}
 	normUpload, err := normalizeCanonicalRenderRequestWithOwner(context.Background(), `{"version":"1","source":{"type":"upload","uploadId":"0f8fad5b-d9cb-469f-a165-70867728950e","entrypoint":"index.html"},`+optsJSON+`}`, "customer-a")
 	if err != nil || normUpload.Kind != renderKindUpload {
@@ -403,10 +390,9 @@ func TestRenderBatchNormalizedSourcePropagatesOptions(t *testing.T) {
 		t.Fatalf("upload propagation failed: url=%q opts=%#v", gotURL, gotURLOpts)
 	}
 
-	// 6. Validation errors return 422 renderError across html/url/upload/template
+	// 5. Validation errors return 422 renderError across html/upload/template
 	for _, bad := range []normalizedRenderRequest{
 		{Kind: renderKindHTML, Body: `{"html":"<p>Hi</p>","options":{"format":"Invalid"}}`},
-		{Kind: renderKindURL, Body: `{"url":"https://93.184.216.34/doc.html","options":{"margin":"99mm"}}`},
 		{Kind: renderKindUpload, Body: `{"uploadId":"0f8fad5b-d9cb-469f-a165-70867728950e","options":{"format":"Invalid"}}`},
 		{Kind: renderKindTemplate, Body: `{"templateId":"tpl-1","variables":{"secret":"x"},"options":{"margin":"99mm"}}`},
 	} {

@@ -157,9 +157,9 @@ func errorsAsRenderError(err error, target **renderError) bool {
 	return false
 }
 
-func TestCanonicalRenderRequestURLWithWaitFor(t *testing.T) {
+func TestCanonicalRenderRequestUploadWithWaitFor(t *testing.T) {
 	body := `{
-		"source": { "type": "url", "url": "https://dashboard.internal/reports/123" },
+		"source": { "type": "upload", "uploadId": "0f8fad5b-d9cb-469f-a165-70867728950e" },
 		"options": {
 			"waitFor": {
 				"selector": "#analytics-chart svg",
@@ -174,15 +174,15 @@ func TestCanonicalRenderRequestURLWithWaitFor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("normalizeRenderRequest() error = %v", err)
 	}
-	if normalized.Kind != renderKindURL {
-		t.Fatalf("normalized.Kind = %s, want %s", normalized.Kind, renderKindURL)
+	if normalized.Kind != renderKindUpload {
+		t.Fatalf("normalized.Kind = %s, want %s", normalized.Kind, renderKindUpload)
 	}
-	var req URLRequest
+	var req packageRenderRequest
 	if err := json.Unmarshal([]byte(normalized.Body), &req); err != nil {
-		t.Fatalf("json.Unmarshal(URLRequest) error = %v", err)
+		t.Fatalf("json.Unmarshal(packageRenderRequest) error = %v", err)
 	}
-	if req.URL != "https://dashboard.internal/reports/123" {
-		t.Fatalf("req.URL = %s", req.URL)
+	if req.UploadID != "0f8fad5b-d9cb-469f-a165-70867728950e" {
+		t.Fatalf("req.UploadID = %s", req.UploadID)
 	}
 	if req.Options == nil || req.Options.getWaitForSelector() != "#analytics-chart svg" || req.Options.getTimeoutMs() != 5000 {
 		t.Fatalf("req.Options = %#v", req.Options)
@@ -274,7 +274,7 @@ func TestNetworkIdleTracker(t *testing.T) {
 
 func TestWaitForOptionsFullConfiguration(t *testing.T) {
 	body := `{
-		"source": { "type": "url", "url": "https://example.com/dashboard" },
+		"source": { "type": "upload", "uploadId": "0f8fad5b-d9cb-469f-a165-70867728950e" },
 		"options": {
 			"waitFor": {
 				"selector": "#chart canvas",
@@ -292,9 +292,9 @@ func TestWaitForOptionsFullConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("normalizeRenderRequest() error = %v", err)
 	}
-	var req URLRequest
+	var req packageRenderRequest
 	if err := json.Unmarshal([]byte(normalized.Body), &req); err != nil {
-		t.Fatalf("json.Unmarshal(URLRequest) error = %v", err)
+		t.Fatalf("json.Unmarshal(packageRenderRequest) error = %v", err)
 	}
 	if req.Options == nil {
 		t.Fatal("expected req.Options to be non-nil")

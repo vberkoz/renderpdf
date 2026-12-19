@@ -56,8 +56,6 @@ func TestCanonicalRenderRequestNormalizesSpecializedSources(t *testing.T) {
 		kind string
 	}{
 		{"template", `{"version":"1","source":{"type":"template","templateId":"invoice","variables":{"name":"Ada"}}}`, renderKindTemplate},
-		{"url", `{"version":"1","source":{"type":"url","url":"https://example.com"}}`, renderKindURL},
-		{"url_with_headers_and_cookies", `{"version":"1","source":{"type":"url","url":"https://example.com","headers":{"Authorization":"Bearer token123"},"cookies":[{"name":"sid","value":"abc"}]}}`, renderKindURL},
 		{"upload", `{"version":"1","source":{"type":"upload","uploadId":"0f8fad5b-d9cb-469f-a165-70867728950e","entrypoint":"index.html"}}`, renderKindUpload},
 	}
 	for _, test := range tests {
@@ -73,13 +71,7 @@ func TestCanonicalRenderRequestNormalizesSpecializedSources(t *testing.T) {
 func TestCanonicalRenderRequestRejectsInvalidSourceContract(t *testing.T) {
 	tests := []string{
 		`{"version":"2","source":{"type":"html","content":"<p>x</p>"}}`,
-		`{"version":"1","source":{"type":"html","content":"<p>x</p>","url":"https://example.com"}}`,
-		`{"version":"1","source":{"type":"html","content":"<p>x</p>","headers":{"Authorization":"Bearer x"}}}`,
-		`{"version":"1","source":{"type":"markdown","content":"# x","cookies":[{"name":"a","value":"b"}]}}`,
-		`{"version":"1","source":{"type":"template","templateId":"t1","headers":{"X-Test":"1"}}}`,
-		`{"version":"1","source":{"type":"upload","uploadId":"u1","headers":{"X-Test":"1"}}}`,
-		`{"version":"1","source":{"type":"stored","id":"s1","headers":{"X-Test":"1"}}}`,
-		`{"version":"1","source":{"type":"url","url":"https://example.com"},"css":"p{}"}`,
+		`{"version":"1","source":{"type":"url","url":"https://example.com"}}`,
 		`{"version":"1","source":{"type":"unknown"}}`,
 		`{"version":"1","source":{"type":"html","content":"<p>x</p>","unexpected":true}}`,
 	}
@@ -190,22 +182,6 @@ func TestCanonicalRenderRequestPreservesOptionsAcrossAllSixSources(t *testing.T)
 				}
 				if req.Options == nil || req.Options.Format != "Letter" || req.Options.Margin != "12mm" || !req.Options.isLandscape() || req.Options.DisplayHeaderFooter == nil || !*req.Options.DisplayHeaderFooter {
 					t.Fatalf("template options lost: %#v", req.Options)
-				}
-			},
-		},
-		{
-			name:       "url",
-			body:       `{"version":"1","source":{"type":"url","url":"https://example.com"},` + optsJSON + `}`,
-			wantKind:   renderKindURL,
-			wantSource: "url",
-			wantMode:   "inline",
-			check: func(t *testing.T, n normalizedRenderRequest) {
-				var req URLRequest
-				if err := json.Unmarshal([]byte(n.Body), &req); err != nil {
-					t.Fatal(err)
-				}
-				if req.Options == nil || req.Options.Format != "Letter" || req.Options.Margin != "12mm" || !req.Options.isLandscape() || req.Options.DisplayHeaderFooter == nil || !*req.Options.DisplayHeaderFooter {
-					t.Fatalf("url options lost: %#v", req.Options)
 				}
 			},
 		},
@@ -450,5 +426,69 @@ func TestUnifiedTemplateAndStoredSourcesCrossResolution(t *testing.T) {
 	}
 	if tplReq3.Options == nil || tplReq3.Options.Margin != "15mm" {
 		t.Fatalf("expected saved source options to be preserved, got %#v", tplReq3.Options)
+	}
+}
+
+func TestDashboardDocumentRenderNormalizesCanonicalAndLegacySources(t *testing.T) {
+	tests := []struct {
+		name          string
+		body          string
+		wantKind      string
+		wantCanonical bool
+		wantSource    string
+	}{
+		{
+			name:          "canonical upload",
+			body:          `{"version":"1","source":{"type":"upload","uploadId":"file_zip_123"},"options":{"format":"Letter","margin":"1in"}}`,
+			wantKind:      renderKindUpload,
+			wantCanonical: true,
+			wantSource:    "upload",
+		},
+		{
+			name:          "canonical html",
+			body:          `{"version":"1","source":{"type":"html","content":"<p>Hello</p>"}}`,
+			wantKind:      renderKindHTML,
+			wantCanonical: true,
+			wantSource:    "html",
+		},
+		{
+			name:          "legacy html document",
+			body:          `{"version":"1","html":"<p>Hello</p>","data":{}}`,
+			wantKind:      renderKindDocument,
+			wantCanonical: false,
+		},
+		{
+			name:          "markdown document",
+			body:          `{"version":"1","source":{"type":"markdown","content":"# Hello"},"data":{}}`,
+			wantKind:      renderKindDocument,
+			wantCanonical: false,
+		},
+		{
+			name:          "empty object",
+			body:          `{}`,
+			wantKind:      renderKindDocument,
+			wantCanonical: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			normalized, err := normalizeRenderRequest(context.Background(), events.APIGatewayProxyRequest{
+				Resource: dashboardDocumentRenderResource,
+				Body:     tc.body,
+			}, "customer-a")
+			if err != nil {
+				t.Fatalf("normalizeRenderRequest() error = %v", err)
+			}
+			if normalized.Kind != tc.wantKind {
+				t.Fatalf("Kind = %q, want %q", normalized.Kind, tc.wantKind)
+			}
+			if normalized.Canonical != tc.wantCanonical {
+				t.Fatalf("Canonical = %v, want %v", normalized.Canonical, tc.wantCanonical)
+			}
+			if tc.wantSource != "" && normalized.SourceType != tc.wantSource {
+				t.Fatalf("SourceType = %q, want %q", normalized.SourceType, tc.wantSource)
+			}
+		})
 	}
 }

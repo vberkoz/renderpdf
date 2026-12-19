@@ -1159,7 +1159,6 @@ components:
         - $ref: '#/components/schemas/HtmlRenderSource'
         - $ref: '#/components/schemas/MarkdownRenderSource'
         - $ref: '#/components/schemas/TemplateRenderSource'
-        - $ref: '#/components/schemas/UrlRenderSource'
         - $ref: '#/components/schemas/UploadRenderSource'
         - $ref: '#/components/schemas/StoredRenderSource'
       discriminator:
@@ -1168,7 +1167,6 @@ components:
           html: '#/components/schemas/HtmlRenderSource'
           markdown: '#/components/schemas/MarkdownRenderSource'
           template: '#/components/schemas/TemplateRenderSource'
-          url: '#/components/schemas/UrlRenderSource'
           upload: '#/components/schemas/UploadRenderSource'
           stored: '#/components/schemas/StoredRenderSource'
 
@@ -1183,7 +1181,7 @@ components:
         RenderPDF enforces strict deterministic HTML/CSS safety: `<script>`, `<iframe>`, `<link>`,
         event-handler attributes (`on*`), asset attributes (`src`, `srcset`, `poster`, `data`, `background`),
         and CSS `url()`, `@import`, or `@page` rules are disallowed (422). Use inline `<svg>`,
-        server-side `{{qrcode}}` / `{{barcode}}` helpers, or `source.type: "url"` / `"upload"` for external assets.
+        server-side `{{qrcode}}` / `{{barcode}}` helpers, or `source.type: "upload"` for external assets.
       properties:
         type:
           type: string
@@ -1226,55 +1224,6 @@ components:
         variables:
           type: object
           additionalProperties: true
-
-    UrlCookie:
-      type: object
-      required:
-        - name
-        - value
-      additionalProperties: false
-      properties:
-        name:
-          type: string
-        value:
-          type: string
-        domain:
-          type: string
-        path:
-          type: string
-        secure:
-          type: boolean
-        httpOnly:
-          type: boolean
-        sameSite:
-          type: string
-          enum: [Strict, Lax, None]
-
-    UrlRenderSource:
-      type: object
-      required:
-        - type
-        - url
-      additionalProperties: false
-      description: Public HTTP/HTTPS URL source. Private/loopback/metadata IPs are blocked by SSRF protections.
-      properties:
-        type:
-          type: string
-          enum: [url]
-        url:
-          type: string
-          format: uri
-          example: 'https://example.com/invoice'
-        headers:
-          type: object
-          additionalProperties:
-            type: string
-          description: Optional custom headers scoped strictly to the target origin (hop-by-hop headers scrubbed).
-        cookies:
-          type: array
-          items:
-            $ref: '#/components/schemas/UrlCookie'
-          description: Optional cookies scoped to the target origin.
 
     UploadRenderSource:
       type: object

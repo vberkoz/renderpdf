@@ -84,12 +84,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://renderpdf.vberkoz.com/docs/api/render-url/</loc>
-    <lastmod>2026-09-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://renderpdf.vberkoz.com/docs/api/markdown/</loc>
     <lastmod>2026-09-21</lastmod>
     <changefreq>monthly</changefreq>

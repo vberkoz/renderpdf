@@ -280,16 +280,6 @@ func TestShouldUseWarmPoolIsolation(t *testing.T) {
 	if shouldUseWarmPool("http://example.com/invoice", documentRenderOptions{}) {
 		t.Fatal("expected external http:// URL to bypass warm pool")
 	}
-	if shouldUseWarmPool("data:text/html,<h1>Hi</h1>", documentRenderOptions{
-		CustomCookies: []urlCookie{{Name: "session", Value: "secret", Domain: "example.com"}},
-	}) {
-		t.Fatal("expected custom cookies to bypass warm pool")
-	}
-	if shouldUseWarmPool("data:text/html,<h1>Hi</h1>", documentRenderOptions{
-		CustomHeaders: map[string]string{"Authorization": "Bearer secret"},
-	}) {
-		t.Fatal("expected custom headers to bypass warm pool")
-	}
 
 	t.Setenv("CHROME_WARM_POOL", "false")
 	if shouldUseWarmPool("data:text/html,<h1>Hi</h1>", documentRenderOptions{}) {

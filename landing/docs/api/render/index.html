@@ -72,7 +72,6 @@
                             <a href="/docs/api/pdf-security/">Password &amp; security</a>
                             <a href="/docs/api/compliance/">Compliance &amp; Factur-X</a>
                             <a href="/docs/api/markdown/">Markdown</a>
-                            <a href="/docs/api/render-url/">Public URL</a>
                             <a href="/docs/api/render-upload/">Local package</a>
                         </details>
                         <details class="docs-group sidebar-group">
@@ -128,7 +127,7 @@
                             <code>source</code>
                             <span class="type">object</span>
                             <span class="required">required</span>
-                            <p>A versioned source object. Use <code>{ "type": "html", "content": "..." }</code> for controlled HTML/CSS documents, or <code>markdown</code>, <code>template</code>, <code>url</code>, <code>upload</code>, or <code>stored</code> for the matching source mode. When top-level <code>data</code> or <code>css</code> is supplied with <code>source.type: "html"</code>, external asset attributes (<code>src</code>, <code>srcset</code>, <code>link</code>), <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, and CSS <code>url()</code>/<code>@import</code>/<code>@page</code> are rejected (<code>422</code>) — use inline <code>&lt;svg&gt;</code>, <code>{{qrcode}}</code>/<code>{{barcode}}</code> helpers, <code>url</code>, or <code>upload</code>.</p>
+                            <p>A versioned source object. Use <code>{ "type": "html", "content": "..." }</code> for controlled HTML/CSS documents, or <code>markdown</code>, <code>template</code>, <code>upload</code>, or <code>stored</code> for the matching source mode. When top-level <code>data</code> or <code>css</code> is supplied with <code>source.type: "html"</code>, external asset attributes (<code>src</code>, <code>srcset</code>, <code>link</code>), <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, and CSS <code>url()</code>/<code>@import</code>/<code>@page</code> are rejected (<code>422</code>) — use inline <code>&lt;svg&gt;</code>, <code>{{qrcode}}</code>/<code>{{barcode}}</code> helpers, or <code>upload</code>.</p>
                         </div>
                         <div class="property-row">
                             <code>css</code>

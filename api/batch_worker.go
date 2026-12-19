@@ -274,33 +274,6 @@ func renderBatchNormalizedSource(ctx context.Context, owner string, normalized n
 		}
 		resolved := transformBarcodes(rewriteTfoot(injectPrintCSS(html)))
 		return batchHTMLPDFRenderer(ctx, resolved, opts)
-	case renderKindURL:
-		var request URLRequest
-		if err := json.Unmarshal([]byte(normalized.Body), &request); err != nil {
-			return nil, &renderError{Code: "batch_url_request_invalid", Message: "Invalid URL render request", Status: 422}
-		}
-		url, err := validateRenderURL(request.URL)
-		if err != nil {
-			return nil, &renderError{Code: "batch_url_invalid", Message: err.Error(), Status: 422}
-		}
-		scrubbedHeaders, err := validateAndScrubURLHeaders(url, request.Headers)
-		if err != nil {
-			return nil, err
-		}
-		validatedCookies, err := validateURLCookies(url, request.Cookies)
-		if err != nil {
-			return nil, err
-		}
-		var opts documentRenderOptions
-		if request.Options != nil {
-			if err := validateDocumentOptions(request.Options); err != nil {
-				return nil, err
-			}
-			opts = *request.Options
-		}
-		opts.CustomHeaders = scrubbedHeaders
-		opts.CustomCookies = validatedCookies
-		return batchURLPDFRenderer(ctx, url, opts)
 	case renderKindUpload:
 		var request packageRenderRequest
 		if err := json.Unmarshal([]byte(normalized.Body), &request); err != nil {

@@ -30,7 +30,7 @@ versioned source union is:
 }
 ```
 
-Valid `source.type` values are `html`, `markdown`, `template`, `url`, `upload`,
+Valid `source.type` values are `html`, `markdown`, `template`, `upload`,
 and `stored`. The first two use `content`; template uses `templateId` and
 `variables`; URL uses `url`; upload uses `uploadId` and optional `entrypoint`.
 Stored uses a saved source `id`.

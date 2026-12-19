@@ -158,35 +158,7 @@ func TestAllSourceTypesPDFDimensions(t *testing.T) {
 		assertPDFNoDefaultFooter(t, pdfBytes)
 	})
 
-	// 4. url (using allowed file:// path under /tmp/renderpdf-package-*)
-	t.Run("url", func(t *testing.T) {
-		norm, err := normalizeCanonicalRenderRequestWithOwner(ctx, `{"version":"1","source":{"type":"url","url":"https://example.com"},`+optsJSON+`}`, "customer-a")
-		if err != nil {
-			t.Fatal(err)
-		}
-		var req URLRequest
-		if err := json.Unmarshal([]byte(norm.Body), &req); err != nil {
-			t.Fatal(err)
-		}
-		dir, err := os.MkdirTemp("/tmp", "renderpdf-package-urltest-")
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() { _ = os.RemoveAll(dir) })
-		entryPath := filepath.Join(dir, "index.html")
-		if err := os.WriteFile(entryPath, []byte(`<!doctype html><html><head><style>@page { size: A4 portrait; }</style></head><body><h1>URL</h1></body></html>`), 0600); err != nil {
-			t.Fatal(err)
-		}
-		fileURL := (&url.URL{Scheme: "file", Path: entryPath}).String()
-		pdfBytes, err := generatePDFURLWithDocumentOptions(ctx, fileURL, *req.Options)
-		if err != nil {
-			t.Fatal(err)
-		}
-		assertLetterLandscapeDims(t, "url", pdfBytes)
-		assertPDFNoDefaultFooter(t, pdfBytes)
-	})
-
-	// 5. upload (in-memory ZIP -> extract + injectPackageCSP)
+	// 4. upload (in-memory ZIP -> extract + injectPackageCSP)
 	t.Run("upload", func(t *testing.T) {
 		norm, err := normalizeCanonicalRenderRequestWithOwner(ctx, `{"version":"1","source":{"type":"upload","uploadId":"0f8fad5b-d9cb-469f-a165-70867728950e","entrypoint":"index.html"},`+optsJSON+`}`, "customer-a")
 		if err != nil {
