@@ -227,27 +227,24 @@
     const isTemplate = mode === 'template';
     const isMarkdown = mode === 'markdown';
     const isStored = mode === 'stored';
-    const isUrl = mode === 'url';
     const templateWorkspace = document.getElementById('templateWorkspace');
     const documentWorkspace = document.getElementById('documentWorkspace');
     const storedSourceWorkspace = document.getElementById('storedSourceWorkspace');
-    const urlWorkspace = document.getElementById('urlWorkspace');
 
     if (templateWorkspace) templateWorkspace.hidden = !isTemplate;
-    if (documentWorkspace) documentWorkspace.hidden = isTemplate || isStored || isUrl;
+    if (documentWorkspace) documentWorkspace.hidden = isTemplate || isStored;
     if (storedSourceWorkspace) storedSourceWorkspace.hidden = !isStored;
-    if (urlWorkspace) urlWorkspace.hidden = !isUrl;
     document.querySelectorAll('[data-source-choice]').forEach((choice) => {
       const selected = choice.dataset.sourceChoice === mode;
       choice.classList.toggle('is-selected', selected);
       choice.setAttribute('aria-pressed', String(selected));
     });
-    if (!isTemplate && !isStored && !isUrl) setDocumentEditorMode(isMarkdown ? 'markdown' : 'html', loadSample);
+    if (!isTemplate && !isStored) setDocumentEditorMode(isMarkdown ? 'markdown' : 'html', loadSample);
 
     const editors = getCodeEditors();
     window.requestAnimationFrame(() => {
       Object.values(editors).forEach((editor) => editor.refresh());
-      if (!isTemplate && !isStored && !isUrl) syncDocumentPreviewStageHeight();
+      if (!isTemplate && !isStored) syncDocumentPreviewStageHeight();
     });
   }
 

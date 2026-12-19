@@ -80,10 +80,6 @@
                 <div class="rail-h">Account</div>
                 <a class="nav-i" href="/app/?view=keys" data-dashboard-nav="keys" title="API Keys"><i data-lucide="key-round"></i><span class="nav-t">API Keys</span></a>
                 <a class="nav-i" href="/app/?view=billing" data-dashboard-nav="billing" title="Billing"><i data-lucide="credit-card"></i><span class="nav-t">Billing</span></a>
-                <div class="rail-h">Links</div>
-                <a class="nav-i" href="/" title="Website"><i data-lucide="external-link"></i><span class="nav-t">Website</span></a>
-                <a class="nav-i" href="/docs/api/" title="API docs"><i data-lucide="book-open"></i><span class="nav-t">API docs</span></a>
-                <a class="nav-i" href="https://github.com/vberkoz/renderpdf" title="GitHub"><i data-lucide="code-2"></i><span class="nav-t">GitHub</span></a>
             </nav>
             <div class="rail-foot">
                 <a class="nav-i" href="/app/?view=settings" data-dashboard-nav="settings" title="Settings"><i data-lucide="settings"></i><span class="nav-t">Settings</span></a>
@@ -233,7 +229,7 @@
                                 <p id="billingDetail">Free includes 25 PDFs each month. Upgrade for more capacity.</p>
                                 <p id="billingUsageDetail" class="t-meta mono">Current usage: <span class="skel skel-t w-25" aria-hidden="true"></span></p>
                                 <progress id="billingQuotaBar" class="rpdf-quota-bar" max="100" value="0" aria-label="Monthly billing quota used"></progress>
-                                <div id="billingStatus" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                <div id="billingStatus" class="rpdf-status-sink" hidden></div>
                             </div>
                         </section>
                         <div class="grid-3">
@@ -265,7 +261,7 @@
                             </div>
                         </section>
 
-                        <div id="keysStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="keysStatus" class="rpdf-status-sink" hidden></div>
 
                         <section id="newKeyCard" class="panel" aria-labelledby="new-key-title" hidden>
                             <div class="panel-h">
@@ -294,23 +290,18 @@
 
                     <!-- CREATE PDF -->
                     <article class="stack" data-dashboard-view="create-render" aria-labelledby="dashboardPageTitle" hidden>
-                        <div id="templatesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="templatesStatus" class="rpdf-status-sink" hidden></div>
 
-                        <section class="panel" aria-labelledby="source-choice-title">
-                            <div class="panel-h">
-                                <h2 id="source-choice-title" class="panel-t"><i data-lucide="layers"></i> Choose a source</h2>
+                        <div id="createSourceToolbar" class="toolbar rpdf-source-bar" role="toolbar" aria-label="PDF source mode">
+                            <h2 id="source-choice-title" class="panel-t"><i data-lucide="layers"></i> Source</h2>
+                            <input id="createRenderModeInput" type="hidden" value="template">
+                            <div class="seg" data-seg role="group" aria-label="PDF source">
+                                <button type="button" data-source-choice="template" aria-pressed="true">Template</button>
+                                <button type="button" data-source-choice="stored" aria-pressed="false">Saved source</button>
+                                <button type="button" data-source-choice="html" aria-pressed="false">Inline HTML/CSS</button>
+                                <button type="button" data-source-choice="markdown" aria-pressed="false">Markdown</button>
                             </div>
-                            <div class="panel-b stack">
-                                <input id="createRenderModeInput" type="hidden" value="template">
-                                <div class="seg" data-seg role="group" aria-label="PDF source">
-                                    <button type="button" data-source-choice="template" aria-pressed="true">Template</button>
-                                    <button type="button" data-source-choice="stored" aria-pressed="false">Saved source</button>
-                                    <button type="button" data-source-choice="html" aria-pressed="false">Inline HTML/CSS</button>
-                                    <button type="button" data-source-choice="markdown" aria-pressed="false">Markdown</button>
-                                    <button type="button" data-source-choice="url" aria-pressed="false">Public URL</button>
-                                </div>
-                            </div>
-                        </section>
+                        </div>
 
                         <div id="templateWorkspace">
                             <div class="grid-2">
@@ -349,37 +340,33 @@
                                                 </div>
                                                 <span id="template-html-help" class="help">Use double curly braces, e.g. {{customer.name}}, for values supplied in the JSON data.</span>
                                             </div>
-                                            <details class="editor-secondary" open>
-                                                <summary class="t-label">Template data</summary>
-                                                <div class="field" style="margin-top:8px">
+                                            <div class="rpdf-sub-section">
+                                                <div class="rpdf-sub-head"><span class="t-label">Template data</span></div>
+                                                <div class="field">
                                                     <label for="templateVariablesInput">Variable JSON</label>
                                                     <div class="rpdf-cm-host">
                                                         <textarea id="templateVariablesInput" rows="9" spellcheck="false">{}</textarea>
                                                     </div>
                                                 </div>
-                                            </details>
+                                            </div>
                                         </form>
                                     </div>
                                 </section>
 
                                 <section class="panel" aria-labelledby="template-preview-workflow-title">
                                     <div class="panel-h">
-                                        <h2 id="template-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
+                                        <h2 id="template-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Live preview</h2>
+                                        <span class="t-meta hide-sm">Paged A4</span>
+                                        <div class="spacer"></div>
+                                        <button id="deleteTemplateBtn" class="btn btn-dng btn-sm" type="button" hidden>Delete</button>
+                                        <button id="saveTemplateBtn" class="btn btn-sm" type="submit" form="templateForm">Save template</button>
+                                        <button id="renderTemplateBtn" class="btn btn-pri btn-sm" type="button">Render PDF</button>
                                     </div>
-                                    <div class="panel-b stack">
-                                        <details id="templatePreviewDetails" open>
-                                            <summary class="t-label">Live test data · paged A4 preview</summary>
-                                            <div class="rpdf-preview-stage" style="margin-top:8px">
-                                                <iframe id="templatePreview" class="rpdf-preview-frame" title="Template preview" sandbox="allow-scripts"></iframe>
-                                            </div>
-                                        </details>
-                                        <div class="row">
-                                            <button id="previewTemplateBtn" class="btn" type="button">Preview</button>
-                                            <button id="renderTemplateBtn" class="btn btn-pri" type="button">Render PDF</button>
-                                            <button id="saveTemplateBtn" class="btn" type="submit" form="templateForm">Save template</button>
-                                            <button id="deleteTemplateBtn" class="btn btn-dng" type="button" hidden>Delete template</button>
+                                    <div class="panel-b rpdf-preview-body">
+                                        <div id="templatePreviewDetails" class="rpdf-preview-stage">
+                                            <iframe id="templatePreview" class="rpdf-preview-frame" title="Template preview" sandbox="allow-scripts"></iframe>
                                         </div>
-                                        <div id="templateRenderResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                        <div id="templateRenderResult" class="rpdf-status-sink" hidden></div>
                                     </div>
                                 </section>
                             </div>
@@ -389,71 +376,24 @@
                             <section class="panel" aria-labelledby="stored-source-title">
                                 <div class="panel-h">
                                     <h2 id="stored-source-title" class="panel-t"><i data-lucide="database"></i> Choose a saved source</h2>
+                                    <div class="spacer"></div>
+                                    <button id="continueSavedSourceBtn" class="btn btn-pri btn-sm" type="button">Continue to batch</button>
                                 </div>
                                 <div class="panel-b stack">
                                     <p class="t-meta">Saved sources keep their document definition private and are rendered through the batch workflow.</p>
-                                    <div class="row">
-                                        <select id="storedSourcePickerInput" class="inp" data-no-custom style="min-width:240px">
+                                    <div class="field">
+                                        <label for="storedSourcePickerInput">Saved source</label>
+                                        <select id="storedSourcePickerInput" class="inp" data-no-custom>
                                             <option value="">Loading saved sources</option>
                                         </select>
-                                        <button id="continueSavedSourceBtn" class="btn btn-pri" type="button">Continue to batch</button>
                                     </div>
-                                    <div id="storedSourceStatus" class="t-meta" role="status" aria-live="polite">Select a saved source to add data and create PDFs.</div>
+                                    <div id="storedSourceStatus" class="rpdf-status-sink" hidden>Select a saved source to add data and create PDFs.</div>
                                 </div>
                             </section>
                         </div>
 
-                        <div id="urlWorkspace" hidden>
-                            <div id="urlStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
-                            <div class="grid-2">
-                                <section class="panel" aria-labelledby="url-editor-title">
-                                    <div class="panel-h">
-                                        <h2 id="url-editor-title" class="panel-t"><i data-lucide="globe"></i> Enter a public URL</h2>
-                                    </div>
-                                    <div class="panel-b">
-                                        <form id="urlForm" class="stack">
-                                            <div class="field">
-                                                <label for="urlInput">Page URL <em>Required</em></label>
-                                                <input id="urlInput" class="inp mono" type="url" placeholder="https://example.com" spellcheck="false" required>
-                                                <span class="help">Must start with http:// or https://.</span>
-                                            </div>
-                                            <details class="editor-secondary">
-                                                <summary class="t-label">Print options</summary>
-                                                <div class="grid-2" style="margin-top:8px">
-                                                    <div class="field">
-                                                        <label for="urlFormatSelect">Page format</label>
-                                                        <select id="urlFormatSelect" class="inp">
-                                                            <option value="A4" selected>A4</option>
-                                                            <option value="Letter">Letter</option>
-                                                            <option value="Legal">Legal</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="field">
-                                                        <label for="urlMarginInput">Margin</label>
-                                                        <input id="urlMarginInput" class="inp mono" type="text" value="18mm" placeholder="18mm">
-                                                    </div>
-                                                </div>
-                                            </details>
-                                        </form>
-                                    </div>
-                                </section>
-                                <section class="panel" aria-labelledby="url-render-workflow-title">
-                                    <div class="panel-h">
-                                        <h2 id="url-render-workflow-title" class="panel-t"><i data-lucide="file-down"></i> Render PDF</h2>
-                                    </div>
-                                    <div class="panel-b stack">
-                                        <p class="t-meta">Convert the public webpage to a downloadable PDF.</p>
-                                        <div class="row">
-                                            <button id="renderUrlBtn" class="btn btn-pri" type="submit" form="urlForm">Render PDF</button>
-                                        </div>
-                                        <div id="urlRenderResult" class="panel-f" role="status" aria-live="polite" hidden></div>
-                                    </div>
-                                </section>
-                            </div>
-                        </div>
-
                         <div id="documentWorkspace" hidden>
-                            <div id="documentJsonStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                            <div id="documentJsonStatus" class="rpdf-status-sink" hidden></div>
                             <input id="documentSourceTypeInput" type="hidden" value="html">
                             <div class="grid-2">
                                 <section class="panel" aria-labelledby="document-editor-title">
@@ -475,19 +415,19 @@
                                                     <textarea id="documentMarkdownInput" rows="12" spellcheck="false"></textarea>
                                                 </div>
                                             </div>
-                                            <details class="editor-secondary">
-                                                <summary class="t-label">Data, CSS, and print settings</summary>
-                                                <div class="field" style="margin-top:8px">
+                                            <div class="rpdf-sub-section">
+                                                <div class="rpdf-sub-head"><span class="t-label">Data, CSS, and print settings</span></div>
+                                                <div class="field">
                                                     <label for="documentMarkdownSettingsInput">Data, CSS, and options JSON</label>
                                                     <div class="rpdf-cm-host">
                                                         <textarea id="documentMarkdownSettingsInput" rows="7" spellcheck="false"></textarea>
                                                     </div>
                                                 </div>
-                                            </details>
+                                            </div>
                                         </div>
-                                        <details id="renderOptionsDetails" class="editor-secondary">
-                                            <summary class="t-label">Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)</summary>
-                                            <div class="stack" style="margin-top:8px">
+                                        <div id="renderOptionsDetails" class="rpdf-sub-section">
+                                            <div class="rpdf-sub-head"><span class="t-label">Common PDF Options (Watermark, Password, Page Numbers, Compliance, Zero-Retention)</span></div>
+                                            <div class="grid-2">
                                                 <div class="field">
                                                     <label for="optionWatermarkText">Watermark text</label>
                                                     <input id="optionWatermarkText" class="inp" type="text" placeholder="e.g. DRAFT or CONFIDENTIAL" maxlength="100">
@@ -510,37 +450,33 @@
                                                         <option value="pdfua-1">PDF/UA-1 (Accessible)</option>
                                                     </select>
                                                 </div>
-                                                <label class="check" for="optionZeroRetention">
-                                                    <input id="optionZeroRetention" class="cb" type="checkbox">
-                                                    <span>Zero-retention mode (skip S3 storage; return inline)</span>
-                                                </label>
-                                                <p class="t-meta">Factur-X / ZUGFeRD XML (<code>options.compliance.invoiceXml</code>), <code>options.waitFor</code>, <code>ownerPassword</code>, <code>permissions</code>, and <code>webhookUrl</code> are supported in the JSON editor above (<a class="link" href="/docs/api/compliance/" target="_blank" rel="noopener">Compliance docs</a> · <a class="link" href="/docs/api/render/" target="_blank" rel="noopener">Render options</a>).</p>
                                             </div>
-                                        </details>
+                                            <label class="check" for="optionZeroRetention">
+                                                <input id="optionZeroRetention" class="cb" type="checkbox">
+                                                <span>Zero-retention mode (skip S3 storage; return inline)</span>
+                                            </label>
+                                            <p class="t-meta">Factur-X / ZUGFeRD XML (<code>options.compliance.invoiceXml</code>), <code>options.waitFor</code>, <code>ownerPassword</code>, <code>permissions</code>, and <code>webhookUrl</code> are supported in the JSON editor above (<a class="link" href="/docs/api/compliance/" target="_blank" rel="noopener">Compliance docs</a> · <a class="link" href="/docs/api/render/" target="_blank" rel="noopener">Render options</a>).</p>
+                                        </div>
                                     </div>
                                 </section>
 
                                 <section class="panel" aria-labelledby="document-preview-workflow-title">
                                     <div class="panel-h">
-                                        <h2 id="document-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Preview &amp; render</h2>
-                                    </div>
-                                    <div class="panel-b stack">
-                                        <details id="documentPreviewDetails" open>
-                                            <summary class="t-label">Bound values · network disabled</summary>
-                                            <div class="rpdf-preview-stage" style="margin-top:8px">
-                                                <iframe id="documentJsonPreview" class="rpdf-preview-frame" title="Document preview" sandbox="allow-scripts"></iframe>
-                                            </div>
-                                        </details>
-                                        <div class="row">
-                                            <button id="previewDocumentJsonBtn" class="btn" type="button">Preview</button>
-                                            <button id="renderDocumentJsonBtn" class="btn btn-pri" type="button">Render PDF</button>
-                                            <button class="btn" type="button" popovertarget="docMoreActionsMenu">More actions <i data-lucide="chevron-down"></i></button>
-                                            <div id="docMoreActionsMenu" class="menu" popover>
-                                                <button id="saveDocumentSourceBtn" type="button">Save source</button>
-                                                <button id="resetDocumentJsonBtn" type="button">Load sample</button>
-                                            </div>
+                                        <h2 id="document-preview-workflow-title" class="panel-t"><i data-lucide="eye"></i> Live preview</h2>
+                                        <span class="t-meta hide-sm">Bound values · network disabled</span>
+                                        <div class="spacer"></div>
+                                        <button class="btn btn-sm" type="button" popovertarget="docMoreActionsMenu">More <i data-lucide="chevron-down"></i></button>
+                                        <div id="docMoreActionsMenu" class="menu" popover>
+                                            <button id="saveDocumentSourceBtn" type="button">Save source</button>
+                                            <button id="resetDocumentJsonBtn" type="button">Load sample</button>
                                         </div>
-                                        <div id="documentJsonResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                        <button id="renderDocumentJsonBtn" class="btn btn-pri btn-sm" type="button">Render PDF</button>
+                                    </div>
+                                    <div class="panel-b rpdf-preview-body">
+                                        <div id="documentPreviewDetails" class="rpdf-preview-stage">
+                                            <iframe id="documentJsonPreview" class="rpdf-preview-frame" title="Document preview" sandbox="allow-scripts"></iframe>
+                                        </div>
+                                        <div id="documentJsonResult" class="rpdf-status-sink" hidden></div>
                                     </div>
                                 </section>
                             </div>
@@ -559,7 +495,7 @@
                                 <p class="t-meta">Select two or more rendered PDFs from your private files to concatenate into a unified document.</p>
                             </div>
                         </section>
-                        <div id="mergeNotice" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="mergeNotice" class="rpdf-status-sink" hidden></div>
                         <div class="grid-2">
                             <section class="panel" aria-labelledby="merge-files-list-title">
                                 <div class="panel-h">
@@ -573,6 +509,8 @@
                             <section class="panel" aria-labelledby="merge-options-title">
                                 <div class="panel-h">
                                     <h3 id="merge-options-title" class="panel-t">Merge options &amp; run</h3>
+                                    <div class="spacer"></div>
+                                    <button id="submitMergeBtn" class="btn btn-pri btn-sm" type="button" disabled>Merge PDFs</button>
                                 </div>
                                 <div class="panel-b stack">
                                     <form id="mergeOptionsForm" class="stack">
@@ -590,10 +528,7 @@
                                         </div>
                                     </form>
                                     <p class="t-meta">Advanced merge options (<code>compliance</code>, <code>ownerPassword</code>, <code>permissions</code>, <code>webhookUrl</code>) are supported via <code>POST /api/v1/merge</code> (<a class="link" href="/docs/api/merge/" target="_blank" rel="noopener">Merge API docs</a>).</p>
-                                    <div class="row">
-                                        <button id="submitMergeBtn" class="btn btn-pri" type="button" disabled>Merge PDFs</button>
-                                    </div>
-                                    <div id="mergeResult" class="panel-f" role="status" aria-live="polite" hidden></div>
+                                    <div id="mergeResult" class="rpdf-status-sink" hidden></div>
                                 </div>
                             </section>
                         </div>
@@ -605,7 +540,7 @@
                             <div class="spacer"></div>
                             <button id="refreshSourcesBtn" class="btn btn-sm" type="button">Refresh</button>
                         </div>
-                        <div id="sourcesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="sourcesStatus" class="rpdf-status-sink" hidden></div>
                         <section class="tbl-shell" aria-labelledby="saved-templates-title">
                             <div class="toolbar">
                                 <h2 id="saved-templates-title" class="panel-t">Templates</h2>
@@ -630,7 +565,7 @@
 
                     <!-- FILES -->
                     <article class="stack" data-dashboard-view="files" aria-labelledby="dashboardPageTitle" hidden>
-                        <div id="filesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="filesStatus" class="rpdf-status-sink" hidden></div>
                         <section class="tbl-shell">
                             <div class="toolbar">
                                 <h2 class="panel-t">Private files</h2>
@@ -646,7 +581,7 @@
 
                     <!-- BATCHES -->
                     <article class="stack" data-dashboard-view="batches" aria-labelledby="dashboardPageTitle" hidden>
-                        <div id="batchesStatus" class="panel panel-b" role="status" aria-live="polite" hidden></div>
+                        <div id="batchesStatus" class="rpdf-status-sink" hidden></div>
                         <section class="tbl-shell" aria-labelledby="batch-jobs-title">
                             <div class="toolbar">
                                 <h2 id="batch-jobs-title" class="panel-t">Existing jobs</h2>
@@ -751,13 +686,10 @@
                 </div>
             </main>
 
-            <footer class="statusbar">
-                <span><span class="dot ok pulse"></span> READY</span>
-                <span class="hide-sm t-meta">RenderPDF · <a class="link" href="/terms/">Terms</a> · <a class="link" href="/privacy/">Privacy</a> · <a class="link" href="mailto:support@renderpdf.vberkoz.com">Support</a></span>
-                <span class="spacer"></span>
-                <span class="hide-sm" data-sb-vp></span>
-                <span data-sb-scheme></span>
-                <span data-sb-clock></span>
+            <footer id="dashboardStatusbar" class="statusbar" hidden>
+                <span id="statusbarIndicator" class="rpdf-sb-state"><span id="statusbarDot" class="dot ok"></span> <span id="statusbarLabel"></span></span>
+                <span id="statusbarMessage" class="rpdf-sb-message" role="status" aria-live="polite"></span>
+                <button id="statusbarDismissBtn" type="button" class="btn btn-ghost btn-ic btn-sm rpdf-sb-dismiss" aria-label="Dismiss message" title="Dismiss"><i data-lucide="x" aria-hidden="true"></i></button>
             </footer>
         </div>
     </div>

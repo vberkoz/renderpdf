@@ -251,9 +251,16 @@
     }
   }
 
+  function formatBillingError(prefix, error) {
+    const detail = String(error?.message || '').trim();
+    if (!detail) return `${prefix}.`;
+    if (detail.toLowerCase().startsWith(prefix.toLowerCase())) return detail;
+    return `${prefix}. ${detail}`;
+  }
+
   function switchBillingInterval(interval) {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('.dashboard-interval-btn, .billing-interval-btn').forEach((b) => {
+    document.querySelectorAll('[data-dialog-interval], [data-billing-interval], .dashboard-interval-btn, .billing-interval-btn').forEach((b) => {
       const btnInterval = b.dataset.dialogInterval || b.dataset.billingInterval;
       const isActive = btnInterval === interval;
       b.classList.toggle('is-active', isActive);
@@ -275,7 +282,7 @@
       await openPaddleCheckout(data);
       helperSetNotice(billingStatus, 'Complete payment to add 1,000 PDFs to this month’s allowance.');
     } catch (error) {
-      helperSetNotice(billingStatus, `Could not start overage checkout. ${error.message}`, 'error');
+      helperSetNotice(billingStatus, formatBillingError('Could not start overage checkout', error), 'error');
     } finally {
       helperSetButtonPending(button, false);
     }
@@ -304,7 +311,7 @@
       billingPlanDialogClose.addEventListener('click', () => billingPlanDialog.close());
     }
 
-    document.querySelectorAll('.dashboard-interval-btn, .billing-interval-btn').forEach((btn) => {
+    document.querySelectorAll('[data-dialog-interval], [data-billing-interval], .dashboard-interval-btn, .billing-interval-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const interval = btn.dataset.dialogInterval || btn.dataset.billingInterval;
         if (interval) {
@@ -333,9 +340,10 @@
             helperSetButtonPending(button, false);
           }
         } catch (error) {
+          document.getElementById('billingPlanDialog')?.close?.();
           helperSetNotice(
             billingStatus,
-            `Could not ${changingPlan ? 'change the plan' : 'start checkout'}. ${error.message}`,
+            formatBillingError(`Could not ${changingPlan ? 'change the plan' : 'start checkout'}`, error),
             'error'
           );
           helperSetButtonPending(button, false);

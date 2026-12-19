@@ -190,6 +190,19 @@
           link.textContent = 'Download merged PDF →';
           mergeResult.append(summary, link);
           mergeResult.hidden = false;
+          if (typeof global.setStatusbarMessage === 'function') {
+            const sbLink = document.createElement('a');
+            sbLink.href = result.url;
+            sbLink.target = '_blank';
+            sbLink.rel = 'noopener';
+            sbLink.download = '';
+            sbLink.textContent = 'Download merged PDF →';
+            global.setStatusbarMessage(
+              `Merged PDF ready (${(result.size / 1024).toFixed(1)} KB · ${result.pageCount} pages)`,
+              'success',
+              sbLink
+            );
+          }
           if (typeof global.refreshManagers === 'function') global.refreshManagers();
         } catch (error) {
           if (global.setNotice) global.setNotice(mergeResult, `Could not merge PDFs. ${error.message}`, 'error');

@@ -27,7 +27,7 @@ global.document = {
 const createRender = require('./features/create-render.js');
 const batches = require('./features/batches.js');
 
-test('parseDocumentEditor accepts source with type url and options', () => {
+test('parseDocumentEditor rejects source with type url', () => {
   const urlPayload = {
     version: '1',
     source: {
@@ -37,8 +37,6 @@ test('parseDocumentEditor accepts source with type url and options', () => {
     options: {
       format: 'A4',
       margin: '18mm',
-      watermark: { text: 'CONFIDENTIAL' },
-      pageNumbers: { format: 'Page {page} of {total}' },
     },
   };
   global.document.getElementById = (id) => {
@@ -47,74 +45,7 @@ test('parseDocumentEditor accepts source with type url and options', () => {
     return null;
   };
 
-  const parsed = createRender.parseDocumentEditor();
-  assert.strictEqual(parsed.request.source.type, 'url');
-  assert.strictEqual(parsed.request.source.url, 'https://example.com/page');
-  assert.deepStrictEqual(parsed.request.options.watermark, { text: 'CONFIDENTIAL' });
-  assert.deepStrictEqual(parsed.request.options.pageNumbers, { format: 'Page {page} of {total}' });
-});
-
-test('parseDocumentEditor validates custom headers and cookies on url source and rejects forbidden headers', () => {
-  const authedUrlPayload = {
-    version: '1',
-    source: {
-      type: 'url',
-      url: 'https://example.com/protected-report',
-      headers: {
-        Authorization: 'Bearer secret-token',
-        'X-Report-Tenant': 'acme',
-      },
-      cookies: [
-        { name: 'session_id', value: 's_12345', domain: 'example.com', path: '/', secure: true },
-      ],
-    },
-    options: { format: 'A4', margin: '15mm' },
-  };
-  global.document.getElementById = (id) => {
-    if (id === 'documentSourceTypeInput') return { value: 'html' };
-    if (id === 'documentJsonInput') return { value: JSON.stringify(authedUrlPayload) };
-    return null;
-  };
-  const parsed = createRender.parseDocumentEditor();
-  assert.strictEqual(parsed.request.source.headers.Authorization, 'Bearer secret-token');
-  assert.strictEqual(parsed.request.source.cookies.length, 1);
-
-  const forbiddenHeaderPayload = {
-    version: '1',
-    source: {
-      type: 'url',
-      url: 'https://example.com/protected-report',
-      headers: { Host: 'internal.local' },
-    },
-  };
-  global.document.getElementById = (id) => {
-    if (id === 'documentSourceTypeInput') return { value: 'html' };
-    if (id === 'documentJsonInput') return { value: JSON.stringify(forbiddenHeaderPayload) };
-    return null;
-  };
-  assert.throws(
-    () => createRender.parseDocumentEditor(),
-    /Header "Host" is not permitted on URL renders/
-  );
-
-  const nonUrlWithHeaders = {
-    version: '1',
-    source: {
-      type: 'markdown',
-      content: '# Hello',
-      headers: { Authorization: 'Bearer x' },
-    },
-    data: {},
-  };
-  global.document.getElementById = (id) => {
-    if (id === 'documentSourceTypeInput') return { value: 'html' };
-    if (id === 'documentJsonInput') return { value: JSON.stringify(nonUrlWithHeaders) };
-    return null;
-  };
-  assert.throws(
-    () => createRender.parseDocumentEditor(),
-    /source\.headers and source\.cookies are only supported when source\.type is "url"/
-  );
+  assert.throws(() => createRender.parseDocumentEditor(), /Unsupported source type "url"/);
 });
 
 test('parseDocumentEditor accepts source with type upload', () => {
@@ -343,12 +274,11 @@ function createMockDom() {
 
   const ids = [
     'templatesStatus', 'templateForm', 'templateRenderResult', 'saveTemplateBtn',
-    'previewTemplateBtn', 'renderTemplateBtn', 'deleteTemplateBtn', 'templateId',
+    'renderTemplateBtn', 'deleteTemplateBtn', 'templateId',
     'templateHtmlInput', 'templateVariablesInput', 'continueSavedSourceBtn',
     'storedSourcePickerInput', 'storedSourceStatus', 'batchSourceSelect', 'batchItemsInput',
-    'urlForm', 'renderUrlBtn', 'urlStatus', 'urlRenderResult', 'urlInput',
-    'urlFormatSelect', 'urlMarginInput', 'documentJsonStatus', 'documentJsonResult',
-    'previewDocumentJsonBtn', 'renderDocumentJsonBtn', 'saveDocumentSourceBtn',
+    'documentJsonStatus', 'documentJsonResult',
+    'renderDocumentJsonBtn', 'saveDocumentSourceBtn',
     'resetDocumentJsonBtn', 'documentJsonInput', 'documentMarkdownInput',
     'documentMarkdownSettingsInput', 'documentSourceTypeInput', 'optionWatermarkText',
     'optionPassword', 'optionPageNumberFormat',
@@ -356,8 +286,6 @@ function createMockDom() {
   for (const id of ids) {
     elements[id] = createEl('div', id);
   }
-  elements.urlFormatSelect.value = 'A4';
-  elements.urlMarginInput.value = '18mm';
   elements.documentSourceTypeInput.value = 'html';
 
   const secondaryDetails = { open: true };
@@ -405,9 +333,12 @@ test('initCreateRenderHandlers wires template preview, save, delete, and render'
       isLocalPreview: false,
     });
 
-    await elements.previewTemplateBtn.trigger('click');
+    await elements.templateHtmlInput.trigger('input');
     assert.strictEqual(previewedWithVars, 1);
-    assert.strictEqual(elements.templatesStatus.dataset.state, 'success');
+    assert.strictEqual(elements.templatesStatus.hidden, true);
+
+    await elements.templateVariablesInput.trigger('input');
+    assert.strictEqual(previewedWithVars, 2);
 
     // Unsaved render blocked
     await elements.renderTemplateBtn.trigger('click');
@@ -436,7 +367,7 @@ test('initCreateRenderHandlers wires template preview, save, delete, and render'
   }
 });
 
-test('initCreateRenderHandlers wires saved source continue-to-batch and public URL render', async () => {
+test('initCreateRenderHandlers wires saved source continue-to-batch', async () => {
   const { elements, createEl, batchComposer } = createMockDom();
   const prevDoc = global.document;
   global.document = {
@@ -449,17 +380,12 @@ test('initCreateRenderHandlers wires saved source continue-to-batch and public U
   try {
     let switchedView = null;
     let batchReviewed = false;
-    let urlPayload = null;
 
     elements.storedSourcePickerInput.value = 'src_abc';
     createRender.initCreateRenderHandlers({
       getSavedSources: () => new Map([['src_abc', { id: 'src_abc', name: 'Monthly Invoice' }]]),
       updateBatchReview: () => { batchReviewed = true; },
       setDashboardView: (view) => { switchedView = view; },
-      renderDocumentRequest: async (req) => {
-        urlPayload = req;
-        return { url: 'https://cdn.example/url.pdf', size: 4096, requestId: 'req_9' };
-      },
       isLocalPreview: false,
     });
 
@@ -469,25 +395,6 @@ test('initCreateRenderHandlers wires saved source continue-to-batch and public U
     assert.strictEqual(switchedView, 'batches');
     assert.strictEqual(batchComposer.open, true);
     assert.strictEqual(elements.batchItemsInput.focused, true);
-
-    // Invalid URL rejected
-    elements.urlInput.value = 'ftp://invalid.local';
-    await elements.urlForm.trigger('submit');
-    assert.strictEqual(elements.urlStatus.dataset.state, 'error');
-    assert.strictEqual(urlPayload, null);
-
-    // Valid URL renders via form submit
-    elements.urlInput.value = 'https://example.com/report';
-    elements.urlFormatSelect.value = 'Letter';
-    elements.urlMarginInput.value = '12mm';
-    await elements.urlForm.trigger('submit');
-    assert.deepStrictEqual(urlPayload, {
-      version: '1',
-      source: { type: 'url', url: 'https://example.com/report' },
-      options: { format: 'Letter', margin: '12mm' },
-    });
-    assert.strictEqual(elements.urlRenderResult.dataset.state, 'success');
-    assert.strictEqual(elements.urlRenderResult.children[1].href, 'https://cdn.example/url.pdf');
   } finally {
     global.document = prevDoc;
   }
@@ -518,8 +425,12 @@ test('initCreateRenderHandlers wires document preview, render with options, save
     let savedSourceBody = null;
     let loadedSampleType = null;
 
+    let documentPreviewed = 0;
     createRender.initCreateRenderHandlers({
-      previewDocumentJson: () => createRender.parseDocumentEditor().request,
+      previewDocumentJson: () => {
+        documentPreviewed += 1;
+        return createRender.parseDocumentEditor().request;
+      },
       revealWorkflowPreview: () => {},
       renderDocumentRequest: async (req) => {
         renderedDoc = req;
@@ -535,8 +446,9 @@ test('initCreateRenderHandlers wires document preview, render with options, save
       isLocalPreview: false,
     });
 
-    await elements.previewDocumentJsonBtn.trigger('click');
-    assert.strictEqual(elements.documentJsonStatus.dataset.state, 'success');
+    await elements.documentJsonInput.trigger('input');
+    assert.strictEqual(documentPreviewed, 1);
+    assert.strictEqual(elements.documentJsonStatus.hidden, true);
 
     await elements.renderDocumentJsonBtn.trigger('click');
     assert.deepStrictEqual(renderedDoc.options.watermark, { text: 'DRAFT' });
@@ -631,5 +543,37 @@ test('resetTemplateEditor and populateTemplateEditor do not dispatch change or r
   } finally {
     global.document = prevDoc;
     global.DOMParser = prevDOMParser;
+  }
+});
+
+test('renderInlineDocument always posts to /dashboard/render-document', async () => {
+  const prevDashboardTemplateRequest = global.dashboardTemplateRequest;
+  const calls = [];
+  global.dashboardTemplateRequest = async (path, options) => {
+    calls.push({ path, options });
+    return { url: 'https://cdn.example/out.pdf' };
+  };
+
+  try {
+    await createRender.renderInlineDocument({
+      version: '1',
+      source: { type: 'upload', uploadId: 'file_zip_123' },
+      options: { format: 'Letter', margin: '1in' },
+    });
+    await createRender.renderInlineDocument({
+      version: '1',
+      html: '<p>Hello</p>',
+      data: {},
+      options: { format: 'A4', margin: '18mm' },
+    });
+
+    assert.strictEqual(calls.length, 2);
+    for (const call of calls) {
+      assert.strictEqual(call.path, '/dashboard/render-document');
+      assert.notStrictEqual(call.path, '/render');
+      assert.strictEqual(call.options.method, 'POST');
+    }
+  } finally {
+    global.dashboardTemplateRequest = prevDashboardTemplateRequest;
   }
 });

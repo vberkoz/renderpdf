@@ -127,11 +127,68 @@ browserWindow.setSelectOptions = function setSelectOptions(selectId, groups, sel
   }
 };
 
+function setStatusbarMessage(message = '', state = '', actionNode = null) {
+  if (typeof document === 'undefined') return;
+  const barEl = document.getElementById('dashboardStatusbar');
+  const msgEl = document.getElementById('statusbarMessage');
+  const dotEl = document.getElementById('statusbarDot');
+  const labelEl = document.getElementById('statusbarLabel');
+  const text = String(message || '').trim();
+
+  if (barEl) {
+    barEl.hidden = !text;
+    if (barEl.dataset) barEl.dataset.state = text ? state || '' : '';
+  }
+
+  if (dotEl) {
+    if (!text) {
+      dotEl.className = 'dot ok pulse';
+    } else if (state === 'error') {
+      dotEl.className = 'dot er';
+    } else if (state === 'warning') {
+      dotEl.className = 'dot wn';
+    } else if (state === 'pending') {
+      dotEl.className = 'dot in pulse';
+    } else {
+      dotEl.className = 'dot ok';
+    }
+  }
+
+  if (labelEl) {
+    if (!text) labelEl.textContent = '';
+    else if (state === 'error') labelEl.textContent = 'ERROR';
+    else if (state === 'warning') labelEl.textContent = 'WARN';
+    else if (state === 'pending') labelEl.textContent = 'WORKING';
+    else labelEl.textContent = 'OK';
+  }
+
+  if (msgEl) {
+    if (msgEl.dataset) msgEl.dataset.state = text ? state || '' : '';
+    msgEl.title = text;
+    if (typeof msgEl.replaceChildren === 'function') {
+      if (!text) {
+        msgEl.replaceChildren();
+      } else {
+        const span = document.createElement('span');
+        span.textContent = text;
+        if (actionNode) msgEl.replaceChildren(span, actionNode);
+        else msgEl.replaceChildren(span);
+      }
+    } else {
+      msgEl.textContent = text;
+    }
+  }
+}
+
+browserWindow.setStatusbarMessage = setStatusbarMessage;
+
 function setNotice(element, message = '', state = '') {
-  if (!element) return;
-  element.textContent = message;
-  element.dataset.state = state;
-  element.hidden = !message;
+  if (element) {
+    element.textContent = message;
+    if (element.dataset) element.dataset.state = state;
+    element.hidden = !message;
+  }
+  setStatusbarMessage(message, state);
 }
 
 function setButtonPending(button, pending, pendingLabel) {
@@ -284,25 +341,31 @@ async function refreshDashboard(preserveNotice = false) {
         typeof document.createElement === 'function' &&
         typeof billingStatus.appendChild === 'function'
       ) {
-        const retryBtn = document.createElement('button');
-        retryBtn.type = 'button';
-        retryBtn.className = 'dashboard-button dashboard-button-secondary dashboard-notice-retry';
-        if (retryBtn.dataset) retryBtn.dataset.action = 'retry-dashboard';
-        retryBtn.textContent = 'Retry';
-        if (typeof retryBtn.addEventListener === 'function') {
-          retryBtn.addEventListener('click', async () => {
-            retryBtn.disabled = true;
-            if (typeof retryBtn.setAttribute === 'function') {
-              retryBtn.setAttribute('aria-busy', 'true');
-              retryBtn.setAttribute('data-no-loading', '');
-            }
-            if (retryBtn.classList && typeof retryBtn.classList.add === 'function') {
-              retryBtn.classList.add('is-processing');
-            }
-            await refreshDashboard();
-          });
+        const createRetry = () => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dashboard-button dashboard-button-secondary dashboard-notice-retry';
+          if (btn.dataset) btn.dataset.action = 'retry-dashboard';
+          btn.textContent = 'Retry';
+          if (typeof btn.addEventListener === 'function') {
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              if (typeof btn.setAttribute === 'function') {
+                btn.setAttribute('aria-busy', 'true');
+                btn.setAttribute('data-no-loading', '');
+              }
+              if (btn.classList && typeof btn.classList.add === 'function') {
+                btn.classList.add('is-processing');
+              }
+              await refreshDashboard();
+            });
+          }
+          return btn;
+        };
+        billingStatus.appendChild(createRetry());
+        if (typeof document.getElementById('statusbarMessage')?.replaceChildren === 'function') {
+          setStatusbarMessage(`Could not load dashboard data. ${error.message}`, 'error', createRetry());
         }
-        billingStatus.appendChild(retryBtn);
       }
       const recentActivityList = typeof document !== 'undefined' ? document.getElementById('recentActivityList') : null;
       if (recentActivityList) {
@@ -393,19 +456,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
     initializeTemplateCodeEditor('documentMarkdownInput', 'markdown');
     initializeTemplateCodeEditor('documentMarkdownSettingsInput', 'application/json');
   }
-
-  document.querySelectorAll('.editor-secondary').forEach((details) => {
-    details.addEventListener('toggle', () => {
-      if (!details.open) return;
-      window.requestAnimationFrame(() =>
-        details.querySelectorAll('textarea').forEach((textarea) => {
-          if (window.templateCodeEditors) {
-            window.templateCodeEditors[textarea.id]?.refresh();
-          }
-        })
-      );
-    });
-  });
 
   if (createRenderModeInput && typeof setCreateRenderMode === 'function') {
     setCreateRenderMode(createRenderModeInput.value);
@@ -550,12 +600,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
     }
   }
 
-  if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
-    document.querySelectorAll('.workflow-preview-details').forEach((details) => {
-      details.open = false;
-    });
-  }
-
   if (typeof initQuickstartModal === 'function') initQuickstartModal();
   if (typeof initBillingListeners === 'function') initBillingListeners();
   if (typeof initializeLogExplorer === 'function') initializeLogExplorer();
@@ -694,7 +738,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && checkAut
     }
   });
 
+  document.getElementById('statusbarDismissBtn')?.addEventListener('click', () => {
+    setStatusbarMessage('');
+  });
+
   document.addEventListener('dashboardviewchange', (event) => {
+    setStatusbarMessage('');
     const curView = event?.detail?.view || window.activeDashboardView || 'overview';
     if (['sources', 'files', 'batches', 'merge'].includes(curView)) {
       if (typeof refreshManagers === 'function') refreshManagers();
@@ -729,6 +778,7 @@ if (typeof module !== 'undefined' && module.exports) {
     clearSession,
     checkAuth,
     setNotice,
+    setStatusbarMessage,
     setButtonPending,
   };
 }

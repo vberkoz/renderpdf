@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import appModule from './app.js';
 import logsModule from './features/logs.js';
 import tableModule from './features/table.js';
@@ -635,4 +638,56 @@ test('renderKeys updates overviewKeyCount and overviewKeyDetail', () => {
   ]);
   assert.strictEqual(elements.overviewKeyCount.textContent, '2');
   assert.strictEqual(elements.overviewKeyDetail.textContent, 'Active server keys');
+});
+
+test('setNotice mirrors message and state into bottombar statusbar elements', () => {
+  const sink = { textContent: '', dataset: {}, hidden: true };
+  const dashboardStatusbar = { hidden: true, dataset: {} };
+  const statusbarMessage = {
+    dataset: {},
+    title: '',
+    children: [],
+    replaceChildren(...nodes) {
+      this.children = nodes;
+    },
+  };
+  const statusbarDot = { className: 'dot ok' };
+  const statusbarLabel = { textContent: '' };
+  const elements = { dashboardStatusbar, statusbarMessage, statusbarDot, statusbarLabel };
+
+  global.document = {
+    getElementById: (id) => elements[id] || null,
+    createElement: (tag) => ({ tagName: tag.toUpperCase(), textContent: '' }),
+  };
+
+  appModule.setNotice(sink, 'Could not save template.', 'error');
+  assert.strictEqual(sink.textContent, 'Could not save template.');
+  assert.strictEqual(sink.dataset.state, 'error');
+  assert.strictEqual(sink.hidden, false);
+  assert.strictEqual(dashboardStatusbar.hidden, false);
+  assert.strictEqual(dashboardStatusbar.dataset.state, 'error');
+  assert.strictEqual(statusbarMessage.dataset.state, 'error');
+  assert.strictEqual(statusbarMessage.children[0].textContent, 'Could not save template.');
+  assert.strictEqual(statusbarDot.className, 'dot er');
+  assert.strictEqual(statusbarLabel.textContent, 'ERROR');
+
+  appModule.setNotice(sink, '');
+  assert.strictEqual(sink.hidden, true);
+  assert.strictEqual(dashboardStatusbar.hidden, true);
+  assert.strictEqual(dashboardStatusbar.dataset.state, '');
+  assert.strictEqual(statusbarMessage.children.length, 0);
+  assert.strictEqual(statusbarDot.className, 'dot ok pulse');
+  assert.strictEqual(statusbarLabel.textContent, '');
+});
+
+test('dashboard statusbar HTML is hidden by default, dismissible, and free of ambient info', () => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+
+  assert.match(html, /<footer id="dashboardStatusbar" class="statusbar" hidden>/);
+  assert.match(html, /id="statusbarDismissBtn"/);
+  assert.ok(!html.includes('data-sb-vp'), 'should not include data-sb-vp');
+  assert.ok(!html.includes('data-sb-scheme'), 'should not include data-sb-scheme');
+  assert.ok(!html.includes('data-sb-clock'), 'should not include data-sb-clock');
+  assert.ok(!html.includes('rpdf-sb-links'), 'should not include rpdf-sb-links');
 });

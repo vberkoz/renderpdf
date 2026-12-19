@@ -239,11 +239,10 @@
   }
 
   function revealWorkflowPreview(detailsId) {
-    const details = document.getElementById(detailsId);
-    if (!details) return;
-    details.open = true;
+    const target = document.getElementById(detailsId);
+    if (!target) return;
     if (typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches) {
-      details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 

@@ -117,9 +117,7 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
   }
 
   function renderInlineDocument(documentRequest) {
-    const isSpecialSource =
-      documentRequest.source && ['url', 'upload'].includes(documentRequest.source.type);
-    const endpoint = isSpecialSource ? '/render' : '/dashboard/render-document';
+    const endpoint = '/dashboard/render-document';
     if (typeof global.dashboardTemplateRequest === 'function') {
       return global.dashboardTemplateRequest(endpoint, {
         method: 'POST',
@@ -270,12 +268,9 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
       if (!isPlainObject(request.source) || typeof request.source.type !== 'string') {
         throw new Error('source must be an object with a type property.');
       }
-      const allowedSourceTypes = ['markdown', 'url', 'upload', 'html', 'template', 'stored'];
+      const allowedSourceTypes = ['markdown', 'upload', 'html', 'template', 'stored'];
       if (!allowedSourceTypes.includes(request.source.type)) {
         throw new Error(`Unsupported source type "${request.source.type}".`);
-      }
-      if (request.source.type !== 'url' && (request.source.headers !== undefined || request.source.cookies !== undefined)) {
-        throw new Error('source.headers and source.cookies are only supported when source.type is "url".');
       }
       if (request.source.type === 'markdown') {
         const unknownSourceField = Object.keys(request.source).find(
@@ -287,55 +282,6 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
         }
         if (documentByteLength(request.source.content) > 768 * 1024)
           throw new Error('source.content must not exceed 768 KB.');
-      } else if (request.source.type === 'url') {
-        const unknownUrlField = Object.keys(request.source).find(
-          (field) => !['type', 'url', 'headers', 'cookies'].includes(field)
-        );
-        if (unknownUrlField) throw new Error(`Unknown source field "${unknownUrlField}".`);
-        if (typeof request.source.url !== 'string' || !/^https?:\/\//i.test(request.source.url)) {
-          throw new Error('source.url must be a valid HTTP or HTTPS URL.');
-        }
-        if (request.source.headers !== undefined) {
-          if (!isPlainObject(request.source.headers)) {
-            throw new Error('source.headers must be a JSON object of header names and string values.');
-          }
-          const disallowedHeaders = new Set([
-            'host', 'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
-            'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'content-length',
-            'expect', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port',
-            'x-real-ip', 'x-original-url', 'x-rewrite-url', 'cf-connecting-ip', 'true-client-ip',
-            'forwarded', 'via',
-          ]);
-          const entries = Object.entries(request.source.headers);
-          if (entries.length > 32) {
-            throw new Error('source.headers must not exceed 32 entries.');
-          }
-          for (const [k, v] of entries) {
-            if (typeof v !== 'string' || /[\r\n\0]/.test(k) || /[\r\n\0]/.test(v) || !/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(k)) {
-              throw new Error(`Invalid URL header "${k}".`);
-            }
-            const lower = k.toLowerCase();
-            if (disallowedHeaders.has(lower) || lower.startsWith('proxy-') || lower.startsWith('sec-')) {
-              throw new Error(`Header "${k}" is not permitted on URL renders.`);
-            }
-          }
-        }
-        if (request.source.cookies !== undefined) {
-          if (!Array.isArray(request.source.cookies)) {
-            throw new Error('source.cookies must be an array of cookie objects.');
-          }
-          if (request.source.cookies.length > 32) {
-            throw new Error('source.cookies must not exceed 32 entries.');
-          }
-          for (const cookie of request.source.cookies) {
-            if (!isPlainObject(cookie) || typeof cookie.name !== 'string' || !cookie.name.trim() || typeof cookie.value !== 'string') {
-              throw new Error('Each cookie in source.cookies must have a string name and value.');
-            }
-            if (/[;,\r\n\0 \t]/.test(cookie.name) || /[;\r\n\0]/.test(cookie.value)) {
-              throw new Error(`Invalid cookie "${cookie.name}".`);
-            }
-          }
-        }
       } else if (request.source.type === 'upload') {
         if (typeof request.source.uploadId !== 'string' || !request.source.uploadId.trim()) {
           throw new Error('source.uploadId is required.');
@@ -347,8 +293,8 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
     if (request.css !== undefined && typeof request.css !== 'string')
       throw new Error('css must be a string.');
 
-    const isUrlOrUpload = usesSource && ['url', 'upload'].includes(request.source.type);
-    if (!isUrlOrUpload) {
+    const isUpload = usesSource && request.source.type === 'upload';
+    if (!isUpload) {
       if (!isPlainObject(request.data)) throw new Error('data is required and must be an object.');
       if (documentByteLength(JSON.stringify(request.data)) > 256 * 1024)
         throw new Error('data must not exceed 256 KB.');
@@ -465,7 +411,7 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
     const css = request.css || '';
     validateDocumentCSSForPreview(css);
 
-    if (isUrlOrUpload) {
+    if (isUpload) {
       return { request: { ...request, css, options }, values: new Map(), usesMarkdown: false };
     }
 
@@ -538,6 +484,17 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
     link.textContent = linkLabel;
     container.append(link);
     container.hidden = false;
+
+    if (typeof global.setStatusbarMessage === 'function') {
+      const sizeText = `${((result?.size || 0) / 1024).toFixed(1)} KB`;
+      const sbLink = document.createElement('a');
+      sbLink.href = link.href;
+      sbLink.download = link.download;
+      sbLink.target = '_blank';
+      sbLink.rel = 'noopener';
+      sbLink.textContent = linkLabel;
+      global.setStatusbarMessage(`${title} (${sizeText})`, 'success', sbLink);
+    }
   }
 
   function closeSecondaryActions(element) {
@@ -578,43 +535,26 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
     const templateForm = document.getElementById('templateForm');
     const templateRenderResult = document.getElementById('templateRenderResult');
     const saveTemplateBtn = document.getElementById('saveTemplateBtn');
-    const previewTemplateBtn = document.getElementById('previewTemplateBtn');
     const renderTemplateBtn = document.getElementById('renderTemplateBtn');
     const deleteTemplateBtn = document.getElementById('deleteTemplateBtn');
 
     // 1. Template mode (#templateWorkspace)
     const onTemplateInput = () => {
-      const previewVars = fn('previewTemplateWithVariables');
-      if (previewVars) previewVars();
-    };
-    document.getElementById('templateHtmlInput')?.addEventListener('input', onTemplateInput);
-    document.getElementById('templateVariablesInput')?.addEventListener('input', onTemplateInput);
-
-    previewTemplateBtn?.addEventListener('click', () => {
       const parseVars = fn('templateVariablesFromEditor');
       const previewVars = fn('previewTemplateWithVariables');
       const previewHtml = fn('previewTemplateHTML');
       const getVal = fn('templateEditorValue', getEditorValue);
-      const reveal = fn('revealWorkflowPreview');
       try {
         if (parseVars) parseVars();
         if (previewVars) previewVars();
-        if (reveal) reveal('templatePreviewDetails');
-        setNoticeFn(
-          templatesStatus,
-          'Preview updated with the current template and variable data.',
-          'success'
-        );
+        setNoticeFn(templatesStatus);
       } catch (error) {
         if (previewHtml) previewHtml(getVal('templateHtmlInput'));
-        if (reveal) reveal('templatePreviewDetails');
-        setNoticeFn(
-          templatesStatus,
-          `Preview uses template HTML only: Variable JSON is invalid. ${error.message}`,
-          'error'
-        );
+        setNoticeFn(templatesStatus, `Variable JSON is invalid. ${error.message}`, 'error');
       }
-    });
+    };
+    document.getElementById('templateHtmlInput')?.addEventListener('input', onTemplateInput);
+    document.getElementById('templateVariablesInput')?.addEventListener('input', onTemplateInput);
 
     templateForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -764,101 +704,26 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
       }
     });
 
-    // 3. Public URL mode (#urlWorkspace)
-    const urlForm = document.getElementById('urlForm');
-    const renderUrlBtn = document.getElementById('renderUrlBtn');
-    const urlStatus = document.getElementById('urlStatus');
-    const urlRenderResult = document.getElementById('urlRenderResult');
-
-    async function handleUrlRender(event) {
-      event?.preventDefault?.();
-      if (renderUrlBtn?.disabled) return;
-      setNoticeFn(urlStatus);
-      setNoticeFn(urlRenderResult);
-
-      const urlInput = document.getElementById('urlInput');
-      const rawUrl = (urlInput?.value || '').trim();
-      let parsedUrl;
-      try {
-        if (!/^https?:\/\//i.test(rawUrl)) throw new Error('missing protocol');
-        parsedUrl = new URL(rawUrl);
-        if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('invalid protocol');
-      } catch (_) {
-        setNoticeFn(urlStatus, 'Enter a valid public URL starting with http:// or https://.', 'error');
-        urlInput?.focus?.();
-        return;
-      }
-
-      const format = document.getElementById('urlFormatSelect')?.value || 'A4';
-      const marginInput = document.getElementById('urlMarginInput');
-      const margin = (marginInput?.value || '').trim() || '18mm';
-      const marginMatch = margin.match(/^([0-9]+(?:\.[0-9]+)?)(mm|in)$/);
-      if (!marginMatch || Number(marginMatch[1]) > (marginMatch[2] === 'in' ? 2 : 50)) {
-        setNoticeFn(urlStatus, 'Margin must be a value from 0mm to 50mm or 0in to 2in.', 'error');
-        marginInput?.focus?.();
-        return;
-      }
-
-      if (isLocal()) {
-        setNoticeFn(urlRenderResult, 'PDF rendering requires a signed-in dashboard session.', 'error');
-        return;
-      }
-
-      setPendingFn(renderUrlBtn, true, 'Rendering PDF...');
-      setNoticeFn(urlRenderResult, 'Loading webpage and rendering PDF...', 'pending');
-      try {
-        const renderDoc = fn('renderDocumentRequest', renderInlineDocument);
-        const result = await renderDoc({
-          version: '1',
-          source: { type: 'url', url: rawUrl },
-          options: { format, margin },
-        });
-        renderPdfDownloadResult(urlRenderResult, result);
-      } catch (error) {
-        setNoticeFn(urlRenderResult, `Could not render URL. ${error.message}`, 'error');
-      } finally {
-        setPendingFn(renderUrlBtn, false);
-      }
-    }
-
-    urlForm?.addEventListener('submit', handleUrlRender);
-    renderUrlBtn?.addEventListener('click', handleUrlRender);
-
-    // 4. Inline HTML/CSS & Markdown mode (#documentWorkspace)
+    // 3. Inline HTML/CSS & Markdown mode (#documentWorkspace)
     const documentJsonStatus = document.getElementById('documentJsonStatus');
     const documentJsonResult = document.getElementById('documentJsonResult');
-    const previewDocumentJsonBtn = document.getElementById('previewDocumentJsonBtn');
     const renderDocumentJsonBtn = document.getElementById('renderDocumentJsonBtn');
     const saveDocumentSourceBtn = document.getElementById('saveDocumentSourceBtn');
     const resetDocumentJsonBtn = document.getElementById('resetDocumentJsonBtn');
 
     ['documentJsonInput', 'documentMarkdownInput', 'documentMarkdownSettingsInput'].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', () => {
+        const previewDoc = fn('previewDocumentJson');
         const parseDoc = fn('parseDocumentEditor', parseDocumentEditor);
         try {
-          parseDoc();
+          if (previewDoc) previewDoc();
+          else parseDoc();
           setNoticeFn(documentJsonStatus);
         } catch (error) {
           setNoticeFn(documentJsonStatus, error.message, 'error');
         }
         setNoticeFn(documentJsonResult);
       });
-    });
-
-    previewDocumentJsonBtn?.addEventListener('click', () => {
-      const previewDoc = fn('previewDocumentJson');
-      const reveal = fn('revealWorkflowPreview');
-      try {
-        if (previewDoc) previewDoc();
-        if (reveal) reveal('documentPreviewDetails');
-        setNoticeFn(
-          documentJsonStatus,
-          'Preview updated. Values are HTML-escaped and network access is disabled.',
-          'success'
-        );
-      } catch (error) {
-        setNoticeFn(documentJsonStatus, error.message, 'error');
-      }
     });
 
     renderDocumentJsonBtn?.addEventListener('click', async () => {
@@ -957,7 +822,7 @@ img { max-width: 100%; box-sizing: content-box; background-color: #fff; }
       closeSecondaryActions(resetDocumentJsonBtn);
     });
 
-    return { handleUrlRender };
+    return {};
   }
 
   const moduleExports = {
